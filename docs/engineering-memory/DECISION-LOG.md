@@ -57,35 +57,6 @@ Re-ran **all 18** academy lab runners on this machine (Blender 5.1.2 path presen
 
 ---
 
-## ED-2026-07-13-005 — Implemented P0 EP-002 / EP-001 / EP-003
-
-| Field | Value |
-|---|---|
-| Date | 2026-07-13 |
-| Class | Engineering Decision + implementation record |
-| Status | **Accepted** |
-
-### First Principles (summary)
-
-| EP | Subsystems | Validation |
-|---|---|---|
-| EP-002 | Object.hide_render, Camera, host QA contract | Unit: inventory≠architect_pass; wall-hide approach → blocked |
-| EP-001 | Mesh datablocks, Boolean Exact, GoalExecution ops | Unit: layouts emit shell; legacy cube flag retained |
-| EP-003 | Plan JSON contract, world AABB | Unit: 2 cm drift FAIL; declared inset PASS |
-
-### Evidence
-
-- `pytest` EP-related units: **21 passed** (architect_qa + layouts + dimension_audit + architectural_ops + assemblies)
-- Commits: EP-002 then EP-001/003 (reversible)
-
-### Remaining risks
-
-- Full Blender subprocess smoke for shell boolean + villa QA not re-run in this session after layout change
-- `architect_pass` still requires human PNG Read (`--human-png-checked`)
-- Module 03 remains LOCKED
-
----
-
 ## ED-2026-07-13-002 — Classify “execution > documentation” (no new constitution)
 
 | Field | Value |
@@ -174,16 +145,18 @@ Skip academy lesson work. Implement P0 in INDEX order: **EP-002** honesty gate �
 | EP | Subsystems | Validation |
 |---|---|---|
 | EP-002 | Object.hide_render, Camera, host QA contract | Unit: inventory≠architect_pass; wall-hide approach → blocked |
-| EP-001 | Mesh datablocks, Boolean Exact, GoalExecution ops | Unit: layouts emit shell; legacy cube flag retained |
+| EP-001 | Mesh datablocks, Boolean Exact, GoalExecution ops | Unit: layouts emit shell; Blender smoke PASS |
 | EP-003 | Plan JSON contract, world AABB | Unit: 2 cm drift FAIL; declared inset PASS |
 
 ### Evidence
 
-- `pytest` EP-related units: **21 passed** (architect_qa + layouts + dimension_audit + architectural_ops + assemblies)
-- Commits: EP-002 then EP-001/003 (reversible)
+- `pytest` EP-related units: **21 passed**
+- Blender 5.1.2 smoke: `create_rect_wall_shell` + `create_wall_partition` → objects `[Part, WallShell]`
+- Commits: `9b9447f` EP-002 · `bad957c` EP-001 · `f153651` EP-003
 
 ### Remaining risks
 
-- Full Blender subprocess smoke for shell boolean + villa QA not re-run in this session after layout change
-- `architect_pass` still requires human PNG Read (`--human-png-checked`)
+- Full villa visual QA not re-run end-to-end after shell layout switch
+- `architect_pass` requires `--human-png-checked` (PNG Read)
 - Module 03 remains LOCKED
+- Worker loads `wall_continuity.py` by path (package `__init__` needs jsonschema inside Blender)
