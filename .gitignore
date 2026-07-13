@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Local input artifacts — canonical copies live under docs/
+/DAEDALUS_GOVERNANCE.md
+*.patch
+
+# OS
+Thumbs.db
+.DS_Store
