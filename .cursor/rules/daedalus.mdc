@@ -1,0 +1,33 @@
+---
+description: DAEDALUS engineering knowledge development framework — operating rules
+alwaysApply: true
+---
+
+# DAEDALUS Operating Rules
+
+This project is a living engineering knowledge base. The goal is capability, not memorization: understanding relationships, testing ideas, learning from outcomes, improving decisions.
+
+## Learning cycle (mandatory for every new concept)
+
+1. Research → 2. Create structured knowledge entry → 3. Build small experiment → 4. Validate results → 5. Record lessons → 6. Update confidence score.
+
+## Where things live
+
+- `knowledge/<domain>/` — one folder per domain, entries as markdown files using `templates/knowledge-entry.md`.
+- `experiments/` — runnable experiments, one folder each, documented with `templates/experiment.md`.
+- `knowledge/INDEX.md` — master ledger of all entries with confidence and validation status. Update it whenever an entry is added or its status changes.
+
+## Knowledge quality rules
+
+Every knowledge entry MUST contain: source, date, confidence (0–100%), validation status (`unverified | researched | experimented | validated`), examples, limitations, and related concepts.
+
+- Never store unverified assumptions as facts. Mark them `unverified`.
+- Confidence may only reach `validated` after an experiment with recorded results.
+- Every performance or optimization claim needs measurement before AND after the change, with environment and metrics recorded.
+- Every AI performance claim needs benchmark, environment, metrics, and limitations.
+- Every architecture/design entry must state why it is chosen, when it fails, and what alternatives exist.
+
+## Style
+
+- Prefer small, falsifiable experiments over large demos.
+- Record failures and negative results — they are knowledge too.
