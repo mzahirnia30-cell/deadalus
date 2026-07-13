@@ -28,6 +28,8 @@ from integrations.blender.architect_qa import (  # noqa: E402
     build_qa_summary,
     camera_cheat_flags,
 )
+from integrations.blender.dimension_audit import build_dimension_audit_report  # noqa: E402
+from integrations.blender.wall_continuity import Aabb3  # noqa: E402
 DEFAULT_BLEND = ROOT / "experiments/villa-2story-3bed-2026-07-13/output/villa_2story_3bed.blend"
 DEFAULT_PLAN = ROOT / "experiments/villa-2story-3bed-2026-07-13/plan.json"
 DEFAULT_OUT = ROOT / "experiments/villa-2story-3bed-2026-07-13/output/visual_qa"
@@ -261,6 +263,13 @@ if len(l0_slabs) != 1:
     fails.append(f"l0_slab_count={len(l0_slabs)}")
 if len(l1_slabs) != 1:
     fails.append(f"l1_slab_count={len(l1_slabs)}")
+
+# EP-003: publish L0 slab world AABB for plan↔mesh audit on the host.
+info["slab_aabbs"] = {}
+for sn in (l0_slabs + l1_slabs):
+    so = bpy.data.objects.get(sn)
+    if so is not None:
+        info["slab_aabbs"][sn] = aabb(so)
 
 # Bedrooms
 beds = [n for n in rooms if n.startswith("Room_Bed")]
@@ -586,6 +595,40 @@ def main() -> int:
             "results": results,
         },
     )
+
+    # EP-003 plan↔mesh audit when slab AABBs were published by the Blender probe.
+    plan_doc = json.loads(args.plan.read_text(encoding="utf-8"))
+    slab_aabbs = {}
+    for r in results:
+        slab_aabbs.update(r.get("slab_aabbs") or {})
+    footprint_mesh = None
+    for key in ("L0_FloorSlab", "GroundSlab", "SlabFloor"):
+        if key in slab_aabbs:
+            a = slab_aabbs[key]
+            footprint_mesh = Aabb3(a["xmin"], a["xmax"], a["ymin"], a["ymax"], a["zmin"], a["zmax"])
+            break
+    if footprint_mesh is None and slab_aabbs:
+        a = next(iter(slab_aabbs.values()))
+        footprint_mesh = Aabb3(a["xmin"], a["xmax"], a["ymin"], a["ymax"], a["zmin"], a["zmax"])
+    dim_report = build_dimension_audit_report(plan_doc, footprint_mesh=footprint_mesh)
+    dim_path = args.out / "dimension_audit.json"
+    dim_path.write_text(json.dumps(dim_report, indent=2) + "\n", encoding="utf-8")
+    contract["dimension_audit_ok"] = dim_report.get("ok")
+    contract["dimension_audit"] = dim_path.name
+    if footprint_mesh is not None and not dim_report.get("ok", False):
+        geometric_ok = False
+        contract["geometric_ok"] = False
+        contract["fails"] = list(contract.get("fails") or []) + list(dim_report.get("fails") or [])
+        from integrations.blender.architect_qa import classify_qa_status
+
+        contract["status"] = classify_qa_status(
+            geometric_ok=False,
+            camera_cheats=cheats,
+            human_png_checked=bool(args.human_png_checked),
+        )
+        contract["architect_pass"] = False
+        contract["all_ok"] = False
+
     out_summary = args.out / "qa_summary.json"
     out_summary.parent.mkdir(parents=True, exist_ok=True)
     out_summary.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
@@ -593,10 +636,11 @@ def main() -> int:
     exp_summary.write_text(json.dumps(contract, indent=2) + "\n", encoding="utf-8")
     print(
         f"status={contract['status']} geometric_ok={contract['geometric_ok']} "
-        f"architect_pass={contract['architect_pass']} summary={out_summary}"
+        f"architect_pass={contract['architect_pass']} dim_ok={dim_report.get('ok')} "
+        f"summary={out_summary}"
     )
-    # Exit 0 = geometric gate; architect_pass is a stricter claim field.
-    return 0 if geometric_ok and not cheats else 1
+    # Exit 0 = geometric + dimension gate; architect_pass is a stricter claim field.
+    return 0 if geometric_ok and not cheats and dim_report.get("ok", True) else 1
 
 
 if __name__ == "__main__":

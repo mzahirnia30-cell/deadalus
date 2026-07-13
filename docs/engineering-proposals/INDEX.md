@@ -18,9 +18,9 @@ Promote knowledge → Engineering Proposal only when **all** hold: evidence suff
 
 | ID | Title | Priority | Cost | Subsystems | Status |
 |---|---|---|---|---|---|
-| [EP-001](EP-2026-07-13-001-wall-shell-layouts.md) | Productize continuous wall shell in villa/duplex layouts | **P0** | M | Tool Adapters, Execution, Validation | proposed |
-| [EP-002](EP-2026-07-13-002-fail-closed-visual-qa.md) | Fail-closed architect visual QA (no inventory-only PASS) | **P0** | M | Validation, Observability, Testing | proposed |
-| [EP-003](EP-2026-07-13-003-plan-mesh-dimension-audit.md) | Plan↔mesh dimension audit (±1 cm) | **P0** | S–M | Validation, Contracts, Tool Adapters | proposed |
+| [EP-001](EP-2026-07-13-001-wall-shell-layouts.md) | Productize continuous wall shell in villa/duplex layouts | **P0** | M | Tool Adapters, Execution, Validation | **implemented** |
+| [EP-002](EP-2026-07-13-002-fail-closed-visual-qa.md) | Fail-closed architect visual QA (no inventory-only PASS) | **P0** | M | Validation, Observability, Testing | **implemented** |
+| [EP-003](EP-2026-07-13-003-plan-mesh-dimension-audit.md) | Plan↔mesh dimension audit (±1 cm) | **P0** | S–M | Validation, Contracts, Tool Adapters | **implemented** |
 | [EP-004](EP-2026-07-13-004-circulation-path-probe.md) | Wire circulation path probe into observed validation | **P1** | M | Validation, Execution, Tool Adapters | proposed |
 | [EP-005](EP-2026-07-13-005-mid-landing-validation-gate.md) | Validate mid-landing / max-12 outside adapter alone | **P1** | S | Validation, Contracts, Tool Adapters | proposed |
 | [EP-006](EP-2026-07-13-006-plan-section-render.md) | Architectural plan render = horizontal section (~1.2 m AFF) | **P1** | M | Observability, Validation, Tool Adapters | proposed |
@@ -56,4 +56,4 @@ Promote knowledge → Engineering Proposal only when **all** hold: evidence suff
 
 ## Confirmation
 
-**No proposal was implemented in Phase 7.** Deliverables are templates, docs, ledger, and cross-links only.
+**P0 EP-001 / EP-002 / EP-003 implemented** under 2026-07-13 engineering directive (Decision Log ED-2026-07-13-004). Remaining rows stay `proposed` until directed. Cognition JSON proposals remain the machine contract.
