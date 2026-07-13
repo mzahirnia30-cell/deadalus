@@ -1,0 +1,41 @@
+{
+  "schema_version": "0.1.0",
+  "id": "plan-dangling-action",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-11T12:00:00Z",
+  "goal_id": "goal-001",
+  "planner": {
+    "name": "deterministic",
+    "version": "0.1.0"
+  },
+  "tasks": [
+    {
+      "schema_version": "0.1.0",
+      "id": "task-1",
+      "run_id": "run-001",
+      "correlation_id": "corr-001",
+      "created_at": "2026-07-11T12:00:00Z",
+      "goal_id": "goal-001",
+      "kind": "tool_action",
+      "depends_on": [],
+      "state": "PENDING",
+      "action_ids": ["action-1"]
+    }
+  ],
+  "actions": [
+    {
+      "schema_version": "0.1.0",
+      "id": "action-1",
+      "run_id": "run-001",
+      "correlation_id": "corr-001",
+      "created_at": "2026-07-11T12:00:00Z",
+      "task_id": "task-unknown",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube",
+      "payload_schema": "https://daedalus.local/blender/create-cube/0.1.0",
+      "parameters": {},
+      "timeout_ms": 60000
+    }
+  ]
+}

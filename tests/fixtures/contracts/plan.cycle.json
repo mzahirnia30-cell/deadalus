@@ -1,0 +1,39 @@
+{
+  "schema_version": "0.1.0",
+  "id": "plan-cycle",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-11T12:00:00Z",
+  "goal_id": "goal-001",
+  "planner": {
+    "name": "deterministic",
+    "version": "0.1.0"
+  },
+  "tasks": [
+    {
+      "schema_version": "0.1.0",
+      "id": "task-a",
+      "run_id": "run-001",
+      "correlation_id": "corr-001",
+      "created_at": "2026-07-11T12:00:00Z",
+      "goal_id": "goal-001",
+      "kind": "tool_action",
+      "depends_on": ["task-b"],
+      "state": "PENDING",
+      "action_ids": []
+    },
+    {
+      "schema_version": "0.1.0",
+      "id": "task-b",
+      "run_id": "run-001",
+      "correlation_id": "corr-001",
+      "created_at": "2026-07-11T12:00:00Z",
+      "goal_id": "goal-001",
+      "kind": "tool_action",
+      "depends_on": ["task-a"],
+      "state": "PENDING",
+      "action_ids": []
+    }
+  ],
+  "actions": []
+}

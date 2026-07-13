@@ -1,0 +1,17 @@
+{
+  "schema_version": "0.1.0",
+  "id": "goal-002",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-11T12:00:00Z",
+  "objective": "Create a Cube",
+  "constraints": [],
+  "success_criteria": [
+    {
+      "criterion_id": "cube-exists",
+      "kind": "trace_contains_action",
+      "expected": "create_cube"
+    }
+  ],
+  "priority": "high"
+}
