@@ -1,0 +1,5 @@
+{
+  "attack": "A03",
+  "raised": "NonFiniteNumberError",
+  "message": "non-finite JSON number: NaN"
+}

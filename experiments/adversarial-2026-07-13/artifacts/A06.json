@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "trace_is_none": true,
+  "issues": [
+    {
+      "code": "cycle",
+      "message": "dependency cycle detected: ['task-a', 'task-b']"
+    },
+    {
+      "code": "schema",
+      "message": "plan: [] should be non-empty"
+    }
+  ]
+}

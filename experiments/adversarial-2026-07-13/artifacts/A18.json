@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "final_state": "FAILED",
+  "events": [
+    "plan_started",
+    "task_started",
+    "action_started",
+    "action_succeeded",
+    "task_succeeded",
+    "task_started",
+    "action_started",
+    "action_failed",
+    "task_failed",
+    "task_skipped",
+    "plan_failed"
+  ]
+}

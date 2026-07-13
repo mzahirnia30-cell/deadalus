@@ -1,0 +1,9 @@
+{
+  "where_exit_code": 1,
+  "where_stdout": "",
+  "where_stderr": "INFO: Could not find files for the given pattern(s).\n",
+  "found_executables": [],
+  "discovered_executable": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "DAEDALUS_BLENDER": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "blender_present": true
+}

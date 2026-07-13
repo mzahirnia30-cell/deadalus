@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "crashed": false,
+  "final_state": "FAILED",
+  "failure_code": "ADAPTER_EXCEPTION",
+  "recover_ok": true
+}

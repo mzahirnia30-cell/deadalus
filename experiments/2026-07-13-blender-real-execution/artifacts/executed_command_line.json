@@ -1,0 +1,7 @@
+{
+  "mode": "subprocess",
+  "blender_executable": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "adapter": "integrations.blender.adapter.BlenderAdapter",
+  "runtime": "runtime.engine.RuntimeEngine",
+  "note": "Each adapter.execute() builds: [blender, --background, --factory-startup, --disable-autoexec, --python, worker_script.py, --, plan.json, result.json]"
+}

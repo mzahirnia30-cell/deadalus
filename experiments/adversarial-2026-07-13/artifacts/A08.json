@@ -1,0 +1,12 @@
+{
+  "semantic_ok": false,
+  "semantic_issues": [
+    {
+      "code": "duplicate_action_id",
+      "message": "action id 'action-001' defined more than once"
+    }
+  ],
+  "runtime_ok": false,
+  "trace_present": false,
+  "succeeded_details": []
+}

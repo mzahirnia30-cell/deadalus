@@ -205,6 +205,14 @@ class BlenderAdapter(ExecutionAdapter):
                         "message": str(result.get("error", "unknown")),
                     },
                 )
+            scene_payload = result.get("scene", {})
+            if isinstance(scene_payload, Mapping):
+                names = scene_payload.get("objects", [])
+                if isinstance(names, list):
+                    self._scene.adopt_names(
+                        [str(n) for n in names],
+                        saved=True if op["op"] == "save" else None,
+                    )
             return ActionOutcome(
                 ok=True,
                 output=MappingProxyType(
@@ -212,7 +220,7 @@ class BlenderAdapter(ExecutionAdapter):
                         "mode": "subprocess",
                         "op": op["op"],
                         "action_id": op.get("action_id"),
-                        "scene": result.get("scene", {}),
+                        "scene": scene_payload if isinstance(scene_payload, dict) else {},
                     }
                 ),
             )

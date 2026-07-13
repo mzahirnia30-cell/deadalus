@@ -1,0 +1,18 @@
+{
+  "first_ok": true,
+  "second_ok": false,
+  "first_final": "SUCCEEDED",
+  "second_final": "FAILED",
+  "second_events": [
+    "plan_started",
+    "task_started",
+    "action_started",
+    "action_failed",
+    "task_failed",
+    "plan_failed"
+  ],
+  "second_fail_detail": {
+    "code": "SCENE_ERROR",
+    "message": "object already exists: ReplayCube"
+  }
+}

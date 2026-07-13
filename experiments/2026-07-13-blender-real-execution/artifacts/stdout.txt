@@ -1,0 +1,8 @@
+{"seq": 0, "event_type": "plan_started"}
+{"seq": 1, "event_type": "task_started", "task_id": "task-001"}
+{"seq": 2, "event_type": "action_started", "task_id": "task-001", "action_id": "action-001", "capability_id": "blender.scene", "action_type": "create_cube"}
+{"seq": 3, "event_type": "action_succeeded", "task_id": "task-001", "action_id": "action-001", "capability_id": "blender.scene", "action_type": "create_cube", "detail": {"mode": "subprocess", "op": "create_cube", "action_id": "action-001", "scene": {"object_count": 4, "objects": ["Camera", "Cube", "DAEDALUS_Cube", "Light"]}}}
+{"seq": 4, "event_type": "action_started", "task_id": "task-001", "action_id": "action-002", "capability_id": "blender.scene", "action_type": "save"}
+{"seq": 5, "event_type": "action_succeeded", "task_id": "task-001", "action_id": "action-002", "capability_id": "blender.scene", "action_type": "save", "detail": {"mode": "subprocess", "op": "save", "action_id": "action-002", "scene": {"object_count": 3, "objects": ["Camera", "Cube", "Light"]}}}
+{"seq": 6, "event_type": "task_succeeded", "task_id": "task-001"}
+{"seq": 7, "event_type": "plan_succeeded"}

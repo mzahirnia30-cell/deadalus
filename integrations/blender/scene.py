@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
 from runtime.observation import SceneObject, SceneState
@@ -47,3 +48,15 @@ class InMemoryBlenderScene:
             "saved": self._saved,
             "objects": list(self._state.object_names()),
         }
+
+    def adopt_names(self, names: Sequence[str], *, saved: bool | None = None) -> None:
+        """Replace local scene objects from worker-reported names (subprocess sync)."""
+        self._state = SceneState(
+            objects={
+                name: SceneObject(name=name, kind="object")
+                for name in names
+                if isinstance(name, str) and name
+            }
+        )
+        if saved is not None:
+            self._saved = saved

@@ -1,0 +1,45 @@
+{
+  "schema_version": "0.1.0",
+  "id": "plan-fr-real-blender",
+  "run_id": "run-fr-real-blender",
+  "correlation_id": "corr-fr",
+  "created_at": "2026-07-13T00:00:00Z",
+  "goal_id": "goal-fr",
+  "planner": {
+    "name": "failure-recovery-gate",
+    "version": "0.1.0"
+  },
+  "tasks": [
+    {
+      "schema_version": "0.1.0",
+      "id": "task-001",
+      "run_id": "run-fr-real-blender",
+      "correlation_id": "corr-fr",
+      "created_at": "2026-07-13T00:00:00Z",
+      "goal_id": "goal-fr",
+      "kind": "tool_action",
+      "depends_on": [],
+      "state": "PENDING",
+      "action_ids": [
+        "action-rb-001"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "schema_version": "0.1.0",
+      "id": "action-rb-001",
+      "run_id": "run-fr-real-blender",
+      "correlation_id": "corr-fr",
+      "created_at": "2026-07-13T00:00:00Z",
+      "task_id": "task-001",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube",
+      "payload_schema": "https://daedalus.local/blender/create_cube/0.1.0",
+      "parameters": {
+        "name": "RealBlenderCube"
+      },
+      "timeout_ms": 60000
+    }
+  ]
+}

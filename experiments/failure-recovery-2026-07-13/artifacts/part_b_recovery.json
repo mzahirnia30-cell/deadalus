@@ -1,0 +1,128 @@
+{
+  "part": "B",
+  "title": "Recovery \u2014 second execute on same RuntimeEngine process",
+  "started_at": "2026-07-13T10:57:48.930839+00:00",
+  "ended_at": "2026-07-13T10:57:48.931384+00:00",
+  "same_process_pid": 3624,
+  "adapter_mode": "in_memory",
+  "recoverability": "RECOVERABLE",
+  "recoverability_detail": "Same RuntimeEngine (pid unchanged) completed a second execute() after a prior FAILED run. No Python interpreter restart.",
+  "summary": {
+    "ok": true,
+    "final_state": "SUCCEEDED",
+    "simulated": true,
+    "event_types": [
+      "plan_started",
+      "task_started",
+      "action_started",
+      "action_succeeded",
+      "action_started",
+      "action_succeeded",
+      "task_succeeded",
+      "plan_succeeded"
+    ],
+    "failed_events": [],
+    "observation_count": 2,
+    "scene_objects": [
+      "RecoverCube"
+    ]
+  },
+  "full_trace": {
+    "schema_version": "0.1.0",
+    "id": "trace-plan-fr-recover",
+    "run_id": "run-fr-recover",
+    "correlation_id": "corr-fr",
+    "created_at": "2026-07-13T00:00:00Z",
+    "plan_id": "plan-fr-recover",
+    "simulated": true,
+    "events": [
+      {
+        "seq": 0,
+        "event_type": "plan_started"
+      },
+      {
+        "seq": 1,
+        "event_type": "task_started",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 2,
+        "event_type": "action_started",
+        "task_id": "task-001",
+        "action_id": "action-recover-001",
+        "capability_id": "blender.scene",
+        "action_type": "reset_scene"
+      },
+      {
+        "seq": 3,
+        "event_type": "action_succeeded",
+        "task_id": "task-001",
+        "action_id": "action-recover-001",
+        "capability_id": "blender.scene",
+        "action_type": "reset_scene",
+        "detail": {
+          "mode": "in_memory",
+          "op": "reset_scene",
+          "action_id": "action-recover-001",
+          "scene": {
+            "object_count": 0,
+            "saved": false,
+            "objects": []
+          }
+        }
+      },
+      {
+        "seq": 4,
+        "event_type": "action_started",
+        "task_id": "task-001",
+        "action_id": "action-recover-002",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube"
+      },
+      {
+        "seq": 5,
+        "event_type": "action_succeeded",
+        "task_id": "task-001",
+        "action_id": "action-recover-002",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube",
+        "detail": {
+          "mode": "in_memory",
+          "op": "create_cube",
+          "action_id": "action-recover-002",
+          "scene": {
+            "object_count": 1,
+            "saved": false,
+            "objects": [
+              "RecoverCube"
+            ]
+          }
+        }
+      },
+      {
+        "seq": 6,
+        "event_type": "task_succeeded",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 7,
+        "event_type": "plan_succeeded"
+      }
+    ],
+    "final_state": "SUCCEEDED"
+  },
+  "leftover_scene_probe": {
+    "ok": false,
+    "error": {
+      "code": "SCENE_ERROR",
+      "message": "object already exists: RecoverCube"
+    },
+    "note": "Shared BlenderAdapter in_memory scene retains objects across execute() calls; duplicate create without reset fails. Runtime itself still accepted second plan when that plan included reset_scene."
+  },
+  "scene_after_recovery": {
+    "objects": [
+      "RecoverCube"
+    ],
+    "object_count": 1
+  }
+}

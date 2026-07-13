@@ -1,0 +1,16 @@
+{
+  "SUCCESS": true,
+  "classification": "SUCCESS",
+  "started_at": "2026-07-13T10:57:45.368036+00:00",
+  "duration_ms": 3231.699,
+  "blender_executable": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "blender_version": null,
+  "runtime_ok": true,
+  "validation_valid": true,
+  "blend_file_produced": true,
+  "observation_count": 2,
+  "adapter_mode": "subprocess",
+  "simulated_trace": false,
+  "final_state": "SUCCEEDED",
+  "issues": []
+}

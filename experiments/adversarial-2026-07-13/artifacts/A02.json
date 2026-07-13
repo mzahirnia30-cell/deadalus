@@ -1,0 +1,5 @@
+{
+  "attack": "A02",
+  "raised": "DuplicateKeyError",
+  "message": "duplicate JSON object key: a"
+}

@@ -1,0 +1,126 @@
+{
+  "part": "hard-crash-recover",
+  "title": "Same RuntimeEngine: adapter raise then durable FAILED then success",
+  "process_pid": 3624,
+  "classification": "Adapter",
+  "recoverability": "RECOVERABLE",
+  "fail_summary": {
+    "ok": false,
+    "final_state": "FAILED",
+    "raised": false,
+    "failure_code": "ADAPTER_EXCEPTION"
+  },
+  "recover_summary": {
+    "ok": true,
+    "final_state": "SUCCEEDED"
+  },
+  "adapter_calls": 2,
+  "fail_trace": {
+    "schema_version": "0.1.0",
+    "id": "trace-plan-fr-hard-fail",
+    "run_id": "run-fr-hard-fail",
+    "correlation_id": "corr-fr",
+    "created_at": "2026-07-13T00:00:00Z",
+    "plan_id": "plan-fr-hard-fail",
+    "simulated": false,
+    "events": [
+      {
+        "seq": 0,
+        "event_type": "plan_started"
+      },
+      {
+        "seq": 1,
+        "event_type": "task_started",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 2,
+        "event_type": "action_started",
+        "task_id": "task-001",
+        "action_id": "action-001",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube"
+      },
+      {
+        "seq": 3,
+        "event_type": "action_failed",
+        "task_id": "task-001",
+        "action_id": "action-001",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube",
+        "detail": {
+          "code": "ADAPTER_EXCEPTION",
+          "message": "RuntimeError: controlled adapter crash for failure-recovery gate"
+        }
+      },
+      {
+        "seq": 4,
+        "event_type": "task_failed",
+        "task_id": "task-001",
+        "detail": {
+          "reason": "an action failed; see preceding action_failed event"
+        }
+      },
+      {
+        "seq": 5,
+        "event_type": "plan_failed",
+        "detail": {
+          "succeeded": 0,
+          "not_succeeded": 1
+        }
+      }
+    ],
+    "final_state": "FAILED"
+  },
+  "recover_trace": {
+    "schema_version": "0.1.0",
+    "id": "trace-plan-fr-hard-recover",
+    "run_id": "run-fr-hard-recover",
+    "correlation_id": "corr-fr",
+    "created_at": "2026-07-13T00:00:00Z",
+    "plan_id": "plan-fr-hard-recover",
+    "simulated": false,
+    "events": [
+      {
+        "seq": 0,
+        "event_type": "plan_started"
+      },
+      {
+        "seq": 1,
+        "event_type": "task_started",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 2,
+        "event_type": "action_started",
+        "task_id": "task-001",
+        "action_id": "action-001",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube"
+      },
+      {
+        "seq": 3,
+        "event_type": "action_succeeded",
+        "task_id": "task-001",
+        "action_id": "action-001",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube",
+        "detail": {
+          "recovered": true,
+          "call": 2,
+          "action_id": "action-001"
+        }
+      },
+      {
+        "seq": 4,
+        "event_type": "task_succeeded",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 5,
+        "event_type": "plan_succeeded"
+      }
+    ],
+    "final_state": "SUCCEEDED"
+  }
+}

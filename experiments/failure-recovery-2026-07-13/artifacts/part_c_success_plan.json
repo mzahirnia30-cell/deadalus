@@ -1,0 +1,59 @@
+{
+  "schema_version": "0.1.0",
+  "id": "plan-fr-success",
+  "run_id": "run-fr-success",
+  "correlation_id": "corr-fr",
+  "created_at": "2026-07-13T00:00:00Z",
+  "goal_id": "goal-fr",
+  "planner": {
+    "name": "failure-recovery-gate",
+    "version": "0.1.0"
+  },
+  "tasks": [
+    {
+      "schema_version": "0.1.0",
+      "id": "task-001",
+      "run_id": "run-fr-success",
+      "correlation_id": "corr-fr",
+      "created_at": "2026-07-13T00:00:00Z",
+      "goal_id": "goal-fr",
+      "kind": "tool_action",
+      "depends_on": [],
+      "state": "PENDING",
+      "action_ids": [
+        "action-ok-001",
+        "action-ok-002"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "schema_version": "0.1.0",
+      "id": "action-ok-001",
+      "run_id": "run-fr-success",
+      "correlation_id": "corr-fr",
+      "created_at": "2026-07-13T00:00:00Z",
+      "task_id": "task-001",
+      "capability_id": "blender.scene",
+      "action_type": "reset_scene",
+      "payload_schema": "https://daedalus.local/blender/reset_scene/0.1.0",
+      "parameters": {},
+      "timeout_ms": 60000
+    },
+    {
+      "schema_version": "0.1.0",
+      "id": "action-ok-002",
+      "run_id": "run-fr-success",
+      "correlation_id": "corr-fr",
+      "created_at": "2026-07-13T00:00:00Z",
+      "task_id": "task-001",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube",
+      "payload_schema": "https://daedalus.local/blender/create_cube/0.1.0",
+      "parameters": {
+        "name": "SuccessCube"
+      },
+      "timeout_ms": 60000
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "raised": "ContractValidationError",
+  "issues": [
+    "'action_id' is a required property",
+    "'correlation_id' is a required property",
+    "'created_at' is a required property",
+    "'observer' is a required property",
+    "'payload' is a required property"
+  ]
+}

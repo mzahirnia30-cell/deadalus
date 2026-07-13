@@ -1,0 +1,60 @@
+{
+  "schema_version": "0.1.0",
+  "id": "trace-plan-fr-real-blender",
+  "run_id": "run-fr-real-blender",
+  "correlation_id": "corr-fr",
+  "created_at": "2026-07-13T00:00:00Z",
+  "plan_id": "plan-fr-real-blender",
+  "simulated": false,
+  "events": [
+    {
+      "seq": 0,
+      "event_type": "plan_started"
+    },
+    {
+      "seq": 1,
+      "event_type": "task_started",
+      "task_id": "task-001"
+    },
+    {
+      "seq": 2,
+      "event_type": "action_started",
+      "task_id": "task-001",
+      "action_id": "action-rb-001",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube"
+    },
+    {
+      "seq": 3,
+      "event_type": "action_succeeded",
+      "task_id": "task-001",
+      "action_id": "action-rb-001",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube",
+      "detail": {
+        "mode": "subprocess",
+        "op": "create_cube",
+        "action_id": "action-rb-001",
+        "scene": {
+          "object_count": 4,
+          "objects": [
+            "Camera",
+            "Cube",
+            "Light",
+            "RealBlenderCube"
+          ]
+        }
+      }
+    },
+    {
+      "seq": 4,
+      "event_type": "task_succeeded",
+      "task_id": "task-001"
+    },
+    {
+      "seq": 5,
+      "event_type": "plan_succeeded"
+    }
+  ],
+  "final_state": "SUCCEEDED"
+}

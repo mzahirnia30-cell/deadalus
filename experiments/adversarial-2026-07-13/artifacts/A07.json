@@ -1,0 +1,17 @@
+{
+  "graph_issues": [
+    {
+      "code": "duplicate_task_id",
+      "message": "task id 'task-001' is defined more than once"
+    }
+  ],
+  "runtime_ok": false,
+  "trace_final": null,
+  "event_types": [],
+  "runtime_issues": [
+    {
+      "code": "duplicate_task_id",
+      "message": "task id 'task-001' is defined more than once"
+    }
+  ]
+}

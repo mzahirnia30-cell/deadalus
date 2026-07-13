@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "error": {
+    "code": "BLENDER_NOT_FOUND",
+    "message": "Blender executable not found: C:\\nonexistent\\blender.exe"
+  }
+}

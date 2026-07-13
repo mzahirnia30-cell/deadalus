@@ -1,0 +1,12 @@
+{
+  "bare_schema_ok": false,
+  "bare_schema_issue_count": 21,
+  "bare_crashed": false,
+  "bare_runtime_ok": false,
+  "bare_trace_present": false,
+  "meta_schema_ok": false,
+  "meta_schema_issue_count": 2,
+  "meta_crashed": false,
+  "meta_runtime_ok": false,
+  "meta_final": null
+}

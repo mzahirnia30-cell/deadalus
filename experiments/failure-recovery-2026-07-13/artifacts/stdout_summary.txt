@@ -1,0 +1,71 @@
+{
+  "timestamp": "2026-07-13T10:57:50.513341+00:00",
+  "verdict": "PRODUCTION READY",
+  "classification_primary": "Environment",
+  "recoverability": "RECOVERABLE",
+  "process_pid": 3624,
+  "runtime_engine_id": 2241135454704,
+  "blender_present": true,
+  "production_gate_triad": {
+    "successful_execution": {
+      "status": "PROVEN",
+      "scope": "RuntimeEngine + BlenderAdapter(in_memory)",
+      "real_blender": "PROVEN",
+      "real_blender_why": null,
+      "real_blender_evidence": "artifacts/part_real_blender_success.json",
+      "evidence": "artifacts/part_c_successful_execution.json"
+    },
+    "controlled_failure": {
+      "status": "PROVEN",
+      "classification": "Environment",
+      "failure_code": "BLENDER_NOT_FOUND",
+      "evidence": "artifacts/part_a_controlled_failure.json"
+    },
+    "successful_recovery": {
+      "status": "PROVEN",
+      "recoverability": "RECOVERABLE",
+      "same_engine_id": 2241135454704,
+      "same_pid": 3624,
+      "evidence": "artifacts/part_b_recovery.json",
+      "soft_fail_recoverability": "RECOVERABLE",
+      "soft_fail_evidence": "artifacts/part_c_soft_fail_recover.json",
+      "hard_crash_recoverability": "RECOVERABLE",
+      "hard_crash_evidence": "artifacts/part_crash_uncaught_adapter.json"
+    },
+    "adapter_exception_containment": {
+      "status": "PROVEN",
+      "classification": "Adapter",
+      "recoverability_for_this_mode": "RECOVERABLE",
+      "evidence": "artifacts/part_crash_uncaught_adapter.json"
+    }
+  },
+  "state_cleanup": {
+    "tmp_probe_removed": true,
+    "daedalus_blender_temp_leftovers_final": []
+  },
+  "artifact_index": [
+    "blender_presence.json",
+    "environment.json",
+    "part_a_controlled_failure.json",
+    "part_a_execution_trace.json",
+    "part_a_plan.json",
+    "part_b_execution_trace.json",
+    "part_b_plan.json",
+    "part_b_recovery.json",
+    "part_c_execution_trace.json",
+    "part_c_soft_fail_recover.json",
+    "part_c_success_plan.json",
+    "part_c_successful_execution.json",
+    "part_crash_stderr.txt",
+    "part_crash_stdout.txt",
+    "part_crash_uncaught_adapter.json",
+    "part_real_blender_execution_trace.json",
+    "part_real_blender_plan.json",
+    "part_real_blender_success.json",
+    "state_after_part_a_cleanup.json",
+    "state_before_part_a.json",
+    "state_final.json",
+    "stdout_summary.txt",
+    "summary.json"
+  ]
+}

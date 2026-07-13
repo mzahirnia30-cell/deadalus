@@ -1,0 +1,57 @@
+{
+  "schema_version": "0.1.0",
+  "id": "trace-plan-fr-fail-env",
+  "run_id": "run-fr-fail",
+  "correlation_id": "corr-fr",
+  "created_at": "2026-07-13T00:00:00Z",
+  "plan_id": "plan-fr-fail-env",
+  "simulated": false,
+  "events": [
+    {
+      "seq": 0,
+      "event_type": "plan_started"
+    },
+    {
+      "seq": 1,
+      "event_type": "task_started",
+      "task_id": "task-001"
+    },
+    {
+      "seq": 2,
+      "event_type": "action_started",
+      "task_id": "task-001",
+      "action_id": "action-fail-001",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube"
+    },
+    {
+      "seq": 3,
+      "event_type": "action_failed",
+      "task_id": "task-001",
+      "action_id": "action-fail-001",
+      "capability_id": "blender.scene",
+      "action_type": "create_cube",
+      "detail": {
+        "code": "BLENDER_NOT_FOUND",
+        "message": "Blender executable not found: C:\\daedalus\\missing-blender-for-controlled-failure.exe"
+      }
+    },
+    {
+      "seq": 4,
+      "event_type": "task_failed",
+      "task_id": "task-001",
+      "detail": {
+        "reason": "an action failed; see preceding action_failed event"
+      }
+    },
+    {
+      "seq": 5,
+      "event_type": "plan_failed",
+      "detail": {
+        "succeeded": 0,
+        "not_succeeded": 1
+      }
+    }
+  ],
+  "final_state": "FAILED"
+}

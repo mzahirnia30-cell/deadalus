@@ -1,0 +1,5 @@
+{
+  "attack": "A04",
+  "raised": "JSONDecodeError",
+  "msg": "Expecting value"
+}

@@ -1,0 +1,183 @@
+{
+  "part": "C-soft-fail-recover",
+  "title": "Same RuntimeEngine: soft ActionOutcome failure then success",
+  "process_pid": 3624,
+  "classification": "Adapter",
+  "recoverability": "RECOVERABLE",
+  "fail_summary": {
+    "ok": false,
+    "final_state": "FAILED",
+    "simulated": true,
+    "event_types": [
+      "plan_started",
+      "task_started",
+      "action_started",
+      "action_failed",
+      "task_failed",
+      "plan_failed"
+    ],
+    "failed_events": [
+      {
+        "event_type": "action_failed",
+        "action_id": "action-soft-fail",
+        "detail": {
+          "code": "SIMULATED_FAILURE",
+          "message": "controlled soft failure for recovery gate",
+          "call": 1
+        }
+      },
+      {
+        "event_type": "task_failed",
+        "action_id": null,
+        "detail": {
+          "reason": "an action failed; see preceding action_failed event"
+        }
+      },
+      {
+        "event_type": "plan_failed",
+        "action_id": null,
+        "detail": {
+          "succeeded": 0,
+          "not_succeeded": 1
+        }
+      }
+    ],
+    "observation_count": 0,
+    "scene_objects": []
+  },
+  "recover_summary": {
+    "ok": true,
+    "final_state": "SUCCEEDED",
+    "simulated": true,
+    "event_types": [
+      "plan_started",
+      "task_started",
+      "action_started",
+      "action_succeeded",
+      "task_succeeded",
+      "plan_succeeded"
+    ],
+    "failed_events": [],
+    "observation_count": 1,
+    "scene_objects": [
+      "SoftRecoverCube"
+    ]
+  },
+  "adapter_calls": 2,
+  "fail_trace": {
+    "schema_version": "0.1.0",
+    "id": "trace-plan-fr-soft-fail",
+    "run_id": "run-fr-soft-fail",
+    "correlation_id": "corr-fr",
+    "created_at": "2026-07-13T00:00:00Z",
+    "plan_id": "plan-fr-soft-fail",
+    "simulated": true,
+    "events": [
+      {
+        "seq": 0,
+        "event_type": "plan_started"
+      },
+      {
+        "seq": 1,
+        "event_type": "task_started",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 2,
+        "event_type": "action_started",
+        "task_id": "task-001",
+        "action_id": "action-soft-fail",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube"
+      },
+      {
+        "seq": 3,
+        "event_type": "action_failed",
+        "task_id": "task-001",
+        "action_id": "action-soft-fail",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube",
+        "detail": {
+          "code": "SIMULATED_FAILURE",
+          "message": "controlled soft failure for recovery gate",
+          "call": 1
+        }
+      },
+      {
+        "seq": 4,
+        "event_type": "task_failed",
+        "task_id": "task-001",
+        "detail": {
+          "reason": "an action failed; see preceding action_failed event"
+        }
+      },
+      {
+        "seq": 5,
+        "event_type": "plan_failed",
+        "detail": {
+          "succeeded": 0,
+          "not_succeeded": 1
+        }
+      }
+    ],
+    "final_state": "FAILED"
+  },
+  "recover_trace": {
+    "schema_version": "0.1.0",
+    "id": "trace-plan-fr-soft-recover",
+    "run_id": "run-fr-soft-recover",
+    "correlation_id": "corr-fr",
+    "created_at": "2026-07-13T00:00:00Z",
+    "plan_id": "plan-fr-soft-recover",
+    "simulated": true,
+    "events": [
+      {
+        "seq": 0,
+        "event_type": "plan_started"
+      },
+      {
+        "seq": 1,
+        "event_type": "task_started",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 2,
+        "event_type": "action_started",
+        "task_id": "task-001",
+        "action_id": "action-soft-recover",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube"
+      },
+      {
+        "seq": 3,
+        "event_type": "action_succeeded",
+        "task_id": "task-001",
+        "action_id": "action-soft-recover",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube",
+        "detail": {
+          "mode": "in_memory",
+          "op": "create_cube",
+          "action_id": "action-soft-recover",
+          "scene": {
+            "object_count": 1,
+            "saved": false,
+            "objects": [
+              "SoftRecoverCube"
+            ]
+          }
+        }
+      },
+      {
+        "seq": 4,
+        "event_type": "task_succeeded",
+        "task_id": "task-001"
+      },
+      {
+        "seq": 5,
+        "event_type": "plan_succeeded"
+      }
+    ],
+    "final_state": "SUCCEEDED"
+  }
+}

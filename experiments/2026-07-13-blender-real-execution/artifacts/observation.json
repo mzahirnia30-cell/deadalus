@@ -1,0 +1,105 @@
+[
+  {
+    "schema_version": "0.1.0",
+    "id": "obs-runtime-0001",
+    "run_id": "run-001",
+    "correlation_id": "corr-001",
+    "created_at": "2026-07-11T12:00:00Z",
+    "action_id": "action-001",
+    "subject": "scene",
+    "observer": {
+      "adapter_id": "blender.scene",
+      "adapter_version": "0.1.0",
+      "tool_version": "in-memory"
+    },
+    "payload_schema": "https://daedalus.local/schemas/0.1.0/scene-observation.json",
+    "payload": {
+      "object_count": 4,
+      "objects": [
+        {
+          "name": "Camera",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Cube",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DAEDALUS_Cube",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Light",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "schema_version": "0.1.0",
+    "id": "obs-runtime-0002",
+    "run_id": "run-001",
+    "correlation_id": "corr-001",
+    "created_at": "2026-07-11T12:00:00Z",
+    "action_id": "action-002",
+    "subject": "scene",
+    "observer": {
+      "adapter_id": "blender.scene",
+      "adapter_version": "0.1.0",
+      "tool_version": "in-memory"
+    },
+    "payload_schema": "https://daedalus.local/schemas/0.1.0/scene-observation.json",
+    "payload": {
+      "object_count": 3,
+      "objects": [
+        {
+          "name": "Camera",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Cube",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "Light",
+          "kind": "object",
+          "location": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  }
+]

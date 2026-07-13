@@ -3,18 +3,24 @@
 Deterministic walk of a Plan in topological order. Unlike the Phase 2 simulator,
 this engine is the production execution path: adapters may perform real side
 effects when registered. Traces are contract-valid ``execution-trace`` envelopes.
+
+Preflight enforces the existing plan/graph/schema semantic gate before any
+adapter side effect. Unexpected adapter exceptions and interrupts are converted
+into durable FAILED traces so the same engine instance can recover in-process.
+Non-finite adapter payloads are rejected (Deterministic JSON Profile).
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from core.contracts.validation import ContractValidator
 from core.graph.task_graph import analyze_tasks
-from core.validation.semantic import SemanticIssue
-from executor.adapters import AdapterRegistry, ExecutionAdapter
+from core.validation.semantic import PlanSemanticValidator, SemanticIssue
+from executor.adapters import ActionOutcome, AdapterRegistry, ExecutionAdapter
 from runtime.observation import ObservationLayer, SceneState
 from runtime.protocols import ObservingAdapter
 
@@ -30,6 +36,17 @@ class RuntimeResult:
     issues: tuple[SemanticIssue, ...]
 
 
+def _contains_non_finite(value: Any) -> bool:
+    """Return True when ``value`` recursively contains a non-finite float."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return True
+    if isinstance(value, Mapping):
+        return any(_contains_non_finite(child) for child in value.values())
+    if isinstance(value, (list, tuple)):
+        return any(_contains_non_finite(child) for child in value)
+    return False
+
+
 class RuntimeEngine:
     """Execute a Plan through registered adapters and collect observations."""
 
@@ -39,13 +56,25 @@ class RuntimeEngine:
         *,
         validator: ContractValidator | None = None,
         observation_layer: ObservationLayer | None = None,
+        semantic_validator: PlanSemanticValidator | None = None,
     ) -> None:
         self._adapters = adapters
         self._validator = validator or ContractValidator()
         self._observations = observation_layer or ObservationLayer(validator=self._validator)
+        self._semantic = semantic_validator or PlanSemanticValidator(validator=self._validator)
 
     def execute(self, plan: Mapping[str, Any]) -> RuntimeResult:
         """Run the plan; return a contract-valid trace and scene observations."""
+        preflight = self._semantic.validate(plan)
+        if not preflight.ok:
+            return RuntimeResult(
+                ok=False,
+                trace=None,
+                observations=(),
+                scene=None,
+                issues=preflight.issues,
+            )
+
         tasks = [t for t in plan.get("tasks", []) if isinstance(t, Mapping)]
         actions_by_id: dict[str, Mapping[str, Any]] = {
             str(a["id"]): a
@@ -53,7 +82,8 @@ class RuntimeEngine:
             if isinstance(a, Mapping) and isinstance(a.get("id"), str)
         }
         analysis = analyze_tasks(tasks)
-        if not analysis.is_dag or any(i.code == "missing_dependency" for i in analysis.issues):
+        # Semantic preflight already refused graph/schema issues; order is safe.
+        if not analysis.ok or not analysis.order:
             issues = tuple(
                 SemanticIssue(item.code, f"tasks{item.location}", item.message)
                 for item in analysis.issues
@@ -73,6 +103,27 @@ class RuntimeEngine:
             event.update({k: v for k, v in fields.items() if v is not None})
             events.append(event)
             seq += 1
+
+        def finish(final_state: str) -> RuntimeResult:
+            trace: dict[str, Any] = {
+                "schema_version": "0.1.0",
+                "id": f"trace-{plan.get('id', 'unknown')}",
+                "run_id": str(plan.get("run_id", "")),
+                "correlation_id": str(plan.get("correlation_id", "")),
+                "created_at": str(plan.get("created_at", "")),
+                "plan_id": str(plan.get("id", "")),
+                "simulated": simulated,
+                "events": events,
+                "final_state": final_state,
+            }
+            self._validator.validate("execution-trace", trace)
+            return RuntimeResult(
+                ok=final_state == "SUCCEEDED",
+                trace=trace,
+                observations=tuple(observations),
+                scene=scene if observations else None,
+                issues=(),
+            )
 
         emit("plan_started")
         succeeded: set[str] = set()
@@ -134,15 +185,28 @@ class RuntimeEngine:
                 if not _is_simulated_adapter(adapter):
                     simulated = False
 
-                outcome = adapter.execute(action)
+                outcome = self._invoke_adapter(adapter, action)
+                if outcome.ok and _contains_non_finite(outcome.output):
+                    outcome = ActionOutcome(
+                        ok=False,
+                        error={
+                            "code": "NON_FINITE_OUTPUT",
+                            "message": (
+                                "adapter output contains non-finite number "
+                                "(NaN/Inf); rejected by Deterministic JSON Profile"
+                            ),
+                        },
+                    )
+
                 if outcome.ok:
+                    detail = dict(outcome.output)
                     emit(
                         "action_succeeded",
                         task_id=task_id,
                         action_id=str(action_id),
                         capability_id=capability_id,
                         action_type=action_type,
-                        detail=dict(outcome.output),
+                        detail=detail,
                     )
                     if isinstance(adapter, ObservingAdapter):
                         scene = adapter.observe_scene()
@@ -155,13 +219,22 @@ class RuntimeEngine:
                             )
                         )
                 else:
+                    error_detail = dict(outcome.error or {"code": "UNKNOWN"})
+                    if _contains_non_finite(error_detail):
+                        error_detail = {
+                            "code": "ADAPTER_ERROR_NON_FINITE",
+                            "message": (
+                                "adapter error payload contained non-finite number; "
+                                "original detail suppressed"
+                            ),
+                        }
                     emit(
                         "action_failed",
                         task_id=task_id,
                         action_id=str(action_id),
                         capability_id=capability_id,
                         action_type=action_type,
-                        detail=dict(outcome.error or {"code": "UNKNOWN"}),
+                        detail=error_detail,
                     )
                     task_failed = True
                     break
@@ -183,30 +256,33 @@ class RuntimeEngine:
                 "plan_failed",
                 detail={"succeeded": len(succeeded), "not_succeeded": skipped},
             )
-            final_state = "FAILED"
-        else:
-            emit("plan_succeeded")
-            final_state = "SUCCEEDED"
+            return finish("FAILED")
+        emit("plan_succeeded")
+        return finish("SUCCEEDED")
 
-        trace: dict[str, Any] = {
-            "schema_version": "0.1.0",
-            "id": f"trace-{plan.get('id', 'unknown')}",
-            "run_id": str(plan.get("run_id", "")),
-            "correlation_id": str(plan.get("correlation_id", "")),
-            "created_at": str(plan.get("created_at", "")),
-            "plan_id": str(plan.get("id", "")),
-            "simulated": simulated,
-            "events": events,
-            "final_state": final_state,
-        }
-        self._validator.validate("execution-trace", trace)
-        return RuntimeResult(
-            ok=final_state == "SUCCEEDED",
-            trace=trace,
-            observations=tuple(observations),
-            scene=scene if observations else None,
-            issues=(),
-        )
+    @staticmethod
+    def _invoke_adapter(adapter: ExecutionAdapter, action: Mapping[str, Any]) -> ActionOutcome:
+        """Execute an adapter; never let Exception or KeyboardInterrupt escape."""
+        try:
+            return adapter.execute(action)
+        except KeyboardInterrupt:
+            # Durable FAILED path (final_state enum is SUCCEEDED|FAILED only).
+            # Returning an outcome keeps the engine recoverable in-process.
+            return ActionOutcome(
+                ok=False,
+                error={
+                    "code": "ADAPTER_INTERRUPTED",
+                    "message": "adapter raised KeyboardInterrupt; execution aborted safely",
+                },
+            )
+        except Exception as exc:
+            return ActionOutcome(
+                ok=False,
+                error={
+                    "code": "ADAPTER_EXCEPTION",
+                    "message": f"{type(exc).__name__}: {exc}",
+                },
+            )
 
 
 def _is_simulated_adapter(adapter: ExecutionAdapter) -> bool:

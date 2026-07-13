@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "plan": {
+    "schema_version": "0.1.0",
+    "id": "plan-goal-001",
+    "run_id": "run-001",
+    "correlation_id": "corr-001",
+    "created_at": "2026-07-11T12:00:00Z",
+    "goal_id": "goal-001",
+    "planner": {
+      "name": "deterministic",
+      "version": "0.1.0"
+    },
+    "tasks": [
+      {
+        "schema_version": "0.1.0",
+        "id": "task-001",
+        "run_id": "run-001",
+        "correlation_id": "corr-001",
+        "created_at": "2026-07-11T12:00:00Z",
+        "goal_id": "goal-001",
+        "kind": "tool_action",
+        "depends_on": [],
+        "state": "PENDING",
+        "action_ids": [
+          "action-001",
+          "action-002"
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "schema_version": "0.1.0",
+        "id": "action-001",
+        "run_id": "run-001",
+        "correlation_id": "corr-001",
+        "created_at": "2026-07-11T12:00:00Z",
+        "task_id": "task-001",
+        "capability_id": "blender.scene",
+        "action_type": "create_cube",
+        "payload_schema": "https://daedalus.local/blender/create-cube/0.1.0",
+        "parameters": {
+          "name": "DAEDALUS_Cube"
+        },
+        "timeout_ms": 60000
+      },
+      {
+        "schema_version": "0.1.0",
+        "id": "action-002",
+        "run_id": "run-001",
+        "correlation_id": "corr-001",
+        "created_at": "2026-07-11T12:00:00Z",
+        "task_id": "task-001",
+        "capability_id": "blender.scene",
+        "action_type": "save",
+        "payload_schema": "https://daedalus.local/blender/save/0.1.0",
+        "parameters": {
+          "path": "C:\\Users\\Mohammadamain\\Desktop\\deadalus\\experiments\\2026-07-13-blender-real-execution\\artifacts\\scene.blend"
+        },
+        "timeout_ms": 60000
+      }
+    ]
+  },
+  "execution_order": [
+    "task-001"
+  ],
+  "issues": []
+}

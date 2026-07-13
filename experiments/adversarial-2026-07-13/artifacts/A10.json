@@ -1,0 +1,11 @@
+{
+  "compat_supported": false,
+  "compat_reason": "version 9.9.9 is not in the supported set ['0.1.0']",
+  "semantic_ok": false,
+  "unsupported_issues": [
+    {
+      "code": "unsupported_version",
+      "message": "version 9.9.9 is not in the supported set ['0.1.0']"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "label": "before_part_a",
+  "timestamp": "2026-07-13T10:57:48.907073+00:00",
+  "tmp_dir_exists": true,
+  "tmp_dir_children": [
+    "marker.txt"
+  ],
+  "daedalus_blender_temp_leftovers": [],
+  "leftover_count": 0
+}

@@ -1,0 +1,22 @@
+{
+  "semantic_ok": false,
+  "issues": [
+    {
+      "code": "cycle",
+      "location": "taskstask-a,task-b",
+      "message": "dependency cycle detected: ['task-a', 'task-b']"
+    },
+    {
+      "code": "schema",
+      "location": "plan.actions",
+      "message": "plan: [] should be non-empty"
+    }
+  ],
+  "graph_is_dag": false,
+  "graph_issues": [
+    {
+      "code": "cycle",
+      "message": "dependency cycle detected: ['task-a', 'task-b']"
+    }
+  ]
+}

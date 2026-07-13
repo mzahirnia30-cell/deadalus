@@ -1,0 +1,9 @@
+{
+  "DAEDALUS_BLENDER": "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe",
+  "found_executables": [
+    "C:\\Program Files\\Blender Foundation\\Blender 5.1\\blender.exe"
+  ],
+  "adapter_ok": true,
+  "adapter_error": null,
+  "mode": "subprocess"
+}

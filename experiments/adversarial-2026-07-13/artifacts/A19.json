@@ -1,0 +1,55 @@
+{
+  "outcomes": [
+    {
+      "i": 0,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 1,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 2,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 3,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 4,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 5,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 6,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    },
+    {
+      "i": 7,
+      "ok": true,
+      "trace_id": "trace-plan-adv-001"
+    }
+  ],
+  "errors": [],
+  "n": 8,
+  "blender_shared_ok": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "blender_shared_errors": []
+}
