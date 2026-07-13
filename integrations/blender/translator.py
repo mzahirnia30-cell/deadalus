@@ -1,14 +1,48 @@
-"""Scene Translator — Plan actions → declarative Blender scene operations (ADR-0003)."""
+"""Scene Translator — Plan actions → declarative Blender scene operations (ADR-0003).
+
+Phase 5 additive ops (ADR-0018): ``carve_opening``, ``create_street``.
+Stage 1 villa (ADR-0019): ``assign_material``.
+"""
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
-SceneOp = Literal["reset_scene", "create_cube", "set_transform", "save", "validate"]
+SceneOp = Literal[
+    "reset_scene",
+    "create_cube",
+    "set_transform",
+    "carve_opening",
+    "create_street",
+    "create_housing_complex",
+    "assign_material",
+    "create_door_assembly",
+    "create_window_assembly",
+    "create_stair_flight",
+    "create_rect_wall_shell",
+    "create_wall_partition",
+    "save",
+    "validate",
+]
 
 _ALLOWED_OPS: frozenset[str] = frozenset(
-    {"reset_scene", "create_cube", "set_transform", "save", "validate"}
+    {
+        "reset_scene",
+        "create_cube",
+        "set_transform",
+        "carve_opening",
+        "create_street",
+        "create_housing_complex",
+        "assign_material",
+        "create_door_assembly",
+        "create_window_assembly",
+        "create_stair_flight",
+        "create_rect_wall_shell",
+        "create_wall_partition",
+        "save",
+        "validate",
+    }
 )
 
 
