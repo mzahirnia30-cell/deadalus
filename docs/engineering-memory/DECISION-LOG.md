@@ -81,3 +81,51 @@ Re-ran **all 18** academy lab runners on this machine (Blender 5.1.2 path presen
 ### Application this session
 
 Re-ran labs first; only then wrote Decision Log and corrected contradictory status ledgers. Did not invent new Learning Constitution text.
+
+---
+
+## ED-2026-07-13-003 — Classify First Principles Blender protocol (no new constitution)
+
+| Field | Value |
+|---|---|
+| Date | 2026-07-13 |
+| Class | Classification under Freeze Order (not new governance) |
+| Status | **Accepted** |
+
+### User statement
+
+Eight-step First Principles checklist before Blender-touching code; implementation is an experiment to validate the engineering model; on discrepancy update model/graph.
+
+### Classification (Freeze Order — do not create constitution)
+
+| Bucket | Choice |
+|---|---|
+| New constitution / protocol file named `*CONSTITUTION*`? | **No** |
+| Record type | **Process guidance** in `docs/process/first-principles-blender.md` |
+| Future ADR? | **Yes, candidate** — promote if agents repeatedly skip the checklist |
+| Maps to existing canon | Uncertainty First · Lifecycle Implement→Validate · Curriculum Understanding Evidence · Engineering Autonomy |
+
+### Application this session
+
+Encode process doc + this Decision Log entry; then implement directed Phase 7 P0 EPs (EP-002 → EP-001 → EP-003) using the checklist before each code change. **Do not start Module 03.**
+
+---
+
+## ED-2026-07-13-004 — Route: M01+M02 READY → implement P0 EP-002/001/003
+
+| Field | Value |
+|---|---|
+| Date | 2026-07-13 |
+| Class | Engineering Decision |
+| Status | **Accepted** |
+
+### On-disk truth (entry)
+
+- Module 01 Gate **READY** · VERIFIED · Peer PASS WITH LIMITATIONS
+- Module 02 Gate **READY** · VERIFIED · Peer PASS WITH LIMITATIONS
+- Module 03 **LOCKED** (mission STOP)
+- EP-001 / EP-002 / EP-003 status was `proposed` — user directive = explicit engineering approval to implement P0 reliability fixes
+
+### Decision
+
+Skip academy lesson work. Implement P0 in INDEX order: **EP-002** honesty gate → **EP-001** wall shell layouts → **EP-003** plan↔mesh ±1 cm. Small reversible commits. Re-run quality gates after each.
