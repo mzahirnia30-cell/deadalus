@@ -22,7 +22,25 @@ PHASE1_CONTRACT_NAMES: Final[tuple[str, ...]] = (
     "validation-report",
 )
 
-CONTRACT_NAMES: Final[tuple[str, ...]] = (*PHASE1_CONTRACT_NAMES, "execution-trace")
+PHASE2_CONTRACT_NAMES: Final[tuple[str, ...]] = ("execution-trace",)
+
+COGNITION_CONTRACT_NAMES: Final[tuple[str, ...]] = (
+    "experience-record",
+    "reflection-report",
+    "meta-cognition-report",
+    "knowledge-proposal",
+    "improvement-proposal",
+    "research-task",
+    "engineering-metrics",
+    "growth-state",
+    "confidence-calibration",
+)
+
+CONTRACT_NAMES: Final[tuple[str, ...]] = (
+    *PHASE1_CONTRACT_NAMES,
+    *PHASE2_CONTRACT_NAMES,
+    *COGNITION_CONTRACT_NAMES,
+)
 
 
 class SchemaRegistry:

@@ -1,0 +1,28 @@
+{
+  "schema_version": "0.1.0",
+  "id": "exp-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "execution_id": "exec-001",
+  "goal_id": "goal-001",
+  "planner_version": "0.1.0",
+  "capability_versions": [{ "capability_id": "blender.scene", "version": "0.1.0" }],
+  "task_graph_summary": {
+    "task_count": 1,
+    "action_count": 1,
+    "execution_order": ["task-001"]
+  },
+  "execution_result": "succeeded",
+  "validation_result": "passed",
+  "confidence": 72,
+  "duration_ms": 120,
+  "errors": [],
+  "warnings": [],
+  "resources": {},
+  "observed_behaviour": ["trace emitted"],
+  "unexpected_behaviour": [],
+  "lessons_learned": [],
+  "evidence_links": [],
+  "outcome": "success"
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "0.1.0",
+  "id": "metrics-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "metrics_version": "0.1.0",
+  "planning_accuracy": 1.0,
+  "validation_accuracy": 1.0,
+  "execution_success_rate": 1.0,
+  "failure_categories": {},
+  "knowledge_growth_count": 1,
+  "capability_growth_count": 1,
+  "research_completion_rate": 0.0,
+  "technical_debt_score": 0.1,
+  "confidence_trend": 3.0,
+  "improvement_rate": 1.0
+}

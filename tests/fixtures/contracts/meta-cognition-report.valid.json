@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1.0",
+  "id": "meta-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "known_items": ["Last execution outcome: success"],
+  "unknown_items": [],
+  "weakest_capability": "blender.scene",
+  "highest_uncertainty": "No outstanding unknowns identified",
+  "growing_debt_categories": [],
+  "unsupported_assumptions": [],
+  "improvement_priorities": [],
+  "research_task_ids": []
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/confidence-calibration.schema.json",
+  "title": "Confidence Calibration Record",
+  "description": "Evidence-driven confidence adjustment with history (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "subject",
+    "previous_confidence",
+    "new_confidence",
+    "delta",
+    "reason",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "subject": { "type": "string", "minLength": 1 },
+    "previous_confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "new_confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "delta": { "type": "integer" },
+    "reason": { "type": "string", "minLength": 1 },
+    "evidence": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "outcome": { "type": "string", "enum": ["success", "failure", "partial"] }
+  }
+}

@@ -8,13 +8,21 @@ from core.contracts.errors import (
     SchemaNotFoundError,
     ValidationIssue,
 )
-from core.contracts.registry import CONTRACT_NAMES, PHASE1_CONTRACT_NAMES, SchemaRegistry
+from core.contracts.registry import (
+    COGNITION_CONTRACT_NAMES,
+    CONTRACT_NAMES,
+    PHASE1_CONTRACT_NAMES,
+    PHASE2_CONTRACT_NAMES,
+    SchemaRegistry,
+)
 from core.contracts.serialization import canonical_bytes, canonical_text, load_json, loads_json
 from core.contracts.validation import ContractValidator
 
 __all__ = [
+    "COGNITION_CONTRACT_NAMES",
     "CONTRACT_NAMES",
     "PHASE1_CONTRACT_NAMES",
+    "PHASE2_CONTRACT_NAMES",
     "ContractError",
     "ContractValidationError",
     "ContractValidator",

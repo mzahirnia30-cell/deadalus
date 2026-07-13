@@ -1,0 +1,24 @@
+{
+  "schema_version": "0.1.0",
+  "id": "refl-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "experience_id": "exp-0001",
+  "summary": "Execution exec-001 ended with outcome=success.",
+  "what_happened": "Execution exec-001 ended with outcome=success.",
+  "why": "execution_result=succeeded, validation_result=passed, confidence=72.",
+  "assumptions_correct": ["Plan compiled and executed without structural failure."],
+  "assumptions_wrong": [],
+  "surprises": [],
+  "improvement_areas": {
+    "planner": false,
+    "validation": false,
+    "confidence": false,
+    "capability": false,
+    "documentation": false,
+    "knowledge": false
+  },
+  "research_recommended": false,
+  "research_reasons": []
+}

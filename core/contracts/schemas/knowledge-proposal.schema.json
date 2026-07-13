@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/knowledge-proposal.schema.json",
+  "title": "Knowledge Proposal",
+  "description": "Controlled knowledge promotion proposal (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "title",
+    "current_state",
+    "proposed_state",
+    "evidence",
+    "confidence",
+    "traceability",
+    "approval_state"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "current_state": {
+      "type": "string",
+      "enum": ["observation", "hypothesis", "experiment", "validated", "rule", "capability"]
+    },
+    "proposed_state": {
+      "type": "string",
+      "enum": ["hypothesis", "experiment", "validated", "rule", "capability"]
+    },
+    "evidence": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "traceability": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+    "validation_plan": { "type": "array", "items": { "type": "string" } },
+    "approval_state": {
+      "type": "string",
+      "enum": ["pending", "approved", "rejected"]
+    },
+    "source_experience_id": { "type": "string" },
+    "source_reflection_id": { "type": "string" }
+  }
+}

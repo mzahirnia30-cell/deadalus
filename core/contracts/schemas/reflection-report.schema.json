@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/reflection-report.schema.json",
+  "title": "Reflection Report",
+  "description": "Post-execution reflection (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "experience_id",
+    "summary",
+    "what_happened",
+    "why",
+    "assumptions_correct",
+    "assumptions_wrong",
+    "surprises"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "experience_id": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string", "minLength": 1 },
+    "what_happened": { "type": "string", "minLength": 1 },
+    "why": { "type": "string", "minLength": 1 },
+    "assumptions_correct": { "type": "array", "items": { "type": "string" } },
+    "assumptions_wrong": { "type": "array", "items": { "type": "string" } },
+    "surprises": { "type": "array", "items": { "type": "string" } },
+    "improvement_areas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "planner": { "type": "boolean" },
+        "validation": { "type": "boolean" },
+        "confidence": { "type": "boolean" },
+        "capability": { "type": "boolean" },
+        "documentation": { "type": "boolean" },
+        "knowledge": { "type": "boolean" }
+      }
+    },
+    "research_recommended": { "type": "boolean" },
+    "research_reasons": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/growth-state.schema.json",
+  "title": "Growth State Assessment",
+  "description": "Dynamic Comfort/Fear/Learning/Growth classification (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "zone",
+    "confidence",
+    "failure_rate",
+    "novelty",
+    "risk_level",
+    "historical_success_rate",
+    "evidence_strength",
+    "explanation"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "zone": { "type": "string", "enum": ["comfort", "fear", "learning", "growth"] },
+    "confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "failure_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+    "novelty": { "type": "number", "minimum": 0, "maximum": 1 },
+    "risk_level": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+    "historical_success_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+    "evidence_strength": { "type": "string", "enum": ["A", "B", "C"] },
+    "explanation": { "type": "string", "minLength": 1 },
+    "previous_zone": { "type": "string", "enum": ["comfort", "fear", "learning", "growth"] },
+    "transition_reason": { "type": "string" },
+    "subject": { "type": "string" }
+  }
+}

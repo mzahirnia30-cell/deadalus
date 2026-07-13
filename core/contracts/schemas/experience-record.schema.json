@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/experience-record.schema.json",
+  "title": "Experience Record",
+  "description": "Immutable append-only record of one execution cycle (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "execution_id",
+    "goal_id",
+    "planner_version",
+    "capability_versions",
+    "duration_ms",
+    "confidence",
+    "outcome"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "execution_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "goal_id": { "type": "string", "minLength": 1 },
+    "planner_version": { "type": "string", "minLength": 1 },
+    "capability_versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["capability_id", "version"],
+        "properties": {
+          "capability_id": { "type": "string" },
+          "version": { "type": "string" }
+        }
+      }
+    },
+    "task_graph_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "task_count": { "type": "integer", "minimum": 0 },
+        "action_count": { "type": "integer", "minimum": 0 },
+        "execution_order": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "execution_result": { "type": "string", "enum": ["succeeded", "failed", "partial"] },
+    "validation_result": { "type": "string", "enum": ["passed", "failed", "skipped"] },
+    "confidence": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "duration_ms": { "type": "integer", "minimum": 0 },
+    "errors": { "type": "array", "items": { "type": "string" } },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "resources": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "observed_behaviour": { "type": "array", "items": { "type": "string" } },
+    "unexpected_behaviour": { "type": "array", "items": { "type": "string" } },
+    "lessons_learned": { "type": "array", "items": { "type": "string" } },
+    "evidence_links": { "type": "array", "items": { "type": "string" } },
+    "outcome": { "type": "string", "enum": ["success", "failure", "partial"] }
+  }
+}

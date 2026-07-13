@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/engineering-metrics.schema.json",
+  "title": "Engineering Metrics Snapshot",
+  "description": "Versioned engineering metrics snapshot (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "metrics_version",
+    "planning_accuracy",
+    "validation_accuracy",
+    "execution_success_rate",
+    "confidence_trend",
+    "technical_debt_score",
+    "improvement_rate"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "metrics_version": { "type": "string", "minLength": 1 },
+    "planning_accuracy": { "type": "number", "minimum": 0, "maximum": 1 },
+    "validation_accuracy": { "type": "number", "minimum": 0, "maximum": 1 },
+    "execution_success_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+    "failure_categories": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "knowledge_growth_count": { "type": "integer", "minimum": 0 },
+    "capability_growth_count": { "type": "integer", "minimum": 0 },
+    "research_completion_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+    "technical_debt_score": { "type": "number", "minimum": 0 },
+    "confidence_trend": { "type": "number" },
+    "improvement_rate": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

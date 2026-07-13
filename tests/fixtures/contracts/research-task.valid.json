@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1.0",
+  "id": "research-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "question": "How does object_exists map to Blender scene state?",
+  "priority": "high",
+  "reason": "Criterion kind unimplemented",
+  "evidence_needed": ["Official Blender Python API documentation"],
+  "expected_impact": "Enable scene-state validation",
+  "confidence": 40,
+  "status": "open",
+  "source_report_id": "meta-0001"
+}

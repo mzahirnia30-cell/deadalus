@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.1.0",
+  "id": "conf-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "subject": "planner",
+  "previous_confidence": 50,
+  "new_confidence": 53,
+  "delta": 3,
+  "reason": "Outcome success adjusted confidence by 3 (cap 95).",
+  "evidence": ["tests pass"],
+  "outcome": "success"
+}

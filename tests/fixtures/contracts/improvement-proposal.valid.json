@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1.0",
+  "id": "improve-0001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-13T10:00:00Z",
+  "title": "Implement object_exists criterion",
+  "evidence": ["trace-only criteria today"],
+  "expected_benefit": "Enable scene-state validation",
+  "risk_analysis": "Requires runtime adapter",
+  "validation_plan": ["Land runtime adapter first"],
+  "approval_state": "pending",
+  "implementation_recommendation": "Phase 4 runtime platform",
+  "subsystem": "validation"
+}

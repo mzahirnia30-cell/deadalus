@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://daedalus.local/schemas/0.1.0/meta-cognition-report.schema.json",
+  "title": "Meta-Cognition Report",
+  "description": "System self-assessment; unknowns become research tasks (Phase 3, ADR-0015).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "run_id",
+    "correlation_id",
+    "created_at",
+    "known_items",
+    "unknown_items",
+    "weakest_capability",
+    "highest_uncertainty",
+    "growing_debt_categories",
+    "unsupported_assumptions",
+    "improvement_priorities"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
+    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "run_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "correlation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "known_items": { "type": "array", "items": { "type": "string" } },
+    "unknown_items": { "type": "array", "items": { "type": "string" } },
+    "weakest_capability": { "type": "string" },
+    "highest_uncertainty": { "type": "string" },
+    "growing_debt_categories": { "type": "array", "items": { "type": "string" } },
+    "unsupported_assumptions": { "type": "array", "items": { "type": "string" } },
+    "improvement_priorities": { "type": "array", "items": { "type": "string" } },
+    "research_task_ids": { "type": "array", "items": { "type": "string" } }
+  }
+}
