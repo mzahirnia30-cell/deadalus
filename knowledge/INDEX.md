@@ -17,4 +17,4 @@ Unknown → Research → Experiment → Validated Knowledge → Reusable Capabil
 
 | Entry | Domain | Confidence | Status | Experiment | Last updated |
 |---|---|---|---|---|---|
-| _none yet_ | | | | | |
+| [Layered plan validation pipeline](01-system-design/layered-plan-validation-pipeline.md) | 01-system-design | 80% | validated | [2026-07-13-plan-validation-pipeline](../experiments/2026-07-13-plan-validation-pipeline/README.md) | 2026-07-13 |

@@ -116,6 +116,10 @@ Python ≥ 3.12 (uses `datetime.UTC`, `frozenset` generics, `X | None`), `jsonsc
 8. Docs: ADR-0001…0013, `PLATFORM-ARCHITECTURE.md`, `INTERFACE-CONTRACTS.md`, learning zones, knowledge entry + experiment, INDEX updates.
 9. Gate: `ruff check`, `mypy`, `pytest`; record actual outputs; final commit.
 
+## 7a. Addendum (2026-07-13, during execution): original repository recovered
+
+After implementation began, two archives (`DAEDALUS.tar.gz`, `DAEDALUS (1).tar.gz`) were found in the workspace root containing the **original repository the patch was cut against** (139 and 302 files). Verified: `git apply --check` of the Phase 2 patch against the extracted tree passes cleanly. Following the constitution ("evidence always overrides assumptions"), the reconstructed contract layer was **replaced with the recovered original**: the seven frozen envelopes are `goal, plan, task, action, execution-result, observation, validation-report`; `core.contracts` (errors, registry, serialization with the Deterministic JSON Profile, validation) was adopted verbatim; ADR-0001…0007 and the platform architecture documents were restored into `docs/`. The Phase 2 `execution-trace` envelope was kept as an **additive eighth contract** (new envelope, no change to frozen ones — allowed without a breaking-change ADR). The observed-state `validation-report` builder was reworked to emit the original frozen envelope backed by contract-valid `observation` evidence (ADR-0004). Risk #1 in §5 is thereby **resolved**: divergence from the originals became observable and was corrected.
+
 ## 8. Learning-zone classification of this increment
 
 | Workstream | Zone | Rationale |

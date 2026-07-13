@@ -6,11 +6,27 @@ DAEDALUS continuously develops engineering knowledge through **research, practic
 
 ```
 .cursor/rules/daedalus.mdc   Operating rules (always applied to the AI agent)
+core/                        Contracts, validation, task graph, versioning, observability
+planner/                     Structured goal intake, capability registry, deterministic planner
+executor/                    Adapter seam + deterministic, side-effect-free simulator
+uncertainty/                 Confidence / evidence / risk / learning-zone engine
+docs/                        Governance canon, assessments, ADRs, architecture, design
+tests/                       Unit + integration suites and contract fixtures
 knowledge/INDEX.md           Master ledger: every entry, its confidence and status
 knowledge/01..11-*/          Eleven engineering domains, each with a learning checklist
 experiments/                 Runnable experiments that validate knowledge entries
 templates/                   Templates for knowledge entries, experiments, API designs
 ```
+
+## The pipeline (Phase 1 + 2)
+
+Goal → structured specification → deterministic planning → semantic + lifecycle
+validation → side-effect-free simulation → observed-state validation report →
+uncertainty assessment. See `docs/validation/SEMANTIC-VALIDATION.md` and
+`tests/integration/test_full_pipeline.py`.
+
+Quality gate: `python -m ruff check .` · `python -m mypy` · `python -m pytest -q`
+(deps: `pip install jsonschema pytest ruff mypy types-jsonschema`).
 
 ## The eleven domains
 
