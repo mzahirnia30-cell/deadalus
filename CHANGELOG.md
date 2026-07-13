@@ -5,6 +5,29 @@ All notable changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.
 ## [Unreleased]
 
 ### Added
+- Engineering Decision Log (`docs/engineering-memory/DECISION-LOG.md`): ED-2026-07-13-001
+  confirms Academy M01+M02 Gates READY with 18/18 lab re-run; ED-2026-07-13-002
+  classifies execution>docs under Freeze Order (no new constitution). Module 03 STOP.
+- Visual QA recovery (ADR-0022): bake `create_cube` scale; omit fake stair
+  stringers; clean Stage 2 duplex
+  `experiments/roadmap-clean-duplex-stair-2026-07-13/`.
+- Stair orientation fix (ADR-0021): centered part origins, thin stringer skirts,
+  مبحث ۴ going/2R+G sizing; experiment `stair-plan-corrected-2026-07-13`;
+  domain `knowledge/15-building-elements-details/` (عناصر و جزئیات map).
+- Door/window/stair assemblies (ADR-0020): `create_door_assembly`,
+  `create_window_assembly`, `create_stair_flight` in `worker_assemblies.py`;
+  experiments `creative-doors-windows-2026-07-13`, `stair-plan-2026-07-13`;
+  stair curriculum under `knowledge/14-stair-design/`.
+- Curriculum Stage 1–2 precise layouts: villa + low-rise duplex GoalExecution
+  (named rooms/walls/openings/materials), layout composers in
+  `integrations/blender/layouts.py`, additive `assign_material` (ADR-0019),
+  evidence under `experiments/roadmap-execution-villa-2026-07-13/`.
+- Phase 5 architectural learning: knowledge entries under `knowledge/04-architecture/`,
+  Experience→Reflection→Research→KnowledgeProposal→Improve cycle experiment, and
+  additive Blender ops `create_street` / `carve_opening` (ADR-0018).
+- Phase 5.1 Goal Execution Engine (ADR-0017): `orchestrator/` session, task state
+  machine, progress tracking, retry policy, checkpoint/resume; Blender adapter
+  session `.blend` persistence for multi-action subprocess scenes.
 - Phase 4 runtime platform (ADR-0016): `runtime/` engine, observation, validation
   (`object_exists`), metrics; `integrations/blender/` translator + in-memory/subprocess
   adapter; architecture docs and integration tests (no Blender required for CI).
