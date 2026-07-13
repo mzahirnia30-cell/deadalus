@@ -9,6 +9,10 @@ venv/
 dist/
 build/
 *.egg-info/
+.coverage
+coverage.xml
+htmlcov/
+.env
 
 # Local input artifacts — canonical copies live under docs/
 /DAEDALUS_GOVERNANCE.md

@@ -1,0 +1,2 @@
+# Pinned runtime dependencies (mirrors pyproject.toml [project.dependencies]).
+jsonschema>=4.21,<5

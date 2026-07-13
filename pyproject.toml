@@ -1,20 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "daedalus"
-version = "0.1.0"
-description = "DAEDALUS deterministic planning, validation, and simulation platform"
+version = "0.3.0"
+description = "DAEDALUS deterministic planning, validation, simulation, cognition, and runtime platform"
+readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["jsonschema>=4.21"]
+license = "LicenseRef-Proprietary"
+dependencies = ["jsonschema>=4.21,<5"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.4", "mypy>=1.10", "types-jsonschema>=4.21"]
+dev = [
+  "build>=1.2,<2",
+  "mypy>=1.10,<2",
+  "pytest>=8,<9",
+  "pytest-cov>=5,<7",
+  "ruff>=0.4,<1",
+  "types-jsonschema>=4.21,<5",
+]
+
+[tool.setuptools.packages.find]
+include = [
+  "core*",
+  "planner*",
+  "executor*",
+  "uncertainty*",
+  "cognition*",
+  "runtime*",
+  "integrations*",
+]
+
+[tool.setuptools.package-data]
+"core.contracts.schemas" = ["*.schema.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+addopts = "-q --strict-markers"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+exclude = [".venv", "dist", "build"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM"]
@@ -22,4 +51,29 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-packages = ["core", "planner", "executor", "uncertainty"]
+packages = [
+  "core",
+  "planner",
+  "executor",
+  "uncertainty",
+  "cognition",
+  "runtime",
+  "integrations",
+]
+exclude = '(^|/)(build|dist|\.venv)/'
+
+[tool.coverage.run]
+branch = true
+source = [
+  "core",
+  "planner",
+  "executor",
+  "uncertainty",
+  "cognition",
+  "runtime",
+  "integrations",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
