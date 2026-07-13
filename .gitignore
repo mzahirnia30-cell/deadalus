@@ -13,6 +13,7 @@ build/
 # Local input artifacts — canonical copies live under docs/
 /DAEDALUS_GOVERNANCE.md
 *.patch
+*.tar.gz
 
 # OS
 Thumbs.db
