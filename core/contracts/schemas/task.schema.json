@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://daedalus.local/contracts/task/0.1.0",
+  "$id": "https://daedalus.local/schemas/0.1.0/task.schema.json",
   "title": "Task",
-  "description": "A unit of work inside a Plan, with explicit dependencies and a lifecycle state.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,31 +13,59 @@
     "goal_id",
     "kind",
     "depends_on",
-    "state",
-    "action_ids"
+    "state"
   ],
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
-    "id": { "type": "string", "minLength": 1 },
-    "run_id": { "type": "string", "minLength": 1 },
-    "correlation_id": { "type": "string", "minLength": 1 },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.1\\.0$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
     "created_at": {
       "type": "string",
+      "format": "date-time",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
     },
-    "goal_id": { "type": "string", "minLength": 1 },
-    "kind": { "type": "string", "enum": ["tool_action", "validation", "research"] },
+    "goal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
     "depends_on": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
     },
     "state": {
-      "type": "string",
-      "enum": ["PENDING", "READY", "RUNNING", "SUCCEEDED", "FAILED", "SKIPPED"]
+      "enum": ["PENDING", "READY", "RUNNING", "SUCCEEDED", "FAILED", "CANCELLED", "SKIPPED"]
     },
     "action_ids": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
     }
   }
 }

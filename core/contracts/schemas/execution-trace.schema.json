@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://daedalus.local/contracts/execution-trace/0.1.0",
-  "title": "ExecutionTrace",
-  "description": "A deterministic, ordered record of a (simulated or real) plan execution. Sequence numbers are logical, not wall-clock.",
+  "$id": "https://daedalus.local/schemas/0.1.0/execution-trace.schema.json",
+  "title": "Execution Trace",
+  "description": "A deterministic, ordered record of a (simulated or real) plan execution. Additive Phase 2 contract (ADR-0012); sequence numbers are logical, not wall-clock.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,16 +17,37 @@
     "final_state"
   ],
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
-    "id": { "type": "string", "minLength": 1 },
-    "run_id": { "type": "string", "minLength": 1 },
-    "correlation_id": { "type": "string", "minLength": 1 },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.1\\.0$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
     "created_at": {
       "type": "string",
+      "format": "date-time",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
     },
-    "plan_id": { "type": "string", "minLength": 1 },
-    "simulated": { "type": "boolean" },
+    "plan_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "simulated": {
+      "type": "boolean"
+    },
     "events": {
       "type": "array",
       "items": {
@@ -34,9 +55,11 @@
         "additionalProperties": false,
         "required": ["seq", "event_type"],
         "properties": {
-          "seq": { "type": "integer", "minimum": 0 },
+          "seq": {
+            "type": "integer",
+            "minimum": 0
+          },
           "event_type": {
-            "type": "string",
             "enum": [
               "plan_started",
               "task_started",
@@ -50,14 +73,30 @@
               "plan_failed"
             ]
           },
-          "task_id": { "type": "string", "minLength": 1 },
-          "action_id": { "type": "string", "minLength": 1 },
-          "capability_id": { "type": "string", "minLength": 1 },
-          "action_type": { "type": "string", "minLength": 1 },
-          "detail": { "type": "object" }
+          "task_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "detail": {
+            "type": "object"
+          }
         }
       }
     },
-    "final_state": { "type": "string", "enum": ["SUCCEEDED", "FAILED"] }
+    "final_state": {
+      "enum": ["SUCCEEDED", "FAILED"]
+    }
   }
 }

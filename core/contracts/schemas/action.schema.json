@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://daedalus.local/contracts/action/0.1.0",
+  "$id": "https://daedalus.local/schemas/0.1.0/action.schema.json",
   "title": "Action",
-  "description": "A capability-bound operation belonging to a Task. Parameters are validated against the referenced payload schema by the owning adapter.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -19,19 +18,58 @@
     "timeout_ms"
   ],
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
-    "id": { "type": "string", "minLength": 1 },
-    "run_id": { "type": "string", "minLength": 1 },
-    "correlation_id": { "type": "string", "minLength": 1 },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.1\\.0$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
     "created_at": {
       "type": "string",
+      "format": "date-time",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
     },
-    "task_id": { "type": "string", "minLength": 1 },
-    "capability_id": { "type": "string", "minLength": 1 },
-    "action_type": { "type": "string", "minLength": 1 },
-    "payload_schema": { "type": "string", "minLength": 1 },
-    "parameters": { "type": "object" },
-    "timeout_ms": { "type": "integer", "minimum": 1 }
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capability_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload_schema": {
+      "type": "string",
+      "format": "uri"
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600000
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
   }
 }

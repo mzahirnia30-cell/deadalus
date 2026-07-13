@@ -1,29 +1,41 @@
-"""Explicit, structured contract validation errors.
+"""Typed failures for DAEDALUS contract processing."""
 
-Failures are reported as data (:class:`SchemaIssue`) so callers can render,
-aggregate, or transport them; the exception message is a deterministic summary.
-"""
-
-from __future__ import annotations
-
-from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
+
+
+class ContractError(ValueError):
+    """Base class for expected contract failures."""
+
+
+class DuplicateKeyError(ContractError):
+    """Raised when a JSON object contains a duplicate key."""
+
+
+class NonFiniteNumberError(ContractError):
+    """Raised when JSON data contains NaN or infinity."""
+
+
+class SchemaNotFoundError(ContractError):
+    """Raised when a requested contract schema is not registered."""
 
 
 @dataclass(frozen=True, slots=True)
-class SchemaIssue:
-    """A single structural validation finding against a JSON Schema."""
+class ValidationIssue:
+    """A stable, transport-neutral schema validation issue."""
 
     instance_path: str
     schema_path: str
+    validator: str
     message: str
+    validator_value: Any
 
 
-class ContractValidationError(ValueError):
-    """Raised when an instance violates a versioned contract schema."""
+class ContractValidationError(ContractError):
+    """Raised when an instance fails its registered contract schema."""
 
-    def __init__(self, contract: str, issues: Sequence[SchemaIssue]) -> None:
-        self.contract = contract
-        self.issues: tuple[SchemaIssue, ...] = tuple(issues)
-        summary = "; ".join(f"{issue.instance_path}: {issue.message}" for issue in self.issues)
-        super().__init__(f"contract {contract!r} validation failed: {summary}")
+    def __init__(self, contract_name: str, issues: tuple[ValidationIssue, ...]) -> None:
+        self.contract_name = contract_name
+        self.issues = issues
+        summary = "; ".join(f"{issue.instance_path}: {issue.message}" for issue in issues)
+        super().__init__(f"{contract_name} contract validation failed: {summary}")

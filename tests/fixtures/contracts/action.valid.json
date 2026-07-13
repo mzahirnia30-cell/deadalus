@@ -1,0 +1,15 @@
+{
+  "schema_version": "0.1.0",
+  "id": "action-001",
+  "run_id": "run-001",
+  "correlation_id": "corr-001",
+  "created_at": "2026-07-11T12:00:00Z",
+  "task_id": "task-001",
+  "capability_id": "blender.scene",
+  "action_type": "create_cube",
+  "payload_schema": "https://daedalus.local/blender/create-cube/0.1.0",
+  "parameters": {
+    "name": "DAEDALUS_Cube"
+  },
+  "timeout_ms": 60000
+}

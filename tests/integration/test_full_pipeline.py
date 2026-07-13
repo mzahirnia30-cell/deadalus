@@ -105,15 +105,17 @@ def test_goal_to_validation_report_pipeline() -> None:
     assert trace_result.ok, trace_result.issues
 
     # 7) Observed-state validation report against the goal's success criteria.
-    report = ValidationReportBuilder().build(goal=goal_payload, trace=simulation.trace)
+    outcome = ValidationReportBuilder().build(goal=goal_payload, trace=simulation.trace)
     history.append(
-        subject=report["id"],
+        subject=outcome.report["id"],
         stage="observed",
-        ok=report["valid"],
-        issue_count=sum(1 for check in report["checks"] if not check["passed"]),
+        ok=outcome.valid,
+        issue_count=sum(1 for check in outcome.report["checks"] if check["status"] != "PASSED"),
     )
-    assert report["valid"] is True
-    assert report["confidence"] <= 0.7  # simulated evidence is capped
+    assert outcome.valid
+    assert outcome.report["status"] == "PASSED"
+    assert outcome.observations  # ADR-0004: at least one observation backs the report
+    assert outcome.confidence <= 0.7  # simulated evidence is capped
 
     # 8) Uncertainty assessment for the "plan is executable" decision.
     assessment = UncertaintyEngine().assess(
@@ -148,6 +150,7 @@ def test_pipeline_reports_failure_honestly() -> None:
     assert not simulation.ok
     assert simulation.trace is not None
 
-    report = ValidationReportBuilder().build(goal=goal_payload, trace=simulation.trace)
-    assert report["valid"] is False
-    assert report["confidence"] == 0.0
+    outcome = ValidationReportBuilder().build(goal=goal_payload, trace=simulation.trace)
+    assert not outcome.valid
+    assert outcome.report["status"] == "FAILED"
+    assert outcome.confidence == 0.0

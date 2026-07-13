@@ -1,87 +1,75 @@
-"""Structural validation of contract envelopes (JSON Schema Draft 2020-12).
+"""Draft 2020-12 structural validation for DAEDALUS contracts."""
 
-Each of the seven versioned contracts lives in ``core/contracts/schemas`` as a
-standalone schema with a stable ``$id``. Validation is strict: unknown fields
-are rejected (``additionalProperties: false``) and all findings are reported
-together as deterministic, sorted :class:`~core.contracts.errors.SchemaIssue`
-records. This layer proves envelopes are *well-formed*; cross-envelope
-consistency belongs to :mod:`core.validation.semantic`.
-"""
-
-from __future__ import annotations
-
-import json
-from pathlib import Path
+from collections.abc import Iterable
 from typing import Any
 
 from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
 from referencing import Registry, Resource
 
-from core.contracts.errors import ContractValidationError, SchemaIssue
-
-CONTRACT_NAMES: tuple[str, ...] = (
-    "action",
-    "error",
-    "execution-trace",
-    "goal",
-    "plan",
-    "task",
-    "validation-report",
-)
-
-_SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
+from core.contracts.errors import ContractValidationError, ValidationIssue
+from core.contracts.registry import SchemaRegistry
 
 
-def _format_path(parts: tuple[str | int, ...]) -> str:
-    rendered = "$"
+def _json_path(parts: Iterable[Any]) -> str:
+    path = "$"
     for part in parts:
-        rendered += f"[{part}]" if isinstance(part, int) else f".{part}"
-    return rendered
+        if isinstance(part, int):
+            path += f"[{part}]"
+        else:
+            path += f".{part}"
+    return path
+
+
+def _schema_path(parts: Iterable[Any]) -> str:
+    return "/".join(str(part) for part in parts)
+
+
+def _issue(error: ValidationError) -> ValidationIssue:
+    return ValidationIssue(
+        instance_path=_json_path(error.absolute_path),
+        schema_path=_schema_path(error.absolute_schema_path),
+        validator=str(error.validator),
+        message=error.message,
+        validator_value=error.validator_value,
+    )
 
 
 class ContractValidator:
-    """Validate instances against the versioned DAEDALUS contract schemas."""
+    """Validate instances against packaged Draft 2020-12 schemas.
 
-    def __init__(self, schema_dir: Path | None = None) -> None:
-        directory = schema_dir or _SCHEMA_DIR
-        self._schemas: dict[str, dict[str, Any]] = {}
-        for name in CONTRACT_NAMES:
-            raw = (directory / f"{name}.schema.json").read_text(encoding="utf-8")
-            self._schemas[name] = json.loads(raw)
-        registry = Registry().with_resources(
-            (schema["$id"], Resource.from_contents(schema)) for schema in self._schemas.values()
-        )
-        self._validators: dict[str, Draft202012Validator] = {
-            name: Draft202012Validator(schema, registry=registry)
-            for name, schema in self._schemas.items()
-        }
+    This validator performs structural schema validation only. Cross-reference
+    and compatibility policy validation belong to the semantic layer
+    (:mod:`core.validation.semantic`).
+    """
 
-    def names(self) -> tuple[str, ...]:
-        """Return the supported contract names."""
-        return CONTRACT_NAMES
-
-    def schema(self, name: str) -> dict[str, Any]:
-        """Return the raw schema document for ``name``."""
-        return self._schemas[name]
-
-    def check(self, name: str, instance: Any) -> tuple[SchemaIssue, ...]:
-        """Return deterministic, sorted findings (empty tuple = valid)."""
-        if name not in self._validators:
-            raise KeyError(f"unknown contract {name!r}; known: {sorted(self._validators)}")
-        issues = [
-            SchemaIssue(
-                instance_path=_format_path(tuple(error.absolute_path)),
-                schema_path="/".join(str(part) for part in error.absolute_schema_path),
-                message=error.message,
+    def __init__(self, schemas: SchemaRegistry | None = None) -> None:
+        self._schemas = schemas or SchemaRegistry()
+        self._references = Registry()
+        for schema in self._schemas.all().values():
+            self._references = self._references.with_resource(
+                schema["$id"], Resource.from_contents(schema)
             )
-            for error in self._validators[name].iter_errors(instance)
-        ]
-        return tuple(
-            sorted(issues, key=lambda item: (item.instance_path, item.schema_path, item.message))
-        )
 
-    def validate(self, name: str, instance: Any) -> None:
-        """Raise :class:`ContractValidationError` when ``instance`` is invalid."""
-        issues = self.check(name, instance)
-        if issues:
-            raise ContractValidationError(name, issues)
+    def validate(self, contract_name: str, instance: Any) -> None:
+        """Raise ContractValidationError when an instance is invalid."""
+        schema = self._schemas.get(contract_name)
+        validator = Draft202012Validator(schema, registry=self._references)
+        errors = sorted(
+            validator.iter_errors(instance),
+            key=lambda error: (
+                tuple(str(part) for part in error.absolute_path),
+                tuple(str(part) for part in error.absolute_schema_path),
+                error.message,
+            ),
+        )
+        if errors:
+            raise ContractValidationError(contract_name, tuple(_issue(error) for error in errors))
+
+    def is_valid(self, contract_name: str, instance: Any) -> bool:
+        """Return whether an instance passes structural schema validation."""
+        try:
+            self.validate(contract_name, instance)
+        except ContractValidationError:
+            return False
+        return True

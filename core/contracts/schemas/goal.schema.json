@@ -1,8 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://daedalus.local/contracts/goal/0.1.0",
+  "$id": "https://daedalus.local/schemas/0.1.0/goal.schema.json",
   "title": "Goal",
-  "description": "A structured engineering goal: objective, constraints, and declarative success criteria. No natural-language interpretation is performed on this envelope.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,33 +15,65 @@
     "success_criteria"
   ],
   "properties": {
-    "schema_version": { "type": "string", "pattern": "^0\\.1\\.0$" },
-    "id": { "type": "string", "minLength": 1 },
-    "run_id": { "type": "string", "minLength": 1 },
-    "correlation_id": { "type": "string", "minLength": 1 },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.1\\.0$"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
     "created_at": {
       "type": "string",
+      "format": "date-time",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
     },
-    "objective": { "type": "string", "minLength": 1 },
+    "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
     "constraints": {
       "type": "array",
-      "items": { "type": "string", "minLength": 1 }
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 100
     },
     "success_criteria": {
       "type": "array",
-      "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["criterion_id", "kind", "expected"],
         "properties": {
-          "criterion_id": { "type": "string", "minLength": 1 },
-          "kind": { "type": "string", "minLength": 1 },
+          "criterion_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
           "expected": {}
         }
-      }
+      },
+      "minItems": 1
     },
-    "metadata": { "type": "object" }
+    "metadata": {
+      "type": "object"
+    }
   }
 }
