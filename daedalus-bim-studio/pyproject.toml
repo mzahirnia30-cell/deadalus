@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "daedalus-bim-studio"
+version = "0.1.0"
+description = "AI-powered architectural design engine — from site analysis to Revit-ready plans"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "LicenseRef-Proprietary"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "pytest-cov>=5,<7",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["daedalus_bim*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q --tb=short"
+
+[tool.coverage.run]
+branch = true
+source = ["daedalus_bim"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
