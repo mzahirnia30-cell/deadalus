@@ -210,6 +210,48 @@ class ArchitectBrain:
         
         return rooms
 
+    def design_from_brief(self, brief, site_boundary, site_context=None):
+        """Full pipeline: brief -> concept -> journey -> sections -> facades -> plan -> narrative."""
+        from ..concept import ConceptGenerator
+        from ..sequencer import SpatialSequencer
+        from ..section import SectionDesigner
+        from ..narrative import NarrativeGenerator
+        from ..facade.concept_facade import ConceptFacadeGenerator
+
+        # 1. Convert brief to rooms
+        rooms = self.brief_to_rooms(brief)
+
+        # 2. Generate concepts
+        gen = ConceptGenerator()
+        concepts = gen.generate(brief, site_context)
+        concept = concepts[0] if concepts else None
+
+        # 3. Design spatial journey
+        journey = SpatialSequencer().sequence(brief, concept, rooms) if concept else None
+
+        # 4. Design sections
+        sections = SectionDesigner().design(brief, concept) if concept else []
+
+        # 5. Generate facades
+        facades = ConceptFacadeGenerator().generate(brief, concept, site_context) if concept else {}
+
+        # 6. Generate floor plan
+        decisions = self.think(self.perceive(site_boundary, rooms, brief.climate, brief.cultural_context), rooms, brief.climate) if concept else []
+        plan = self.act(site_boundary, rooms, decisions)
+
+        # 7. Write narrative
+        narrative = NarrativeGenerator().generate(brief, site_context, concept, journey, sections, plan) if concept else None
+
+        return {
+            "concept": concept,
+            "concepts": concepts,
+            "journey": journey,
+            "sections": sections,
+            "facades": facades,
+            "plan": plan,
+            "narrative": narrative,
+        }
+
     def _place_rooms_adj(self, rooms, site, decisions, levels):
         xs = [p.x for p in site.vertices]; ys = [p.y for p in site.vertices]
         min_x, max_x = min(xs), max(xs); min_y, max_y = min(ys), max(ys)
