@@ -129,6 +129,87 @@ class ArchitectBrain:
         if context == "iranian": return {"north":3.0,"south":5.0,"east":1.5,"west":1.5}
         return {"north":3.0,"south":3.0,"east":1.5,"west":1.5}
 
+    def brief_to_rooms(self, brief):
+        """Translate a ClientBrief into RoomRequirements.
+        
+        This is where architecture happens:
+        - WHO lives here determines room types and sizes
+        - WHAT they need determines spatial relationships
+        - HOW they live determines privacy and flow
+        """
+        from ..models import RoomRequirement, ZoneType, PrivacyLevel, Orientation
+        rooms = []
+        
+        # CORE ROOMS — always needed
+        # Living room scales with family size
+        living_area = max(15, brief.family_size * 5)
+        rooms.append(RoomRequirement('Living', ZoneType.LIVING, living_area, living_area*1.2, 4, 5, PrivacyLevel.PUBLIC, [], True, []))
+        
+        # Dining — if family > 1
+        if brief.family_size > 1:
+            dining_area = max(10, brief.family_size * 3)
+            rooms.append(RoomRequirement('Dining', ZoneType.DINING, dining_area, dining_area*1.2, 3, 4, PrivacyLevel.PUBLIC, [], True, ['Living']))
+        
+        # Kitchen — always needed
+        kitchen_area = 10 if brief.budget_level == 'economy' else 14 if brief.budget_level == 'standard' else 20
+        rooms.append(RoomRequirement('Kitchen', ZoneType.KITCHEN, kitchen_area, kitchen_area*1.2, 3, 4, PrivacyLevel.SEMI_PRIVATE, [], True, ['Dining']))
+        
+        # BEDROOMS — based on family size and composition
+        ages = brief.ages or [30] * brief.family_size
+        adults = sum(1 for a in ages if a >= 18)
+        children = sum(1 for a in ages if a < 18)
+        
+        # Master bedroom
+        master_area = 20 if brief.budget_level == 'luxury' else 16
+        rooms.append(RoomRequirement('Master', ZoneType.BEDROOM, master_area, master_area*1.2, 4, 5, PrivacyLevel.PRIVATE, [], True, ['MasterBath']))
+        
+        # Master bathroom
+        rooms.append(RoomRequirement('MasterBath', ZoneType.BATHROOM, 6, 8, 2, 3, PrivacyLevel.PRIVATE, [], False, []))
+        
+        # Children bedrooms
+        for i in range(children):
+            child_area = 14 if brief.budget_level == 'luxury' else 12
+            rooms.append(RoomRequirement(f'Bed{i+1}', ZoneType.BEDROOM, child_area, child_area*1.2, 3, 4, PrivacyLevel.PRIVATE, [], True, []))
+        
+        # Guest bedroom if multi-generational
+        if brief.lifestyle == 'multi-generational':
+            rooms.append(RoomRequirement('Guest', ZoneType.BEDROOM, 14, 16, 3, 4, PrivacyLevel.PRIVATE, [], True, []))
+        
+        # Shared bathroom
+        if brief.family_size > 2:
+            rooms.append(RoomRequirement('Bath', ZoneType.BATHROOM, 5, 6, 2, 3, PrivacyLevel.PRIVATE, [], False, []))
+        
+        # WORK FROM HOME
+        if brief.work_from_home:
+            rooms.append(RoomRequirement('Office', ZoneType.STUDY, 10, 12, 3, 3, PrivacyLevel.PRIVATE, [], True, []))
+        
+        # SPECIAL ROOMS
+        for sr in brief.special_rooms:
+            if sr == 'prayer_room':
+                rooms.append(RoomRequirement('Prayer', ZoneType.RECREATION, 8, 10, 3, 3, PrivacyLevel.PRIVATE, [], True, []))
+            elif sr == 'home_theater':
+                rooms.append(RoomRequirement('Theater', ZoneType.RECREATION, 15, 20, 4, 5, PrivacyLevel.PRIVATE, [], False, []))
+            elif sr == 'gym':
+                rooms.append(RoomRequirement('Gym', ZoneType.RECREATION, 12, 15, 3, 5, PrivacyLevel.PRIVATE, [], True, []))
+        
+        # OUTDOOR — based on indoor_outdoor preference
+        if brief.indoor_outdoor in ('medium', 'extensive'):
+            if 'courtyard' in brief.must_have or brief.cultural_context == 'iranian':
+                rooms.append(RoomRequirement('Courtyard', ZoneType.GARDEN, 20, 30, 4, 5, PrivacyLevel.PUBLIC, [], False, []))
+            if 'pool' in brief.must_have:
+                rooms.append(RoomRequirement('Pool', ZoneType.POOL, 25, 40, 5, 8, PrivacyLevel.PRIVATE, [], False, []))
+            if brief.indoor_outdoor == 'extensive':
+                rooms.append(RoomRequirement('Garden', ZoneType.GARDEN, 30, 50, 5, 6, PrivacyLevel.PUBLIC, [], False, []))
+        
+        # HASHTI — if Iranian context
+        if brief.cultural_context == 'iranian':
+            rooms.append(RoomRequirement('Hashti', ZoneType.FOYER, 6, 8, 2, 4, PrivacyLevel.SEMI_PRIVATE, [], True, ['Living']))
+        
+        # ENTRY — always needed
+        rooms.append(RoomRequirement('Entry', ZoneType.FOYER, 4, 6, 2, 3, PrivacyLevel.PUBLIC, [], True, ['Living']))
+        
+        return rooms
+
     def _place_rooms_adj(self, rooms, site, decisions, levels):
         xs = [p.x for p in site.vertices]; ys = [p.y for p in site.vertices]
         min_x, max_x = min(xs), max(xs); min_y, max_y = min(ys), max(ys)

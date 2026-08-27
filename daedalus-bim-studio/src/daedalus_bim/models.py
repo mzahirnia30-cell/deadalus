@@ -238,3 +238,85 @@ class FloorPlan:
             "windows": len(self.windows),
             "grids": len(self.grids),
         }
+
+
+
+@dataclass
+class ClientBrief:
+    """WHO lives here? WHAT do they need?
+    
+    This is the starting point of every real architectural project.
+    The architect asks these questions BEFORE drawing a single line.
+    """
+    # WHO
+    family_size: int = 2
+    ages: list = field(default_factory=list)  # [35, 32, 5] — ages of family members
+    lifestyle: str = "family"  # family, couple, single, multi-generational, retiree
+    accessibility: bool = False  # wheelchair, elderly, child-safe
+    work_from_home: bool = False
+    pets: list = field(default_factory=list)  # ["dog", "cat"]
+    
+    # WHAT — not rooms, but experiences
+    daily_routines: list = field(default_factory=list)  # ["morning_walk", "evening_tea", "reading"]
+    spatial_feel: str = "open"  # open, enclosed, flowing, layered
+    indoor_outdoor: str = "medium"  # minimal, medium, extensive — how much outdoor living?
+    privacy_level: str = "medium"  # high, medium, low — from neighbors
+    view_priorities: list = field(default_factory=list)  # ["garden", "mountain", "sunset"]
+    
+    # WHERE — site context
+    climate: str = "hot_dry"  # hot_dry, hot_humid, cold, temperate
+    cultural_context: str = "iranian"  # iranian, japanese, modern, etc.
+    street_side: str = "south"  # which side faces the street
+    noise_sources: list = field(default_factory=list)  # ["highway", "neighbors"]
+    
+    # HOW MUCH
+    budget_level: str = "standard"  # economy, standard, luxury
+    max_floors: int = 2
+    
+    # SPECIAL NEEDS
+    special_rooms: list = field(default_factory=list)  # ["prayer_room", "home_theater", "gym"]
+    must_have: list = field(default_factory=list)  # ["courtyard", "pool", "garden"]
+    must_not_have: list = field(default_factory=list)  # ["basement"]
+
+
+@dataclass
+class SiteContext:
+    """WHAT does the land tell us?
+    
+    A real architect reads the land before designing.
+    This goes beyond geometry — it's about understanding the place.
+    """
+    # SUN
+    sun_path: dict = field(default_factory=dict)  # {hour: angle} — where the sun is
+    best_sun_orientation: str = "south"  # which side gets the best sun
+    shade_areas: list = field(default_factory=list)  # areas that are always shaded
+    
+    # WIND
+    prevailing_wind: str = "south"  # where wind comes from
+    wind_shelter_needed: bool = False
+    
+    # VIEWS
+    good_views: list = field(default_factory=list)  # ["south", "west"] — where to look
+    bad_views: list = field(default_factory=list)  # ["north"] — what to hide
+    
+    # NOISE
+    noise_level: dict = field(default_factory=dict)  # {direction: dB} — where noise comes from
+    quiet_sides: list = field(default_factory=list)  # sides away from noise
+    
+    # ACCESS
+    street_access: str = "south"  # where the street is
+    entry_direction: str = "south"  # where you enter from
+    vehicle_access: str = "south"  # where cars enter
+    
+    # TOPOGRAPHY
+    slope: float = 0.0  # degrees — is the site flat or sloped?
+    slope_direction: str = ""  # which way does it slope?
+    drainage: str = "natural"  # natural, needs_grading
+    
+    # VEGETATION
+    trees_to_keep: list = field(default_factory=list)  # large trees to preserve
+    existing_structures: list = field(default_factory=list)  # buildings to keep/demolish
+    
+    # NEIGHBORS
+    adjacent_buildings: list = field(default_factory=list)  # what's around us
+    height_restrictions: float = 12.0  # max height due to neighbors/shadows
