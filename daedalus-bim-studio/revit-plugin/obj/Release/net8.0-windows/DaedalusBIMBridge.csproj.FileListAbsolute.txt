@@ -1,0 +1,12 @@
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\bin\Release\net8.0-windows\DaedalusBIMBridge.deps.json
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\bin\Release\net8.0-windows\DaedalusBIMBridge.dll
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\bin\Release\net8.0-windows\DaedalusBIMBridge.pdb
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.csproj.AssemblyReference.cache
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.AssemblyInfoInputs.cache
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.AssemblyInfo.cs
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.csproj.CoreCompileInputs.cache
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.dll
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\refint\DaedalusBIMBridge.dll
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\DaedalusBIMBridge.pdb
+C:\Users\Mohammadamain\Desktop\deadalus\daedalus-bim-studio\revit-plugin\obj\Release\net8.0-windows\ref\DaedalusBIMBridge.dll
