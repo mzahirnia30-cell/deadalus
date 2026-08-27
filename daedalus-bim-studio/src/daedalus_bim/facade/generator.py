@@ -138,7 +138,13 @@ class FacadeGenerator:
         if len(plan.levels) < 2:
             return 3.0
         elevations = sorted(set(l.elevation for l in plan.levels))
-        return elevations[-1] - elevations[0] + 3.0  # +3 for top floor
+        # Levels may be in mm (e.g. 3000) or m (e.g. 3.0); normalize to meters
+        max_elev = elevations[-1]
+        min_elev = elevations[0]
+        if max_elev > 100:  # likely mm
+            max_elev /= 1000.0
+            min_elev /= 1000.0
+        return max_elev - min_elev + 3.0  # +3 for top floor
 
     # ------------------------------------------------------------------ #
     #  PANEL GENERATION                                                   #

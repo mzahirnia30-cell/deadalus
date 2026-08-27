@@ -1,0 +1,77 @@
+{
+  "pipeline": "DAEDALUS BIM Studio v0.1.0",
+  "timestamp": "2026-08-27 16:14:02",
+  "plan": {
+    "site_area": 600.0,
+    "levels": 2,
+    "rooms": 10,
+    "walls": 30,
+    "floors": 1,
+    "doors": 10,
+    "windows": 9,
+    "grids": 14
+  },
+  "facade": {
+    "strategy": "curtain",
+    "panel_count": 30,
+    "total_area": 132.0,
+    "curves": 0,
+    "materials": [
+      "glass_panel",
+      "wood_accent"
+    ],
+    "controls": {
+      "panel_width": 1.5,
+      "panel_height": 3.0,
+      "depth_amplitude": 0.3,
+      "perforation": 0.5,
+      "curvature": 0.5
+    }
+  },
+  "compliance": {
+    "compliant": false,
+    "score": 0.9,
+    "total_checked": 42,
+    "total_passed": 38,
+    "violations": [
+      {
+        "type": "setback_insufficient",
+        "severity": "critical",
+        "room": "Setback south",
+        "message": "south setback 0.0m < required 5.0m",
+        "actual": 0.0,
+        "required": 5.0,
+        "rule": "مبحث ۵, بند ۵.۳"
+      },
+      {
+        "type": "setback_insufficient",
+        "severity": "critical",
+        "room": "Setback east",
+        "message": "east setback 0.0m < required 1.5m",
+        "actual": 0.0,
+        "required": 1.5,
+        "rule": "مبحث ۵, بند ۵.۳"
+      },
+      {
+        "type": "setback_insufficient",
+        "severity": "critical",
+        "room": "Setback west",
+        "message": "west setback 0.0m < required 1.5m",
+        "actual": 0.0,
+        "required": 1.5,
+        "rule": "مبحث ۵, بند ۵.۳"
+      },
+      {
+        "type": "parking_missing",
+        "severity": "warning",
+        "room": "Parking",
+        "message": "Parking 0 spaces < required 1 (for 110m² built)",
+        "actual": 0.0,
+        "required": 1.0,
+        "rule": "مبحث ۱۱"
+      }
+    ],
+    "critical": 3,
+    "warnings": 1
+  }
+}
