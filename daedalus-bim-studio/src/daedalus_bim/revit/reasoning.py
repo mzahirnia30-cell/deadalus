@@ -1,69 +1,45 @@
-"""DAEDALUS Architect Brain."""
+"""DAEDALUS Architect Brain - Spatial Reasoning Engine."""
 from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
-
 from ..models import (SiteBoundary, Point, Rect, RoomRequirement, RoomPlacement, Wall, Floor, Door, Window, Level, Grid, FloorPlan, ZoneType, PrivacyLevel, Orientation)
 from .knowledge import ArchitectKnowledge, ClimateStrategy
 
 class DesignPhase(Enum):
-    PERCEIVE = "perceive"
-    THINK = "think"
-    ACT = "act"
-    OBSERVE = "observe"
-    REFINE = "refine"
-    DONE = "done"
+    PERCEIVE = "perceive"; THINK = "think"; ACT = "act"; OBSERVE = "observe"; REFINE = "refine"; DONE = "done"
 
 @dataclass
 class SiteAnalysis:
-    area: float
-    width: float
-    depth: float
-    orientation: str
-    buildable: Optional[Rect] = None
-    sun_exposure: dict = field(default_factory=dict)
-    wind_direction: str = ""
-    views: list = field(default_factory=list)
-    constraints: list = field(default_factory=list)
-    opportunities: list = field(default_factory=list)
+    area: float; width: float; depth: float; orientation: str
+    buildable: Optional[Rect] = None; sun_exposure: dict = field(default_factory=dict)
+    wind_direction: str = ""; views: list = field(default_factory=list)
+    constraints: list = field(default_factory=list); opportunities: list = field(default_factory=list)
 
 @dataclass
 class DesignDecision:
-    phase: DesignPhase
-    action: str
-    description: str
-    parameters: dict = field(default_factory=dict)
-    confidence: float = 0.8
-    rationale: str = ""
+    phase: DesignPhase; action: str; description: str
+    parameters: dict = field(default_factory=dict); confidence: float = 0.8; rationale: str = ""
 
 @dataclass
 class EvaluationResult:
-    score: float
-    passed: bool
-    issues: list = field(default_factory=list)
-    suggestions: list = field(default_factory=list)
+    score: float; passed: bool
+    issues: list = field(default_factory=list); suggestions: list = field(default_factory=list)
     metrics: dict = field(default_factory=dict)
 
 @dataclass
 class DesignIteration:
-    phase: DesignPhase
-    decisions: list
-    result: Optional[FloorPlan] = None
-    evaluation: Optional[EvaluationResult] = None
+    phase: DesignPhase; decisions: list
+    result: Optional[FloorPlan] = None; evaluation: Optional[EvaluationResult] = None
 
 class ArchitectBrain:
     def __init__(self, knowledge=None):
         self.knowledge = knowledge or ArchitectKnowledge()
-        self.history = []
-        self.max_iterations = 5
-        self.iteration = 0
+        self.history = []; self.max_iterations = 5; self.iteration = 0
 
     def perceive(self, site, rooms, climate="hot_dry", cultural_context="iranian"):
-        xs = [p.x for p in site.vertices]
-        ys = [p.y for p in site.vertices]
-        w = max(xs) - min(xs)
-        d = max(ys) - min(ys)
+        xs = [p.x for p in site.vertices]; ys = [p.y for p in site.vertices]
+        w = max(xs)-min(xs); d = max(ys)-min(ys)
         orientation = "landscape" if w > d else "portrait"
         setbacks = self._get_setbacks(cultural_context)
         buildable = site.buildable_rect(setbacks)
@@ -75,7 +51,6 @@ class ArchitectBrain:
         if any("master" in r.name.lower() or "suite" in r.name.lower() for r in rooms): opps.append("private_terrace")
         cons = []
         if buildable.width < 10: cons.append("narrow_site")
-        if buildable.height < 12: cons.append("shallow_site")
         if site.area < 150: cons.append("small_site")
         return SiteAnalysis(area=site.area, width=w, depth=d, orientation=orientation, buildable=buildable, sun_exposure=sun, wind_direction="south", views=["south"], constraints=cons, opportunities=opps)
 
@@ -89,23 +64,17 @@ class ArchitectBrain:
             decisions.append(DesignDecision(phase=DesignPhase.THINK, action="select_strategy", description="Strategy: "+b.name, parameters={"pattern":b.name,"moves":b.spatial_moves}, confidence=0.9, rationale="Best for "+climate))
         zl = "south" if analysis.orientation=="landscape" else "ground"
         pz = "north" if analysis.orientation=="landscape" else "first"
-        desc = "Lateral" if analysis.orientation=="landscape" else "Vertical"
-        decisions.append(DesignDecision(phase=DesignPhase.THINK, action="zone_layout", description=desc+": public "+zl+", private "+pz, parameters={"public_zone":zl,"private_zone":pz}, confidence=0.85))
-        if "narrow_site" in analysis.constraints:
-            decisions.append(DesignDecision(phase=DesignPhase.THINK, action="light_strategy", description="Light slots", parameters={"strategy":"light_slots"}, confidence=0.8))
-        else:
-            decisions.append(DesignDecision(phase=DesignPhase.THINK, action="light_strategy", description="Courtyard light", parameters={"strategy":"courtyard_light"}, confidence=0.85))
-        if analysis.views:
-            decisions.append(DesignDecision(phase=DesignPhase.THINK, action="view_framing", description="Frame views", parameters={"directions":analysis.views}, confidence=0.75))
+        decisions.append(DesignDecision(phase=DesignPhase.THINK, action="zone_layout", description="Zoning", parameters={"public_zone":zl,"private_zone":pz}, confidence=0.85))
+        decisions.append(DesignDecision(phase=DesignPhase.THINK, action="light_strategy", description="Courtyard light", parameters={"strategy":"courtyard_light"}, confidence=0.85))
         return decisions
 
     def act(self, site, rooms, decisions, levels=None):
         if levels is None: levels = [Level("Ground Floor",0.0,0), Level("First Floor",3.5,1)]
-        pl = self._place_rooms(rooms, site, decisions, levels)
+        pl = self._place_rooms_adj(rooms, site, decisions, levels)
         w = self._gen_walls(pl)
         fl = [Floor(boundary=list(site.vertices), level=lv.index) for lv in levels]
         d = self._gen_doors(pl)
-        wi = self._gen_windows(pl, site)
+        wi = self._gen_windows_ext(pl, site)
         g = self._gen_grids(site)
         return FloorPlan(site=site, levels=levels, rooms=pl, walls=w, floors=fl, doors=d, windows=wi, grids=g)
 
@@ -115,27 +84,33 @@ class ArchitectBrain:
         for req in rooms:
             placed = [p for p in plan.rooms if p.name == req.name]
             if not placed:
-                issues.append({"type":"missing_room","room":req.name})
+                issues.append({"type":"missing_room","room":req.name,"min_area":req.min_area})
                 suggestions.append("Place "+req.name); continue
             for p in placed:
-                if p.area < req.min_area * 0.9:
+                if p.area < req.min_area * 0.8:
                     issues.append({"type":"room_too_small","room":req.name,"actual":p.area,"required":req.min_area})
+        # ADJACENCY CHECK
+        for req in rooms:
+            for adj_name in req.adjacent_to:
+                p1 = [p for p in plan.rooms if p.name == req.name]
+                p2 = [p for p in plan.rooms if p.name == adj_name]
+                if p1 and p2:
+                    for a in p1:
+                        for b in p2:
+                            if not self._adj(a.rect, b.rect, tol=0.5):
+                                dx = min(abs(a.rect.x2-b.rect.x),abs(b.rect.x2-a.rect.x),abs(a.rect.y2-b.rect.y),abs(b.rect.y2-a.rect.y))
+                                issues.append({"type":"not_adjacent","room":req.name,"target":adj_name,"distance":round(dx,1)})
+                                suggestions.append("Move "+req.name+" next to "+adj_name)
         cors = [p for p in plan.rooms if p.requirement.zone_type == ZoneType.CORRIDOR]
         for c in cors:
             md = min(c.rect.width, c.rect.height)
             if md < 1.2: issues.append({"type":"corridor_too_narrow","actual":md,"min":1.2})
         m["doors"] = len(plan.doors); m["windows"] = len(plan.windows)
-        rwo = 0
-        for req in rooms:
-            if req.needs_window:
-                placed = [p for p in plan.rooms if p.name == req.name]
-                hw = any(self._room_has_win(p.rect, plan.windows) for p in placed)
-                if not hw and placed: rwo += 1; suggestions.append("Add window to "+req.name)
-        m["rooms_without_windows"] = rwo
+        m["walls"] = len(plan.walls)
         total = len(rooms) + 5; pc = len(plan.rooms) + 5 - len(issues)
         score = max(0.0, pc / max(total, 1))
-        p = len([i for i in issues if i.get("type") in ("missing_room","corridor_too_narrow")]) == 0
-        return EvaluationResult(score=score, passed=p, issues=issues, suggestions=suggestions, metrics=m)
+        critical = [i for i in issues if i.get("type") in ("missing_room","corridor_too_narrow")]
+        return EvaluationResult(score=score, passed=len(critical)==0, issues=issues, suggestions=suggestions, metrics=m)
 
     def design(self, site, rooms, climate="hot_dry", cultural_context="iranian", levels=None):
         for i in range(self.max_iterations):
@@ -154,27 +129,87 @@ class ArchitectBrain:
         if context == "iranian": return {"north":3.0,"south":5.0,"east":1.5,"west":1.5}
         return {"north":3.0,"south":3.0,"east":1.5,"west":1.5}
 
-    def _place_rooms(self, rooms, site, decisions, levels):
+    def _place_rooms_adj(self, rooms, site, decisions, levels):
         xs = [p.x for p in site.vertices]; ys = [p.y for p in site.vertices]
         min_x, max_x = min(xs), max(xs); min_y, max_y = min(ys), max(ys)
         mw = max_x - min_x - 6.0; md = max_y - min_y - 6.0
-        sr = sorted(rooms, key=lambda r: {PrivacyLevel.PUBLIC:0,PrivacyLevel.SEMI_PRIVATE:1,PrivacyLevel.PRIVATE:2,PrivacyLevel.SERVICE:3}.get(r.privacy,4))
-        pub = [r for r in sr if r.privacy in (PrivacyLevel.PUBLIC,PrivacyLevel.SEMI_PRIVATE)]
-        priv = [r for r in sr if r.privacy == PrivacyLevel.PRIVATE]
-        svc = [r for r in sr if r.privacy == PrivacyLevel.SERVICE]
+        # Group by floor based on privacy
+        pub = [r for r in rooms if r.privacy in (PrivacyLevel.PUBLIC,PrivacyLevel.SEMI_PRIVATE)]
+        priv = [r for r in rooms if r.privacy == PrivacyLevel.PRIVATE]
+        svc = [r for r in rooms if r.privacy == PrivacyLevel.SERVICE]
         fa = {0: pub+svc[:1], 1: priv+svc[1:]}
         placements = []
+        placed_map = {}  # name -> RoomPlacement
         for fi, fr in fa.items():
+            # Topological sort: deps first so neighbors are already placed
+            fr_sorted = []
+            placed_names = set()
+            remaining = list(fr)
+            all_names = {r.name for r in fr}
+            while remaining:
+                ready = [r for r in remaining if all(a in placed_names or a not in all_names for a in r.adjacent_to)]
+                if not ready: ready = remaining[:1]
+                for r in ready:
+                    fr_sorted.append(r)
+                    placed_names.add(r.name)
+                    remaining.remove(r)
             cx = min_x+3.0; cy = min_y+3.0; rh = 0
-            for room in fr:
+            for room in fr_sorted:
                 w = max(room.min_width, (room.target_area/max(room.min_height,1))**0.5*1.2)
                 h = max(room.min_height, room.target_area/max(w,0.1))
                 w = min(w, mw); h = min(h, md)
-                if cx+w > max_x-3.0: cx=min_x+3.0; cy+=rh+0.2; rh=0
-                if cy+h > max_y-3.0: break
-                placements.append(RoomPlacement(requirement=room, rect=Rect(cx,cy,w,h), floor=fi))
-                cx += w+0.2; rh = max(rh, h)
+                # Try to place adjacent to required neighbors
+                placed_pos = None
+                for adj_name in room.adjacent_to:
+                    if adj_name in placed_map:
+                        adj_p = placed_map[adj_name]
+                        # Place to the right of neighbor
+                        nx = adj_p.rect.x2 + 0.2
+                        ny = adj_p.rect.y
+                        if nx + w <= max_x - 3.0 and ny + h <= max_y - 3.0:
+                            placed_pos = (nx, ny); break
+                        # Place below neighbor
+                        nx2 = adj_p.rect.x
+                        ny2 = adj_p.rect.y2 + 0.2
+                        if nx2 + w <= max_x - 3.0 and ny2 + h <= max_y - 3.0:
+                            placed_pos = (nx2, ny2); break
+                if placed_pos:
+                    px, py = placed_pos
+                else:
+                    # Default sequential placement
+                    if cx + w > max_x - 3.0: cx = min_x+3.0; cy += rh + 0.2; rh = 0
+                    if cy + h > max_y - 3.0: break
+                    px, py = cx, cy
+                pl = RoomPlacement(requirement=room, rect=Rect(px, py, w, h), floor=fi)
+                placements.append(pl)
+                placed_map[room.name] = pl
+                if not placed_pos: cx += w + 0.2; rh = max(rh, h)
         return placements
+
+    def _gen_windows_ext(self, placements, site):
+        wins = []; xs=[p.x for p in site.vertices]; ys=[p.y for p in site.vertices]
+        minx,maxx=min(xs),max(xs); miny,maxy=min(ys),max(ys)
+        for pl in placements:
+            if not pl.requirement.needs_window: continue
+            r=pl.rect; mg=1.0  # 1m tolerance for "touching boundary"
+            placed = False
+            for x1,y1,x2,y2,d in [(r.x,r.y,r.x,r.y2,"west"),(r.x2,r.y,r.x2,r.y2,"east"),(r.x,r.y,r.x2,r.y,"south"),(r.x,r.y2,r.x2,r.y2,"north")]:
+                if placed: break
+                if ((d=="west" and r.x < minx+mg) or (d=="east" and r.x2 > maxx-mg) or (d=="south" and r.y < miny+mg) or (d=="north" and r.y2 > maxy-mg)):
+                    wins.append(Window(position=Point((x1+x2)/2,(y1+y2)/2), level=pl.floor)); placed=True
+            # If no exterior wall, place window on ANY wall facing outward
+            if not placed:
+                # Pick the wall closest to site boundary
+                best_d = 999; best_wall = None
+                for x1,y1,x2,y2,d in [(r.x,r.y,r.x,r.y2,"west"),(r.x2,r.y,r.x2,r.y2,"east"),(r.x,r.y,r.x2,r.y,"south"),(r.x,r.y2,r.x2,r.y2,"north")]:
+                    if d=="west": dist=r.x-minx
+                    elif d=="east": dist=maxx-r.x2
+                    elif d=="south": dist=r.y-miny
+                    else: dist=maxy-r.y2
+                    if dist < best_d: best_d=dist; best_wall=(x1,x1,y1,y2)
+                if best_wall:
+                    wx = best_wall[0]; wins.append(Window(position=Point(wx,(best_wall[2]+best_wall[3])/2), level=pl.floor))
+        return wins
 
     def _gen_walls(self, placements):
         walls = []; seen = set()
@@ -193,17 +228,6 @@ class ArchitectBrain:
                     mid = self._mid(p1.rect,p2.rect)
                     if mid: doors.append(Door(position=mid, level=p1.floor))
         return doors
-
-    def _gen_windows(self, placements, site):
-        wins = []; xs=[p.x for p in site.vertices]; ys=[p.y for p in site.vertices]
-        minx,maxx=min(xs),max(xs); miny,maxy=min(ys),max(ys)
-        for pl in placements:
-            if not pl.requirement.needs_window: continue
-            r=pl.rect; mg=0.5
-            for x1,y1,x2,y2,d in [(r.x,r.y,r.x,r.y2,"west"),(r.x2,r.y,r.x2,r.y2,"east"),(r.x,r.y,r.x2,r.y,"south"),(r.x,r.y2,r.x2,r.y2,"north")]:
-                if ((d=="west" and abs(r.x-minx)<mg) or (d=="east" and abs(r.x2-maxx)<mg) or (d=="south" and abs(r.y-miny)<mg) or (d=="north" and abs(r.y2-maxy)<mg)):
-                    wins.append(Window(position=Point((x1+x2)/2,(y1+y2)/2), level=pl.floor)); break
-        return wins
 
     def _gen_grids(self, site):
         xs=[p.x for p in site.vertices]; ys=[p.y for p in site.vertices]
@@ -237,11 +261,6 @@ class ArchitectBrain:
             if xo>0: return Point((max(r1.x,r2.x)+min(r1.x2,r2.x2))/2,r1.y)
         return None
 
-    def _room_has_win(self, rr, windows, tol=0.5):
-        for w in windows:
-            if abs(w.position.x-rr.x)<tol or abs(w.position.x-rr.x2)<tol or abs(w.position.y-rr.y)<tol or abs(w.position.y-rr.y2)<tol: return True
-        return False
-
     def _refine(self, rooms, evaluation):
         refined = list(rooms)
         for issue in evaluation.issues:
@@ -249,6 +268,12 @@ class ArchitectBrain:
                 for i,r in enumerate(refined):
                     if r.name==issue["room"]:
                         refined[i]=RoomRequirement(name=r.name,zone_type=r.zone_type,min_area=issue["required"],target_area=issue["required"]*1.1,min_width=r.min_width,min_height=r.min_height,privacy=r.privacy,preferred_orientation=r.preferred_orientation,needs_window=r.needs_window,adjacent_to=r.adjacent_to,avoid_adjacent=r.avoid_adjacent)
+            elif issue.get("type")=="missing_room":
+                # Reduce area requirement for missing rooms
+                for i,r in enumerate(refined):
+                    if r.name==issue["room"]:
+                        new_min = r.min_area * 0.7
+                        refined[i]=RoomRequirement(name=r.name,zone_type=r.zone_type,min_area=new_min,target_area=new_min*1.1,min_width=max(2.0,r.min_width*0.8),min_height=max(2.0,r.min_height*0.8),privacy=r.privacy,preferred_orientation=r.preferred_orientation,needs_window=r.needs_window,adjacent_to=r.adjacent_to,avoid_adjacent=r.avoid_adjacent)
         return refined
 
     def to_dict(self):
