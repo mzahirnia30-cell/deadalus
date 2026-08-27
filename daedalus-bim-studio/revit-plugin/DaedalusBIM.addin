@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <!--
+    DAEDALUS BIM Studio - Revit Add-in Manifest
+    
+    Install: Run install.bat as Administrator
+    Remove:  Run uninstall.bat or delete this file from Addins folder
+    
+    This add-in creates a named pipe server (\\.\pipe\DaedalusBIM)
+    that DAEDALUS BIM Studio connects to for sending C# code to Revit.
+  -->
+  <AddIn Type="Application">
+    <Name>DAEDALUS BIM Studio</Name>
+    <Assembly>DaedalusBIM\DaedalusBIMBridge.dll</Assembly>
+    <AddInId>B7E2F4A1-9C3D-4E5F-8A1B-6D7E9F0C2A3B</AddInId>
+    <FullClassName>DaedalusBIMBridge.Application</FullClassName>
+    <VendorId>DAEDALUS</VendorId>
+    <VendorDescription>DAEDALUS BIM Studio - AI-Powered Architectural Design</VendorDescription>
+    <VisibilityMode>NotVisibleInFamily</VisibilityMode>
+  </AddIn>
+</RevitAddIns>
