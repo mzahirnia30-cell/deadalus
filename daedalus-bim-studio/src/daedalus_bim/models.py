@@ -320,3 +320,86 @@ class SiteContext:
     # NEIGHBORS
     adjacent_buildings: list = field(default_factory=list)  # what's around us
     height_restrictions: float = 12.0  # max height due to neighbors/shadows
+
+
+
+@dataclass
+class SpatialMove:
+    """A single spatial operation (carve, fold, frame, etc.)"""
+    move_type: str  # carve, fold, frame, nest, stack, flow, slice, twist, merge, breathe
+    description: str
+    target: str  # what it acts on ("mass", "courtyard", "facade")
+    parameters: dict = field(default_factory=dict)  # move-specific params
+
+
+@dataclass
+class DesignConcept:
+    """An architectural concept — the story this building tells."""
+    name: str  # e.g. "House of Courtyards"
+    narrative: str  # one-sentence story
+    moves: list  # list of SpatialMove
+    materials: list = field(default_factory=list)  # key materials
+    relationship_to_land: str = ""  # how it sits on the site
+    spatial_feel: str = ""  # the feeling of the space
+    climate_strategy: str = ""  # how it handles climate
+    cultural_reference: str = ""  # what tradition it draws from
+    
+
+@dataclass
+class SpatialSequence:
+    """The experience of moving through the building."""
+    name: str
+    steps: list = field(default_factory=list)  # list of dicts: [{space, transition, light, sound, view}]
+    total_length: float = 0.0  # meters
+    duration_seconds: float = 0.0  # estimated walking time
+    
+
+@dataclass
+class SectionCut:
+    """A section through the building."""
+    name: str
+    direction: str  # "NS" or "EW"
+    position: float  # meters from origin
+    heights: list = field(default_factory=list)  # [{x, ceiling_height, floor_level}]
+    double_height: list = field(default_factory=list)  # areas with double height
+    skylights: list = field(default_factory=list)  # skylight positions
+    
+
+@dataclass
+class FacadePanel:
+    """A single panel on the facade."""
+    x: float; y: float; width: float; height: float
+    material: str = "glass"
+    opacity: float = 1.0  # 0=transparent, 1=solid
+    angle: float = 0.0  # rotation for brise soleil
+    
+
+@dataclass
+class FacadeDesign:
+    """Complete facade for one side of the building."""
+    orientation: str  # north, south, east, west
+    panels: list = field(default_factory=list)  # list of FacadePanel
+    brise_soleil: str = ""  # type of sun shading
+    material_palette: list = field(default_factory=list)
+    openness: float = 0.5  # 0=fully closed, 1=fully open
+    
+
+@dataclass
+class MaterialSpec:
+    """A material specification."""
+    name: str  # e.g. "board-formed concrete"
+    category: str  # structure, cladding, flooring, ceiling
+    properties: dict = field(default_factory=dict)  # {color, texture, cost, sustainability}
+    
+
+@dataclass
+class NarrativeReport:
+    """The design story — explains WHY the design is the way it is."""
+    project_name: str
+    client_summary: str
+    site_story: str
+    concept: str
+    spatial_narrative: str  # the journey through the building
+    material_story: str
+    sustainability_story: str
+    sections: dict = field(default_factory=dict)  # {plan, section, elevation descriptions}
