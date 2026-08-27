@@ -600,3 +600,85 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# ======================================================================
+#  UNIFIED TOOL: architect_design
+# ======================================================================
+
+from daedalus_bim.revit.reasoning import ArchitectBrain
+
+@tool(
+    name="architect_design",
+    description="Unified architectural design: input site + rooms, output complete FloorPlan with walls/doors/windows ready for Revit. Uses ArchitectBrain spatial reasoning engine with Perceive-Think-Act-Observe loop.",
+    input_schema={
+        "type": "object",
+        "properties": {
+            "site_vertices": {
+                "type": "array",
+                "items": {"type": "array", "items": {"type": "number"}},
+                "description": "Site boundary [[x,y], ...] in meters",
+            },
+            "rooms": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "name": {"type": "string"},
+                        "zone_type": {"type": "string"},
+                        "min_area": {"type": "number"},
+                        "target_area": {"type": "number"},
+                        "min_width": {"type": "number"},
+                        "min_depth": {"type": "number"},
+                        "privacy": {"type": "string", "enum": ["public","semi","private","service"]},
+                        "needs_window": {"type": "boolean", "default": True},
+                        "adjacent_to": {"type": "array", "items": {"type": "string"}},
+                    },
+                    "required": ["name", "zone_type", "min_area", "target_area"],
+                },
+                "description": "Room schedule",
+            },
+            "climate": {"type": "string", "enum": ["hot_dry","hot_humid","cold","temperate"], "default": "hot_dry"},
+            "cultural_context": {"type": "string", "default": "iranian"},
+            "max_iterations": {"type": "integer", "default": 5},
+        },
+        "required": ["site_vertices", "rooms"],
+    },
+)
+def architect_design_handler(
+    site_vertices: list, rooms: list,
+    climate: str = "hot_dry", cultural_context: str = "iranian", max_iterations: int = 5,
+) -> dict:
+    site = SiteBoundary([Point(v[0], v[1]) for v in site_vertices])
+    zone_map = {z.value: z for z in ZoneType}
+    privacy_map = {p.value: p for p in PrivacyLevel}
+    room_reqs = [
+        RoomRequirement(
+            name=r["name"],
+            zone_type=zone_map.get(r["zone_type"], ZoneType.LIVING),
+            min_area=r.get("min_area", 10),
+            target_area=r.get("target_area", r.get("min_area", 10) * 1.2),
+            min_width=r.get("min_width", 3),
+            min_height=r.get("min_depth", 3),
+            privacy=privacy_map.get(r.get("privacy", "public"), PrivacyLevel.PUBLIC),
+            needs_window=r.get("needs_window", True),
+            adjacent_to=r.get("adjacent_to", []),
+        )
+        for r in rooms
+    ]
+    brain = ArchitectBrain()
+    brain.max_iterations = max_iterations
+    plan = brain.design(site, room_reqs, climate=climate, cultural_context=cultural_context)
+    brain_d = brain.to_dict()
+    return {
+        "plan": plan.to_dict(),
+        "rooms": [
+            {"name": r.name, "area": round(r.area, 2), "floor": r.floor,
+             "rect": {"x": round(r.rect.x,2), "y": round(r.rect.y,2), "w": round(r.rect.width,2), "h": round(r.rect.height,2)}}
+            for r in plan.rooms
+        ],
+        "walls": len(plan.walls),
+        "doors": len(plan.doors),
+        "windows": len(plan.windows),
+        "grids": len(plan.grids),
+        "brain": brain_d,
+    }

@@ -203,3 +203,52 @@ def test_facade_no_walls():
                                                      "wall_segments": []}}})
     result = json.loads(resp["result"]["content"][0]["text"])
     assert result["panel_count"] > 0  # still generates with default width
+
+
+# T19: architect_design - unified tool
+def test_architect_design():
+    req = {
+        "method": "tools/call",
+        "id": "19",
+        "params": {
+            "name": "architect_design",
+            "arguments": {
+                "site_vertices": [[0,0],[20,0],[20,15],[0,15]],
+                "rooms": [
+                    {"name": "Living", "zone_type": "living", "min_area": 20, "target_area": 25, "privacy": "public"},
+                    {"name": "Kitchen", "zone_type": "kitchen", "min_area": 10, "target_area": 12, "privacy": "semi"},
+                    {"name": "Master", "zone_type": "bedroom", "min_area": 16, "target_area": 20, "privacy": "private"},
+                ],
+                "climate": "hot_dry",
+                "cultural_context": "iranian",
+            },
+        },
+    }
+    resp = handle_request(req)
+    assert resp["result"], "No result in response"
+    data = json.loads(resp["result"]["content"][0]["text"])
+    assert "plan" in data
+    assert "rooms" in data
+    assert "brain" in data
+    assert data["walls"] > 0
+    assert data["brain"]["iteration"] >= 1
+
+# T20: architect_design - portrait site
+def test_architect_design_portrait():
+    req = {
+        "method": "tools/call",
+        "id": "20",
+        "params": {
+            "name": "architect_design",
+            "arguments": {
+                "site_vertices": [[0,0],[8,0],[8,20],[0,20]],
+                "rooms": [
+                    {"name": "Living", "zone_type": "living", "min_area": 20, "target_area": 25, "privacy": "public"},
+                    {"name": "Bedroom", "zone_type": "bedroom", "min_area": 12, "target_area": 15, "privacy": "private"},
+                ],
+            },
+        },
+    }
+    resp = handle_request(req)
+    data = json.loads(resp["result"]["content"][0]["text"])
+    assert len(data["rooms"]) >= 1
