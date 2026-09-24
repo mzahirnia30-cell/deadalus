@@ -66,6 +66,30 @@ export interface KeyDetection {
   hint: string;
 }
 
+// --- TensorX -----------------------------------------------------------------
+// TensorX's gateway is OpenAI-compatible. Its keys share the generic `sk-`
+// prefix with OpenAI, DeepSeek and Kilo, so this rule does not claim ownership —
+// it names the candidates in the order this workspace uses them and says plainly
+// that only a connection test can decide. (Measured 2026-09-20 from this network:
+// api.tensorx.ai completes the TLS handshake and then answers nothing — HTTP 000
+// after ~20 s on `/`, `/v1/models` and `/v1/chat/completions`.)
+export const TENSORX_BASE_URL = 'https://api.tensorx.ai/v1';
+
+export const TENSORX_UNREACHABLE_NOTE =
+  'api.tensorx.ai accepted the connection and returned nothing (HTTP 000 after ~20 s) on /, /v1/models and /v1/chat/completions — measured 2026-09-20 from this machine. The key cannot be judged until the endpoint answers.';
+
+function detectSkKey(key: string): KeyDetection | null {
+  if (!key.startsWith('sk-')) return null;
+  return {
+    type: 'openai',
+    name: 'sk- key (provider not stated)',
+    hint:
+      'This is an `sk-` key; the prefix alone cannot identify the vendor. Most likely here: TensorX (' +
+      TENSORX_BASE_URL + '), then OpenAI, DeepSeek or Kilo Gateway. Pick the preset, press Test connection, and the app ' +
+      'will report the real HTTP answer instead of guessing. (' + TENSORX_UNREACHABLE_NOTE + ')',
+  };
+}
+
 // --- Liara (JWT keys) --------------------------------------------------------
 // Liara AI (ai.liara.ir) issues JWT keys: header.payload.signature with payload
 // claims { key, type: 'ai_key', iat }. Detection must decode the payload - a
@@ -110,10 +134,42 @@ export function detectLiaraKey(key: string): KeyDetection | null {
   };
 }
 
+// A JWT we cannot attribute. Both Liara AI and Kilo Gateway hand out JWT-style
+// keys, and a payload claim is the only trustworthy discriminator — so when the
+// claims do not match Liara's `{type:'ai_key'}` we say exactly that instead of
+// guessing a vendor and filling the form with the wrong base URL.
+function detectUnknownJwt(key: string): KeyDetection | null {
+  const parts = key.split('.');
+  if (parts.length !== 3 || parts.some((p) => !p)) return null;
+  const payload = base64UrlDecode(parts[1]);
+  if (!payload) return null;
+  let claims: Record<string, unknown> = {};
+  try {
+    claims = JSON.parse(payload) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  const hint = Object.keys(claims).length
+    ? `key payload fields: ${Object.keys(claims).slice(0, 6).join(', ')}`
+    : 'key payload is not JSON';
+  return {
+    type: 'openai',
+    name: 'JWT-style key',
+    hint:
+      'This is a JWT key but not a Liara ai_key. It is most likely Kilo Gateway — paste it on the Kilo Gateway preset ' +
+      '(base URL https://api.kilo.ai/api/gateway). Ask me to test the connection and I will report the real HTTP answer. (' +
+      hint +
+      ')',
+  };
+}
+
 export function detectProviderFromKey(key: string): KeyDetection | null {
   const trimmed = String(key || '').trim();
   if (!trimmed) return null;
-  return KEY_DETECTIONS.find((d) => trimmed.startsWith(d.prefix)) || detectLiaraKey(trimmed);
+  return KEY_DETECTIONS.find((d) => trimmed.startsWith(d.prefix))
+    || detectLiaraKey(trimmed)
+    || detectSkKey(trimmed)
+    || detectUnknownJwt(trimmed);
 }
 
 // --- Model-list parsing -------------------------------------------------------

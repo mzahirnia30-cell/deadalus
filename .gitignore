@@ -1,4 +1,28 @@
-# Python
+# ---------- Node / JavaScript ----------
+node_modules/
+*.log
+npm-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---------- Build outputs ----------
+dist/
+build/
+out/
+release/
+dist-release/
+build-info/
+win-unpacked/
+*.tsbuildinfo
+
+# Electron / packaging
+*.exe
+*.msi
+*.appx
+*.asar
+*.blockmap
+
+# ---------- Python ----------
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -6,19 +30,170 @@ __pycache__/
 .ruff_cache/
 .venv/
 venv/
-dist/
-build/
 *.egg-info/
 .coverage
 coverage.xml
 htmlcov/
-.env
 
-# Local input artifacts — canonical copies live under docs/
+# ---------- C# / .NET ----------
+bin/
+obj/
+*.user
+*.suo
+
+# ---------- Environment / secrets ----------
+.env
+.env.*
+!.env.example
+
+# ---------- OS ----------
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# ---------- Editor / agent workspaces ----------
+.freebuff/
+.cursor/
+.vscode/
+.idea/
+*.swp
+
+# ---------- Local artifacts, media and screenshots ----------
+artifacts/
+temp/
+tmp/
+revit-shots/
+roster-backups/
+*.blend
+*.rvt
+*.rfa
+*.mp4
+*.mkv
+!docs/screenshots/*.png
+
+# ---------- Local input documents (canonical copies live under docs/) ----------
 /DAEDALUS_GOVERNANCE.md
 *.patch
 *.tar.gz
 
-# OS
-Thumbs.db
-.DS_Store
+# ---------- Local research workspace (not part of the public product) ----------
+RevitAI/
+ComfyUI/
+llama.cpp/
+third_party/
+experiments/
+.dotnet/
+.obsidian/
+.v3code/
+.reasonix/
+.codex/
+.context-bridge/
+
+# side MCP experiments (the product ships mcp-servers-for-revit + revit-design-mcp)
+mcp-http-wrapper/
+mcp-navisworks/
+mcp-eyes-8k/
+mcp-academy/
+Windows-MCP/
+Revit-2026-MCP-Server/
+RevitMCPHub/
+voice-mcp/
+openbim-mcp/
+bim2sim-mcp/
+IFC-MCP/
+energyplus-mcp/
+revit-mcp/
+
+# scratch notes and local logs
+/IDEA.md
+/HANDOFF.md
+/BATCH_PIPELINE.md
+/BURJ_ROADMAP.md
+/README.FINAL.md
+/README.MCP_STACK.md
+/REVERSE_ENGINEERING_REPORT.md
+/DAEDALUS_MCP_RAG_DEEP_DIVE_*.md
+/2026-*.md
+/@AutomationLog.txt
+/test_poche_mask.png
+/Launch Revit for DAEDALUS.bat
+/roster.json
+roster-backups/
+output/
+projects/
+revit_projects/
+research/
+prompts/
+art_taxonomy/
+unsloth_compiled_cache/
+
+# runtime / generated state
+sessions/
+*.db
+*.sqlite
+apps/daedalus-studio/_e2e-results.json
+apps/daedalus-studio/_tenjin-plan.json
+apps/daedalus-studio/_tenjin.html
+apps/daedalus-studio/_icon-check.html
+apps/daedalus-studio/_tmp/
+# Test harness scratch: each suite compiles the TS it needs into test/.tmp-*/
+apps/daedalus-studio/test/.tmp-*/
+# agentSim compiles renderer sources into dist-test/ — pure test scratch
+apps/daedalus-studio/dist-test/
+# nested scratch dir created by provider-audit's relative tmp path
+apps/daedalus-studio/test/test/
+
+# training: keep scripts + dataset, exclude checkpoints and scratch
+training/qlora_output/
+training/_*.py
+training/__check_*.py
+training/_mini_test_eager.jsonl
+training/**/checkpoints/
+apps/daedalus-studio/src/renderer/components/agent/FloorPlanGenerator*.tmp
+
+# vendored fork: inner git history kept on disk only
+mcp-servers-for-revit/.git.bak-vendored/
+
+# side app prototypes (internal, not part of the public product)
+apps/v3code-harness/
+apps/daedalus-station/
+apps/architecture-agent/
+apps/daedalus-brain/
+core/hybrid-agent/
+tools/
+
+# empty clone, no content
+ifc-bonsai-mcp/
+architecture-mcp/
+obsidian/
+"neutrality
+learning-log-*.md
+
+# personal document + local editor config
+/neutrality application_section 01.pdf
+/opencode.json
+
+# training: keep scripts and the current dataset only; models/logs stay local
+training/*.log
+training/*.txt
+training/qwen3.5-9b-*/
+training/qlora_output*/
+training/dataset_art_v1.jsonl
+training/dataset_superstudio.jsonl
+training/dataset_v4.jsonl
+training/dataset_v5.jsonl
+training/dataset_v6.jsonl
+training/dataset_v7.jsonl
+training/dataset_v8.jsonl
+training/dataset_v9.jsonl
+training/dataset_v3_clean.jsonl
+training/dataset.jsonl
+training/train_*.py
+training/finetune*.py
+training/downloaded_datasets/
+training/fpga_knowledge.jsonl
+training/ml_libraries_knowledge.jsonl
+training/aec_knowledge*.jsonl
+training/deadalus-package/dataset_v8.jsonl
+training/.scrape_cache/
+training/deadalus-package/qlora_output_v3/

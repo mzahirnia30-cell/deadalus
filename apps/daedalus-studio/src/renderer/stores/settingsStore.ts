@@ -1,4 +1,7 @@
 import { create } from 'zustand';
+// One base-URL table for the whole app (the copy that used to live here had
+// already drifted from this one).
+import { defaultBaseUrl } from '../services/aiService';
 
 // Types
 export interface AIProvider {
@@ -34,6 +37,14 @@ export interface Appearance {
   theme: 'light' | 'dark' | 'system';
   fontSize: number;
   sidebarCollapsed: boolean;
+  /** Material skin (see services/themes.ts SKINS) — surface, not hue.
+   *  Legacy ids ('nothing') are normalized on read. */
+  skin?: 'matte' | 'glass' | 'graphite';
+  /** Nav glyph drawing style (see components/shared/osGlyphs.tsx).
+   *  Legacy ids ('nothing' | 'mac' | 'ios') are normalized on read. */
+  iconSet?: 'draft' | 'round' | 'solid';
+  /** Interface density. */
+  density?: 'comfort' | 'compact' | 'narrow';
 }
 
 // Settings interface
@@ -48,6 +59,8 @@ interface Settings {
   workspace: {
     autoSave: boolean;
     showWelcome: boolean;
+    /** Where generated images are written (renders/). Empty = ask every time. */
+    outputDir?: string;
   };
 }
 
@@ -59,8 +72,11 @@ interface SettingsState {
 
   // Actions
   loadSettings: () => Promise<void>;
-  saveSettings: (settings: Partial<Settings>) => Promise<void>;
+  /** `providerWipe: true` marks an intentional delete of the last provider; main
+   *  refuses an empty provider list without it (see main/settingsMerge.ts). */
+  saveSettings: (settings: Partial<Settings> & { providerWipe?: boolean }) => Promise<void>;
   updateAppearance: (appearance: Partial<Appearance>) => Promise<void>;
+  setOutputDir: (dir: string) => Promise<void>;
   addProvider: (provider: AIProvider) => Promise<void>;
   removeProvider: (id: string) => Promise<void>;
   updateProvider: (id: string, updates: Partial<AIProvider>) => Promise<void>;
@@ -85,8 +101,26 @@ const defaultSettings: Settings = {
   workspace: {
     autoSave: true,
     showWelcome: true,
+    outputDir: '',
   },
 };
+
+// A save must never write a store that has not been hydrated yet. Changing the
+// theme, the density or a font size before `loadSettings()` resolved used to merge
+// into the DEFAULTS and persist an empty `aiProviders` — which silently deleted the
+// user's API providers (and with them, the chat's ability to answer at all).
+// Every write therefore merges over a fresh read of what is on disk.
+async function mergeOverDisk(inMemory: Settings): Promise<Settings> {
+  try {
+    const disk = await window.electronAPI.getSettings();
+    // Disk wins for everything not explicitly overridden, because in-memory may
+    // still hold pre-hydration defaults. `saveSettings` applies the caller's
+    // own updates on top of this result.
+    return { ...defaultSettings, ...(disk as Partial<Settings>) };
+  } catch {
+    return inMemory; // no bridge (browser preview): keep in-memory behaviour
+  }
+}
 
 // Create store
 export const useSettingsStore = create<SettingsState>((set, get) => ({
@@ -107,8 +141,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   saveSettings: async (updates) => {
     set({ isLoading: true, error: null });
     try {
-      const currentSettings = get().settings;
-      const newSettings = { ...currentSettings, ...updates };
+      const newSettings = { ...(await mergeOverDisk(get().settings)), ...updates };
       await window.electronAPI.saveSettings(newSettings);
       set({ settings: newSettings, isLoading: false });
     } catch (error) {
@@ -117,32 +150,34 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   },
 
   updateAppearance: async (appearance) => {
-    const currentSettings = get().settings;
-    await get().saveSettings({
-      appearance: { ...currentSettings.appearance, ...appearance },
-    });
+    const base = await mergeOverDisk(get().settings);
+    await get().saveSettings({ appearance: { ...base.appearance, ...appearance } });
+  },
+
+  /** Output folder for generated images. Merges over disk like every other write,
+   *  so it can never resurrect the pre-hydration defaults. */
+  setOutputDir: async (dir) => {
+    const base = await mergeOverDisk(get().settings);
+    await get().saveSettings({ workspace: { ...base.workspace, outputDir: dir } });
   },
 
   addProvider: async (provider) => {
-    const currentSettings = get().settings;
-    await get().saveSettings({
-      aiProviders: [...currentSettings.aiProviders, provider],
-    });
+    const base = await mergeOverDisk(get().settings);
+    await get().saveSettings({ aiProviders: [...base.aiProviders, provider] });
   },
 
   removeProvider: async (id) => {
-    const currentSettings = get().settings;
-    await get().saveSettings({
-      aiProviders: currentSettings.aiProviders.filter((p) => p.id !== id),
-    });
+    const base = await mergeOverDisk(get().settings);
+    const aiProviders = base.aiProviders.filter((p) => p.id !== id);
+    // An empty list is only meaningful as a deliberate act; main refuses it
+    // otherwise so a stale store can never look like "the user deleted everything".
+    await get().saveSettings({ aiProviders, providerWipe: aiProviders.length === 0 });
   },
 
   updateProvider: async (id, updates) => {
-    const currentSettings = get().settings;
+    const base = await mergeOverDisk(get().settings);
     await get().saveSettings({
-      aiProviders: currentSettings.aiProviders.map((p) =>
-        p.id === id ? { ...p, ...updates } : p
-      ),
+      aiProviders: base.aiProviders.map((p) => (p.id === id ? { ...p, ...updates } : p)),
     });
   },
 
@@ -179,15 +214,3 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 
   clearError: () => set({ error: null }),
 }));
-
-function defaultBaseUrl(type: string): string {
-  switch (type) {
-    case 'openai': return 'https://api.openai.com/v1';
-    case 'anthropic': return 'https://api.anthropic.com/v1';
-    case 'local': return 'http://localhost:11434/v1';
-    case 'glm': return 'https://open.bigmodel.cn/api/paas/v4';
-  case 'opencode': return 'https://opencode.ai/zen/v1';
-    case 'cursor': return 'https://api.cursor.com/v1';
-  default: return 'http://localhost:11434/v1';
-}
-}

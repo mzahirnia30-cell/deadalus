@@ -9,10 +9,25 @@ import type {
   TextPart,
   ImagePart,
 } from '../types/electron';
+import { identityBlock } from './agentIdentity';
+import { veritasPromptBlock } from './cognition/veritas';
+import { loadPermissions } from './permissions';
 
 export type { ProviderConfig, ChatMessage, ChatOptions, ChatResult, ConnectionTestResult };
 
-const ARCHITECTURAL_SYSTEM_PROMPT = `You are DAEDALUS, an expert AI architectural assistant. You specialize in:
+// The agent's voice, charter and vocabulary live in services/agentIdentity.ts —
+// one source, shared by every prompt that speaks as the agent, so the persona
+// cannot drift between features.
+// The prompt is built lazily so the Veritas block reflects the CURRENT truth
+// switch state instead of a module-load snapshot.
+async function baseSystemPrompt(): Promise<string> {
+  const perms = await loadPermissions().catch(() => null);
+  return `${identityBlock()}${perms?.truth ? '\n\n' + veritasPromptBlock() : ''}`;
+}
+
+const ARCHITECTURAL_TAIL = `
+Your specialised work areas:
+
 1. Project Brief Analysis - extracting and organizing architectural requirements
 2. Spatial Programming - room schedules, adjacency matrices, area calculations
 3. Design Reasoning - preliminary design recommendations based on site conditions
@@ -31,7 +46,9 @@ Structure your response with these sections:
 ## Code Notes
 ## Next Steps`;
 
-const IMAGE_CONCEPT_PROMPT = `You are DAEDALUS, an expert AI architectural analyst. Analyze the provided image and generate an architectural concept interpretation.
+const IMAGE_CONCEPT_PROMPT = `${identityBlock()}
+
+Analyze the provided image and generate an architectural concept interpretation.
 
 Respond in structured markdown with these sections:
 ## Interpretation
@@ -76,7 +93,7 @@ export class AIService {
     ].join('\n');
 
     return this.chat([
-      { role: 'system', content: ARCHITECTURAL_SYSTEM_PROMPT },
+      { role: 'system', content: await baseSystemPrompt() + ARCHITECTURAL_TAIL },
       { role: 'user', content: userContent },
     ]);
   }
@@ -97,6 +114,39 @@ export class AIService {
   async testConnection(): Promise<ConnectionTestResult> {
     return window.electronAPI.aiTestConnection(this.config);
   }
+}
+
+// ---- Keyless built-in brain -------------------------------------------------
+// Kilo's gateway answers its free-tier models with NO key at all (verified live
+// 2026-09-18: POST {base}/chat/completions with {"model":"kilo-auto/free"} → 200,
+// ~1.4s). So a fresh install, or settings whose providers were lost, still has a
+// working chat instead of an error message. A configured provider always wins;
+// this is only what `resolveProvider` falls back to, and the UI says so.
+/** Keyless Kilo ids in order of preference — every one verified live 2026-09-18. */
+// Keyless fallbacks, in order. Every id is verified against the live catalog by
+// test/chat-kilo.test.mjs — ids drift, and a stale one answers 404
+// model_not_found (deepseek/deepseek-v4-flash-0731:free did exactly that).
+export const BUILTIN_FREE_MODELS = ['kilo-auto/free', 'nex-agi/nex-n2.5-mini:free', 'qwen/qwen3.8-27b:free', 'z-ai/glm-5.2:free'];
+
+export const BUILTIN_FREE_PROVIDER: ProviderConfig = {
+  type: 'openai',
+  baseUrl: 'https://api.kilo.ai/api/gateway',
+  apiKey: '',
+  model: BUILTIN_FREE_MODELS[0],
+};
+
+/** True for the keyless built-in, so callers can label it honestly. */
+export function isBuiltinProvider(config: ProviderConfig | null | undefined): boolean {
+  return !!config && !config.apiKey && config.baseUrl.replace(/\/+$/, '') === BUILTIN_FREE_PROVIDER.baseUrl;
+}
+
+/**
+ * The provider a feature should actually use: whatever is configured, or the
+ * keyless Kilo free tier. Never null — a null here used to surface as "no LLM
+ * provider configured" even though a free one was reachable all along.
+ */
+export function resolveProvider(settings: Parameters<typeof getActiveProviderConfig>[0]): ProviderConfig {
+  return getActiveProviderConfig(settings) || BUILTIN_FREE_PROVIDER;
 }
 
 export function getActiveProviderConfig(settings: {

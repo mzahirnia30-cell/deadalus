@@ -58,7 +58,8 @@ function AgentCard({ agent, onRun, disabled }: { agent: AgentDefinition; onRun: 
 }
 
 export function AgentTeams() {
-  const { runs, isRunning, runAgent } = useAgentTeamStore();
+  const { runs, runningAgentIds, runAgent } = useAgentTeamStore();
+  const isRunning = runningAgentIds.size > 0;
   const { toast, toasts, removeToast } = useToast();
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
 

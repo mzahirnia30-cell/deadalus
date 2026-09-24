@@ -159,42 +159,8 @@ test('provider with unknown key prefix -> reported in credential step', () => {
   assert.equal(row.connResults.length, 2);
 });
 
-test('detectProviderFromKey recognizes crsr_ but not anthropic sk-ant keys', () => {
-  assert.ok(pm.detectProviderFromKey('crsr_fc6a4d56ca29e73893b242c4884c79254422590fd87facc8b708aceddbaac1ea'));
-  assert.equal(pm.detectProviderFromKey('sk-ant-real-key'), null);
-  assert.equal(pm.detectProviderFromKey('sk-ant-api03-xxxx-xxxx'), null);
-});
-
-// --- Liara JWT detection (synthetic JWTs only - no real key in repo) -------
-
-function makeJwt(payloadObj) {
-  const b64url = (obj) => Buffer.from(JSON.stringify(obj)).toString('base64url');
-  return b64url({ alg: 'HS256', typ: 'JWT' }) + '.' + b64url(payloadObj) + '.sig';
-}
-
-test('detectProviderFromKey: Liara JWT with type ai_key is recognized as Liara', () => {
-  const d = pm.detectProviderFromKey(makeJwt({ key: '6aa591f572082194a8e02ad5', type: 'ai_key', iat: 1789235701 }));
-  assert.ok(d, 'expected Liara detection');
-  assert.equal(d.name, 'Liara AI');
-  assert.equal(d.type, 'openai');
-  assert.ok(d.hint.includes('ai.liara.ir'));
-});
-
-test('detectProviderFromKey: Liara JWT with wrong payload type is rejected', () => {
-  assert.equal(pm.detectProviderFromKey(makeJwt({ key: 'abc', type: 'other' })), null);
-  assert.equal(pm.detectProviderFromKey(makeJwt({ type: 'ai_key' })), null);
-});
-
-test('detectProviderFromKey: malformed JWTs yield null (2 segments, bad base64, garbage)', () => {
-  assert.equal(pm.detectProviderFromKey('a.b'), null);
-  assert.equal(pm.detectProviderFromKey('not-a-jwt.at.all'), null);
-  assert.equal(pm.detectProviderFromKey('a.!!!!non-base64!!!!.c'), null);
-  assert.equal(pm.detectProviderFromKey(''), null);
-});
-
-test('detectProviderFromKey: prefix table still wins over JWT fallback (crsr_)', () => {
-  const d = pm.detectProviderFromKey('crsr_realkey');
-  assert.equal(d.type, 'cursor');
-});
+// Credential recognition itself is the contract of providerModels.test.mjs (one
+// table there covers prefixes, JWTs and junk). Not repeated here — this file owns
+// the audit BRANCH: how an unknown-prefix key is counted in a run.
 
 console.log('provider-audit.test.cjs loaded OK');

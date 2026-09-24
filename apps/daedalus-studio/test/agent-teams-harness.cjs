@@ -4,6 +4,7 @@
 'use strict';
 const { spawn } = require('child_process');
 const path = require('path');
+const fs = require('fs');
 
 const REPO = path.resolve(__dirname, '..', '..', '..');
 const NL = String.fromCharCode(10);
@@ -11,7 +12,7 @@ const NL = String.fromCharCode(10);
 // Mirror of SERVERS defs in src/main/mcp.ts (repo mode)
 const SERVERS = {
   'revit-design-mcp': { command: 'node', args: [path.join(REPO, 'revit-design-mcp', 'src', 'index.js')] },
-  'revit-mcp': { command: 'node', args: [path.join(REPO, 'mcp-servers-for-revit', 'server', 'build', 'bundle.cjs')], cwd: path.join(REPO, 'mcp-servers-for-revit', 'server') },
+  'revit-mcp': { command: 'node', args: [fs.existsSync(path.join(REPO, 'mcp-servers-for-revit', 'server', 'build', 'bundle.cjs')) ? 'build/bundle.cjs' : 'build/index.js'], cwd: path.join(REPO, 'mcp-servers-for-revit', 'server') },
   'architecture-mcp': { command: 'npx', args: ['-y', 'architecture-mcp'] },
 };
 

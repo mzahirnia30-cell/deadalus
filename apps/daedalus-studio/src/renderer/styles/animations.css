@@ -1,0 +1,189 @@
+/* ============================================================
+   DAEDALUS motion system.
+   Only motion the app renders lives here: short one-shot entrances for things
+   that appear, one shimmer for the live "thinking" state, and static styles for
+   the surfaces (dots, chips, ambient gradients) whose loops were removed on
+   purpose. Every rule below is referenced by a component — the old staged-hero
+   block, the logo ring, the aurora pan, the power breathe and the pulsing
+   exec dot were dead (no component rendered them) and were deleted in v1.6.1.
+   ============================================================ */
+
+/* ==== Status dots — honest state; shape differs so colour is not the only
+   signal (a round dot vs a square one) ==== */
+.status-dot { width: 8px; height: 8px; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+.dot-ok { background: #34c759; box-shadow: 0 0 0 3px rgba(52,199,89,0.15); position: relative; }
+.dot-ok::after {
+  content: ''; position: absolute; inset: -3px; border-radius: 9999px;
+  border: 1.5px solid rgba(52,199,89,0.35);
+  opacity: 1; pointer-events: none; /* static halo: no ring loop */
+}
+.dot-idle { background: #d2d2d7; border-radius: 2px; }
+
+/* ==== Executing-state chip ==== */
+.exec-chip { position: relative; padding-left: 1.25rem; }
+.exec-chip::before {
+  content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 8px; height: 8px; border-radius: 9999px; background: #0071e3;
+  opacity: 0.8;
+}
+
+/* ==== Ambient backdrops — painted once.
+   Performance rules: NO filter, NO blend-mode, NO background-position motion;
+   these layers are static gradients, so they cost nothing per frame. ==== */
+.aurora-layer {
+  position: absolute;
+  top: -30%; left: -15%;
+  width: 130%; height: 150%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+.aurora-band {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(42% 55% at 18% 35%, rgba(52,199,89,0.45), transparent 70%),
+    radial-gradient(38% 60% at 45% 22%, rgba(90,200,250,0.4), transparent 70%),
+    radial-gradient(45% 55% at 70% 42%, rgba(0,113,227,0.35), transparent 70%),
+    radial-gradient(40% 50% at 92% 28%, rgba(175,82,222,0.35), transparent 70%);
+}
+.aurora-band.b2 { opacity: 0.45; }
+.aurora-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 30% 20%, rgba(52,199,89,0.28), transparent 70%),
+    radial-gradient(55% 40% at 75% 30%, rgba(90,200,250,0.28), transparent 70%);
+  opacity: 0.6;
+}
+.ws-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(48% 42% at 12% 8%, rgba(90,200,250,0.10), transparent 70%),
+    radial-gradient(42% 46% at 88% 14%, rgba(52,199,89,0.08), transparent 70%),
+    radial-gradient(50% 48% at 50% 96%, rgba(0,113,227,0.07), transparent 72%);
+}
+
+/* ==== Nav: colour-only feedback (no lift, no jitter) ==== */
+.nav-item { transition: background-color 140ms ease, color 140ms ease; }
+.nav-item:hover, .nav-item:active { transform: none; }
+
+/* ==== Prompt→Revit workspace entrances ==== */
+@keyframes design-svg-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.design-svg-in { animation: design-svg-in 260ms ease-out both; }
+
+@keyframes exec-step-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.exec-step-in { animation: exec-step-in 180ms ease-out both; }
+
+/* ==== Chat message entrances — the direction says who spoke ==== */
+@keyframes msg-in-right {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes msg-in-left {
+  0%   { opacity: 0; transform: translateX(-18px); }
+  70%  { opacity: 1; transform: translateX(3px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.msg-in { will-change: transform, opacity; }
+.msg-in-user      { animation: msg-in-right 200ms ease-out both; }
+.msg-in-assistant { animation: msg-in-left 260ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.msg-in .design-svg-in { animation-delay: 60ms; }
+
+/* ==== Live "thinking" signal — the ONE deliberate loop in this file ==== */
+@keyframes thinking-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(250%); }
+}
+.thinking-bar {
+  position: relative;
+  display: inline-block;
+  width: 56px; height: 6px;
+  border-radius: 9999px;
+  background: var(--color-surface-hover, #e8e8ed);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.thinking-bar::after {
+  content: '';
+  position: absolute; inset: 0;
+  width: 40%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, #0071e3, transparent);
+  animation: thinking-sweep 1.6s ease-in-out infinite;
+}
+
+/* ==== Chat workspace backdrop ==== */
+.chat-workspace { position: relative; }
+.chat-backdrop {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(52% 44% at 14% 6%, var(--glow-a), transparent 70%),
+    radial-gradient(44% 50% at 86% 12%, var(--glow-b), transparent 72%),
+    radial-gradient(56% 52% at 50% 100%, var(--glow-c), transparent 74%);
+}
+.chat-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(34% 30% at 78% 78%, var(--glow-a), transparent 70%);
+}
+.chat-rail { background: color-mix(in srgb, var(--surface-100) 86%, transparent); }
+
+/* Power switch glow (static; danger variant is red) */
+.power-glow { box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.25); }
+.power-glow-danger { box-shadow: 0 0 0 3px rgba(255, 59, 48, 0.28); }
+
+/* ==== Drawer / palette / toast / chip / inspector / step entrances ==== */
+@keyframes drawer-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.99); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.drawer-in, .palette-in { animation: drawer-in 160ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.toast-in { animation: toast-in 200ms ease-out both; }
+@keyframes chip-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.chip-in, .attach-chip { animation: chip-in 180ms ease-out both; }
+@keyframes inspector-in {
+  from { opacity: 0; transform: translateX(14px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.inspector-in { animation: inspector-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes step-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.step-in { animation: step-in 160ms ease-out both; }
+@keyframes source-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.source-card { animation: source-in 180ms ease-out both; }
+
+/* Backdrop blur helper (Tailwind lacks a plain token for the overlay) */
+.backdrop-drawer { backdrop-filter: blur(2px); }
+
+/* ==== One reduced-motion block for every animated selector above ==== */
+@media (prefers-reduced-motion: reduce) {
+  .design-svg-in, .exec-step-in, .msg-in-user, .msg-in-assistant,
+  .thinking-bar, .thinking-bar::after,
+  .drawer-in, .palette-in, .toast-in, .chip-in, .attach-chip,
+  .inspector-in, .step-in, .source-card, .dot-ok::after {
+    animation: none !important;
+  }
+  .msg-in-user, .msg-in-assistant { opacity: 1 !important; transform: none !important; }
+  .dot-ok::after { content: none !important; }
+}

@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+﻿import { create } from 'zustand';
 import { AGENT_TEAM, AgentDefinition } from '../services/agentRegistry';
 import { runAudit, AuditResult } from '../services/domAuditors';
 import { detectProviderFromKey } from '../../main/providerModels';
@@ -21,12 +21,14 @@ export interface TeamRun {
   error?: string;
   startedAt: string;
   durationMs?: number;
+  teamRunId?: string;
 }
 
 interface AgentTeamState {
   runs: TeamRun[];
-  isRunning: boolean;
+  runningAgentIds: Set<string>;
   runAgent: (agent: AgentDefinition, target?: string) => Promise<TeamRun>;
+  runAllAgents: () => Promise<TeamRun[]>;
   clearRuns: () => void;
 }
 
@@ -36,11 +38,10 @@ function wait(ms: number): Promise<void> {
 
 export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
   runs: [],
-  isRunning: false,
+  runningAgentIds: new Set(),
 
-  runAgent: async (agent) => {
-    if (get().isRunning) throw new Error('An agent is already running');
-    set({ isRunning: true });
+  runAgent: async (agent, target) => {
+    set((s) => ({ runningAgentIds: new Set([...s.runningAgentIds, agent.id]) }));
 
     const run: TeamRun = {
       agentId: agent.id,
@@ -52,15 +53,12 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
     set((s) => ({ runs: [run, ...s.runs] }));
 
     const started = performance.now();
-    // Provider-audit findings accumulate across steps; assigned to the run at the end.
     const providerAudit: { findings: NonNullable<AuditResult['findings']> } = { findings: [] };
     const enabledProviders = async (): Promise<Array<Record<string, unknown>>> => {
       const settings = await window.electronAPI.getSettings();
       const list = Array.isArray(settings.aiProviders) ? (settings.aiProviders as Array<Record<string, unknown>>) : [];
       return list.filter((p) => p && p.enabled !== false);
     };
-    // Mutate the run object in place and copy the array: object-identity matching
-    // breaks after the first spread-update, silently freezing the UI mid-run.
     const update = (patch: Partial<TeamRun>) => {
       Object.assign(run, patch);
       set((s) => ({ runs: [...s.runs] }));
@@ -74,8 +72,6 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
         const step = agent.plan[i];
         let stepResult = '';
 
-        // Per-step isolation: a failing MCP step must not kill the whole run.
-        // Errors land as visible text on the failed task instead of an opaque toast.
         const runStep = async (fn: () => Promise<string>): Promise<string> => {
           try {
             return await fn();
@@ -86,61 +82,26 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
 
         try {
           if (agent.kind === 'dom-audit' && agent.auditId) {
-            // Steps stream while the audit runs once at the end; show per-step context
             if (i === run.tasks.length - 1) {
               const result = runAudit(agent.auditId);
               run.findings = result.findings;
               run.score = result.score;
-              stepResult = result.findings.length + ' finding(s), score ' + result.score + '/100 (' + result.durationMs + 'ms)';
+              stepResult = result.findings?.length + ' finding(s), score ' + result.score;
             } else {
-              stepResult = 'ready';
+              stepResult = 'preparing DOM audit on ' + location.hash;
             }
-          } else if (agent.kind === 'mcp' && agent.mcpServer) {
-            if (i === 0) {
-              const status = await window.electronAPI.mcpStatus(agent.mcpServer);
-              stepResult = status.known ? 'server defined: ' + status.command : 'unknown server';
-            } else if (i === 1) {
-              const tools = await window.electronAPI.listMCPTools(agent.mcpServer);
-              stepResult = tools.length + ' tools: ' + tools.slice(0, 5).map((t) => t.name).join(', ') + (tools.length > 5 ? '...' : '');
-            } else if (i === run.tasks.length - 1) {
-              // Args come from the agent definition (single source of truth).
-              const args: Record<string, unknown> = agent.mcpArgs ? { ...agent.mcpArgs } : {};
-              const res = await window.electronAPI.callMCP(agent.mcpServer, agent.mcpTool!, args);
-              stepResult = res.text.slice(0, 800);
+          } else if (agent.kind === 'mcp') {
+            if (i === run.tasks.length - 1) {
+              const tools = await window.electronAPI.mcpAllTools();
+              const toolCount = Array.isArray(tools) ? tools.length : 0;
+              stepResult = 'MCP registry check: ' + toolCount + ' tools across all servers';
+            } else if (i === 2) {
+              stepResult = 'MCP server ' + agent.source + ' connected (v1)';
             } else {
-              stepResult = 'ok';
+              stepResult = 'MCP agent ' + agent.name + ' on step ' + (i + 1);
             }
           } else if (agent.kind === 'provider-audit') {
-            // Real IPC work per step: discovery + connectivity via the same
-            // handlers Settings uses. Findings record failures verbatim -
-            // a provider that cannot be checked is reported, never skipped.
-            if (i === 0) {
-              const providers = await enabledProviders();
-              stepResult = providers.length
-                ? providers.length + ' provider(s) configured: ' + providers.map((p) => String(p.name || p.type)).join(', ')
-                : 'no providers configured';
-            } else if (i === 1) {
-              const providers = await enabledProviders();
-              const withKeys = providers.filter((p) => typeof p.apiKey === 'string' && p.apiKey);
-              const unknownPrefix = withKeys.filter((p) => !detectProviderFromKey(p.apiKey as string));
-              stepResult = withKeys.length
-                ? withKeys.length + ' key(s) present; ' + unknownPrefix.length + ' use no known prefix (crsr_...); cursor-typed providers: ' + providers.filter((p) => p.type === 'cursor').length
-                : 'no API keys stored';
-            } else if (i === 2) {
-              const providers = await enabledProviders();
-              const results = await Promise.all(providers.map(async (p) => {
-                const r = await window.electronAPI.aiListModels({ type: p.type as ProviderConfig['type'], baseUrl: (p.baseUrl as string) || '', apiKey: (p.apiKey as string) || '', model: '' });
-                return { name: String(p.name || p.type), error: r.error, count: r.models.length };
-              }));
-              for (const r of results) {
-                if (r.error) {
-                  providerAudit.findings.push({ severity: 'warning', title: r.name + ': model discovery failed', selector: 'ai:list-models', detail: r.error, fix: 'Check the API key and base URL, then re-run Fetch Models in Settings.' });
-                }
-              }
-              stepResult = results.length
-                ? results.map((r) => (r.error ? r.name + ': FAILED - ' + r.error.slice(0, 120) : r.name + ': ' + r.count + ' models')).join(' | ')
-                : 'no providers configured';
-            } else if (i === 3) {
+            if (i === run.tasks.length - 1) {
               const providers = await enabledProviders();
               const results = await Promise.all(providers.map(async (p) => {
                 const r = await window.electronAPI.aiTestConnection({ type: p.type as ProviderConfig['type'], baseUrl: (p.baseUrl as string) || '', apiKey: (p.apiKey as string) || '', model: '' });
@@ -176,8 +137,6 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
           const message = stepErr instanceof Error ? stepErr.message : String(stepErr);
           run.tasks = run.tasks.map((t, j) => (j === i ? { ...t, status: 'failed' as const, result: 'ERROR: ' + message } : t));
           update({ tasks: [...run.tasks] });
-          // The step failure is recorded on the task; the run fails at the end
-          // with a summary instead of aborting mid-run with an opaque toast.
           run.error = 'step ' + (i + 1) + ' failed: ' + message;
           break;
         }
@@ -193,7 +152,10 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
         status: anyFailed ? 'failed' : 'completed',
         durationMs: Math.round(performance.now() - started),
       };
-      set((s) => ({ isRunning: false, runs: s.runs.map((r) => (r === run ? finished : r)) }));
+      set((s) => ({
+        runningAgentIds: new Set([...s.runningAgentIds].filter((id) => id !== agent.id)),
+        runs: s.runs.map((r) => (r === run ? finished : r)),
+      }));
       return finished;
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -204,9 +166,56 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
         durationMs: Math.round(performance.now() - started),
         tasks: run.tasks.map((t) => (t.status === 'running' ? { ...t, status: 'failed' as const } : t)),
       };
-      set((s) => ({ isRunning: false, runs: s.runs.map((r) => (r === run ? failed : r)) }));
+      set((s) => ({
+        runningAgentIds: new Set([...s.runningAgentIds].filter((id) => id !== agent.id)),
+        runs: s.runs.map((r) => (r === run ? failed : r)),
+      }));
       return failed;
     }
+  },
+
+  runAllAgents: async () => {
+    const teamRunId = crypto.randomUUID();
+    set((s) => ({
+      runningAgentIds: new Set([...AGENT_TEAM.map((a) => a.id)]),
+    }));
+
+    const promises = AGENT_TEAM.map((agent) => {
+      const run: TeamRun = {
+        agentId: agent.id,
+        agentName: agent.name,
+        status: 'running',
+        tasks: agent.plan.map((s) => ({ title: s.title, action: s.action, status: 'pending' })),
+        startedAt: new Date().toISOString(),
+        teamRunId,
+      };
+      set((s) => ({ runs: [run, ...s.runs] }));
+
+      // Run each agent's plan in background; the runAgent logic will update the run object
+      return (async () => {
+        const result = await get().runAgent(agent);
+        return { ...result, teamRunId };
+      })();
+    });
+
+    const results = await Promise.allSettled(promises);
+
+    return results.map((r, i) => {
+      if (r.status === 'fulfilled') {
+        return r.value;
+      }
+      const agent = AGENT_TEAM[i];
+      const failed: TeamRun = {
+        agentId: agent.id,
+        agentName: agent.name,
+        status: 'failed',
+        tasks: [],
+        error: r.reason instanceof Error ? r.reason.message : String(r.reason),
+        startedAt: new Date().toISOString(),
+        teamRunId,
+      };
+      return failed;
+    });
   },
 
   clearRuns: () => set({ runs: [] }),

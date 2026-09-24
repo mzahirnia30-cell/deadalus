@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en" data-mode="dark" data-skin="nothing" dir="ltr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>DAEDALUS Studio — design mockup (v1.6 implements this in the real app)</title>
+<style>
+/* ---------- tokens : Nothing OS base, macOS/iOS ergonomics ---------- */
+:root{
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+  --shadow-lg:0 20px 55px rgba(0,0,0,.42);
+  --accent:#d71921; --green:#3ea675; --red:#d7473f;
+  --hit:44px; --rail:226px; --tb:44px; --sb:26px;
+}
+[data-mode="dark"]{color-scheme:dark;
+  --bg:#0b0b0c; --card:#131315; --card-2:#1a1a1d; --elev:#202024;
+  --ink:#f4f4f5; --ink-2:#a4a4aa; --ink-3:#6d6d74;
+  --hair:rgba(255,255,255,.09); --hair-2:rgba(255,255,255,.17);
+  --scrim:rgba(0,0,0,.45);
+}
+[data-mode="light"]{color-scheme:light;
+  --bg:#f5f5f3; --card:#fff; --card-2:#efefec; --elev:#fff;
+  --ink:#101012; --ink-2:#55555d; --ink-3:#8a8a92;
+  --hair:rgba(0,0,0,.10); --hair-2:rgba(0,0,0,.17);
+  --scrim:rgba(0,0,0,.20);
+}
+[data-skin="nothing"]{ --accent:#d71921 }
+[data-skin="glass"]{ --accent:#7c8cff; --card:color-mix(in srgb,var(--elev) 62%,transparent); }
+[data-skin="graphite"]{ --accent:var(--ink-2) }
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+  font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",system-ui,"Vazirmatn",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+/* Nothing OS dot grid — one static layer, no animation */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(currentColor 1px,transparent 1px);
+  background-size:16px 16px;opacity:.05;
+}
+[data-skin="glass"] body::before{opacity:.03}
+[data-skin="glass"] .card,[data-skin="glass"] .titlebar,[data-skin="glass"] .rail,[data-skin="glass"] .composer{
+  backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);
+}
+.app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+.grow{flex:1;min-width:0;min-height:0}
+.scroll{overflow:auto;scrollbar-width:thin}
+.os-i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--ink-3);flex:none;display:inline-block}
+.dot.live{background:var(--accent)}
+.dot.spin{background:transparent;border:1.4px solid var(--hair-2);border-top-color:var(--accent);animation:spin 900ms linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.meter{height:4px;border-radius:999px;background:var(--hair);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width 320ms cubic-bezier(.22,1,.36,1)}
+.os-num{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- title bar : macOS traffic lights + iOS segmented ---------- */
+.titlebar{
+  height:var(--tb);flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;
+  border-bottom:1px solid var(--hair);background:color-mix(in srgb,var(--card) 72%,transparent);
+  -webkit-app-region:drag;
+}
+.lights{display:flex;gap:8px;-webkit-app-region:no-drag}
+.lights i{width:12px;height:12px;border-radius:50%;display:block;transition:filter 160ms ease}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.lights:hover i{filter:brightness(1.25)}
+.app-name{font-size:11px;letter-spacing:.16em;color:var(--ink-3);font-weight:600;margin-inline-end:6px}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--hair);border-radius:999px;background:var(--card-2);-webkit-app-region:no-drag}
+.seg button{
+  appearance:none;border:0;background:transparent;color:var(--ink-3);font:inherit;font-size:11.5px;
+  padding:4px 11px;border-radius:999px;cursor:pointer;transition:background-color 160ms ease,color 160ms ease;
+}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.os-iconbtn{
+  appearance:none;height:30px;min-width:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--hair);border-radius:var(--r-sm);background:var(--card-2);color:var(--ink-2);cursor:pointer;
+  transition:background-color 150ms ease,color 150ms ease,border-color 150ms ease;
+}
+.os-iconbtn:hover{background:var(--elev);color:var(--ink);border-color:var(--hair-2)}
+.os-btn{
+  appearance:none;height:34px;padding:0 14px;border-radius:var(--r-md);border:1px solid transparent;
+  background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:12.5px;cursor:pointer;
+  transition:filter 150ms ease,background-color 150ms ease;
+}
+.os-btn:hover{filter:brightness(1.08)}
+.os-btn.ghost{background:transparent;border-color:var(--hair-2);color:var(--ink)}
+.os-btn.ghost:hover{background:var(--card-2)}
+
+/* ---------- body : rail + main, fixed viewport, inner scroll only ---------- */
+.body{flex:1;min-height:0;display:flex}
+.rail{
+  width:var(--rail);flex:none;border-inline-end:1px solid var(--hair);padding:10px 8px;
+  display:flex;flex-direction:column;gap:2px;background:color-mix(in srgb,var(--card-2) 55%,transparent);
+}
+.rail-group{padding:12px 10px 5px;font-size:10px;letter-spacing:.14em;color:var(--ink-3);font-weight:600}
+.rail-item{
+  display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:var(--r-sm);
+  color:var(--ink-2);text-decoration:none;cursor:pointer;position:relative;font-size:12.5px;
+  transition:background-color 150ms ease,color 150ms ease;
+}
+.rail-item:hover{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+.rail-item[data-active="true"]{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font-weight:600}
+/* Nothing OS dot-matrix active glyph (static, not an animation loop) */
+.rail-item[data-active="true"]::before{
+  content:"";position:absolute;inset-inline-start:0;top:50%;translate:0 -50%;
+  width:4px;height:16px;border-radius:2px;background:var(--accent);
+  box-shadow:0 -5px 0 -1px var(--accent),0 5px 0 -1px var(--accent);
+}
+.rail-item .os-i{opacity:.85}
+.main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+
+/* ---------- views ---------- */
+.view{flex:1;min-height:0;display:none;flex-direction:column;overflow:hidden}
+.view[data-active="true"]{display:flex}
+.pad{padding:14px;min-height:0;flex:1;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg)}
+.hero{display:flex;gap:16px;align-items:center;padding:14px 16px;flex:none}
+.hero svg{width:172px;height:96px;flex:none}
+.hero-title{font-size:15px;font-weight:600;letter-spacing:-.01em}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.chip{border:1px solid var(--hair-2);border-radius:999px;padding:2px 9px;font-size:11px;color:var(--ink-2);font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;flex:none}
+.tile{padding:12px 13px;border:1px solid var(--hair);border-radius:var(--r-lg);background:var(--card)}
+.tile .k{color:var(--ink-3);font-size:11px}
+.tile .v{font-size:23px;font-weight:600;letter-spacing:-.025em;margin:5px 0 2px;font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.tile .n{color:var(--ink-3);font-size:10.5px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:10px;min-height:0}
+.card-head{padding:10px 12px;border-bottom:1px solid var(--hair);display:flex;align-items:center;gap:8px}
+h4{margin:0;font-size:12.5px;font-weight:600}
+.row{display:flex;align-items:center;gap:9px;padding:9px 12px;border-bottom:1px solid var(--hair);font-size:12.5px}
+.row:last-child{border-bottom:0}
+.pill{font-family:ui-monospace,monospace;font-size:10px;padding:1.5px 7px;border-radius:999px;border:1px solid var(--hair-2);color:var(--ink-2);white-space:nowrap}
+.pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 42%,transparent)}
+.pill.no{color:var(--red);border-color:color-mix(in srgb,var(--red) 42%,transparent)}
+.pill.acc{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.quick{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--hair);border-radius:var(--r-md);background:var(--card);cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease}
+.quick:hover{background:var(--card-2);border-color:var(--hair-2)}
+.quick b{display:block;font-weight:600}
+.quick span{display:block;color:var(--ink-3);font-size:11.5px}
+
+/* ---------- chat ---------- */
+.chat{display:flex;flex:1;min-height:0;overflow:hidden}
+.thread{flex:1;min-width:0;display:flex;flex-direction:column}
+.msgs{flex:1;min-height:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:76%;border:1px solid var(--hair);border-radius:var(--r-lg);padding:10px 13px;background:var(--card);transition:background-color 150ms ease}
+.msg.me{margin-inline-start:auto;background:var(--ink);color:var(--bg);border-color:transparent}
+.proc{border:1px solid var(--hair);border-radius:var(--r-md);background:var(--card-2);margin-bottom:10px;overflow:hidden}
+.proc>.h{display:flex;align-items:center;gap:8px;padding:7px 10px}
+.proc .step{display:flex;gap:9px;padding:6px 10px;border-top:1px solid var(--hair);font-size:11.5px;color:var(--ink-2);align-items:center}
+.composer{flex:none;border-top:1px solid var(--hair);padding:10px 14px;display:flex;gap:8px;align-items:flex-end;background:color-mix(in srgb,var(--card) 78%,transparent)}
+.ta{flex:1;min-height:40px;max-height:170px;resize:none;border:1px solid var(--hair);border-radius:var(--r-md);background:var(--card-2);color:var(--ink);padding:10px 12px;font:inherit;font-size:13px;transition:border-color 150ms ease}
+.ta::placeholder{color:var(--ink-3)}
+.ta:focus{outline:none;border-color:var(--hair-2);background:var(--elev)}
+.send{height:40px;padding:0 17px;border:0;border-radius:var(--r-md);background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:filter 150ms ease}
+.send:hover{filter:brightness(1.08)}
+.hint{display:flex;gap:9px;align-items:center;padding:6px 2px 2px;color:var(--ink-3);font-size:10.5px;font-family:ui-monospace,monospace}
+.convs{width:212px;flex:none;border-inline-start:1px solid var(--hair);display:flex;flex-direction:column;background:color-mix(in srgb,var(--card-2) 55%,transparent);padding:6px}
+.convs .lbl{padding:10px 10px 4px;color:var(--ink-3);font-size:10px;letter-spacing:.14em;font-weight:600}
+.conv{padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;transition:background-color 150ms ease}
+.conv:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.conv[data-active="true"]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.conv b{display:block;font-size:12px;font-weight:600}
+.conv span{display:block;color:var(--ink-3);font-size:11px}
+
+/* ---------- status bar ---------- */
+.status{height:var(--sb);flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;border-top:1px solid var(--hair);color:var(--ink-3);font-size:11px;font-family:ui-monospace,monospace}
+.status .grow{flex:1}
+
+/* ---------- ⌘K palette (macOS) ---------- */
+.palette{position:fixed;inset:0;display:none;place-items:start center;padding-top:11vh;z-index:40}
+.palette[data-open="true"]{display:grid}
+.palette .scrim{position:absolute;inset:0;background:var(--scrim)}
+.sheet{position:relative;width:min(640px,92vw);background:var(--elev);border:1px solid var(--hair);border-radius:var(--r-xl);box-shadow:var(--shadow-lg);overflow:hidden}
+.sheet .sheet-h{display:flex;align-items:center;gap:10px;padding:13px 15px;border-bottom:1px solid var(--hair)}
+.sheet input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13.5px}
+.sheet input:focus{outline:none}
+.pal-list{max-height:54vh;overflow:auto;padding:6px}
+.pal-group{padding:9px 11px 4px;display:block;font-size:10px;letter-spacing:.14em;color:var(--ink-3);font-weight:600}
+.pal-item{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:var(--r-sm);cursor:pointer;font-size:12.5px;transition:background-color 120ms ease}
+.pal-item[data-sel="true"]{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pal-item .k{margin-inline-start:auto;font-family:ui-monospace,monospace;font-size:10px;color:var(--ink-3)}
+
+/* ---------- annotation card ---------- */
+.legend{position:fixed;inset-inline-end:16px;inset-block-end:calc(var(--sb) + 14px);z-index:30;width:268px;display:none}
+.legend[data-open="true"]{display:block}
+.legend .card{padding:12px 14px;box-shadow:var(--shadow-lg)}
+.legend ul{margin:7px 0 0;padding-inline-start:16px;color:var(--ink-2);font-size:11.5px;line-height:1.75}
+.legend .row2{display:flex;align-items:center;gap:8px;margin-top:8px}
+
+/* ---------- narrow window (rail collapses) ---------- */
+[data-size="narrow"] .app{max-width:440px;margin:0 auto;border-inline:1px solid var(--hair)}
+[data-size="narrow"]{--rail:58px}
+[data-size="narrow"] .rail-item span,[data-size="narrow"] .rail-group,[data-size="narrow"] .app-name{display:none}
+[data-size="narrow"] .rail-item{justify-content:center;padding:0}
+[data-size="narrow"] .tiles{grid-template-columns:repeat(2,1fr)}
+[data-size="narrow"] .grid2{grid-template-columns:1fr}
+[data-size="compact"]{--rail:190px}
+[data-size="compact"] .legend{display:none}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5v-5H9v5H4z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+  <symbol id="i-agents" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><circle cx="17" cy="12" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6S14 16 14.6 19M15 17.4c.4-2 1.6-3.2 3.2-3.2 1.3 0 2.3.8 2.8 2.2"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v6M15 3v6M6 9h12v3a6 6 0 0 1-12 0zM12 18v3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5zM19 18v3H6.5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2"/><circle cx="10" cy="16" r="2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6z"/><path d="M9.2 12.2l2 2 3.6-4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5 20 20"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="7" width="8" height="11" rx="4"/><path d="M12 3v4M4 10h4M16 10h4M4 15h4M16 15h4M6 20l2.4-3M18 20l-2.4-3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6.5 6.5l3 3M14.5 14.5l3 3M17.5 6.5l-3 3M9.5 14.5l-3 3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M14 5.5 8 11.5a4 4 0 0 0 5.6 5.6l6-6a3 3 0 0 0-4.2-4.2l-6.4 6.4"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 12a6 6 0 0 0 12 0M12 18v3"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></symbol>
+</defs></svg>
+
+<div class="app" data-size="comfort">
+  <!-- title bar : macOS traffic lights + iOS segmented + Nothing OS type -->
+  <header class="titlebar">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <span class="app-name">DAEDALUS STUDIO</span>
+    <div class="seg" data-seg="size">
+      <button class="on" data-val="comfort">Comfort</button>
+      <button data-val="compact">Compact</button>
+      <button data-val="narrow">Narrow</button>
+    </div>
+    <div class="seg" data-seg="mode">
+      <button class="on" data-val="dark">Dark</button>
+      <button data-val="light">Light</button>
+    </div>
+    <div class="seg" data-seg="skin">
+      <button class="on" data-val="nothing">Nothing</button>
+      <button data-val="glass">Glass</button>
+      <button data-val="graphite">Graphite</button>
+    </div>
+    <span class="grow"></span>
+    <button class="os-iconbtn" id="open-palette" title="Command palette — Ctrl+K"><svg class="os-i"><use href="#i-search"/></svg><span class="os-num" style="font-size:10.5px">⌘K</span></button>
+    <button class="os-iconbtn" id="toggle-legend" title="What changed in 1.4.1"><svg class="os-i"><use href="#i-spark"/></svg><span style="font-size:11px">Changes</span></button>
+    <button class="os-iconbtn" title="Developer mode"><svg class="os-i"><use href="#i-bug"/></svg></button>
+  </header>
+
+  <div class="body">
+    <aside class="rail">
+      <div class="rail-group">WORK</div>
+      <a class="rail-item" data-nav="dashboard" data-active="true"><svg class="os-i"><use href="#i-home"/></svg><span>Dashboard</span></a>
+      <a class="rail-item" data-nav="chat"><svg class="os-i"><use href="#i-chat"/></svg><span>Chat</span></a>
+      <a class="rail-item" data-nav="agents"><svg class="os-i"><use href="#i-agents"/></svg><span>Agents</span></a>
+      <div class="rail-group">SYSTEM</div>
+      <a class="rail-item" data-nav="models"><svg class="os-i"><use href="#i-cpu"/></svg><span>Models</span></a>
+      <a class="rail-item" data-nav="mcp"><svg class="os-i"><use href="#i-plug"/></svg><span>MCP servers</span></a>
+      <a class="rail-item" data-nav="skills"><svg class="os-i"><use href="#i-book"/></svg><span>Skills</span></a>
+      <a class="rail-item" data-nav="data"><svg class="os-i"><use href="#i-db"/></svg><span>Data</span></a>
+      <a class="rail-item" data-nav="settings"><svg class="os-i"><use href="#i-sliders"/></svg><span>Settings</span></a>
+      <span class="grow"></span>
+      <div class="rail-group">ACCESS</div>
+      <a class="rail-item" data-nav="permissions"><svg class="os-i"><use href="#i-shield"/></svg><span>Permissions</span></a>
+    </aside>
+
+    <main class="main">
+      <!-- ============ DASHBOARD : one screen, no page scroll ============ -->
+      <section class="view" data-view="dashboard" data-active="true">
+        <div class="pad">
+          <div class="card hero">
+            <svg viewBox="0 0 172 96" aria-hidden="true">
+              <g fill="none" stroke="var(--hair-2)"><path d="M8 90h156M8 6v84"/></g>
+              <g stroke="var(--hair)" stroke-width="1"><path d="M8 68h156M8 46h156M8 24h156"/></g>
+              <path d="M24 74 146 14" stroke="var(--ink-3)" stroke-width="1" fill="none"/>
+              <g fill="currentColor" color="var(--ink-2)"><circle cx="24" cy="74" r="1.2"/><circle cx="37" cy="68" r="1.2"/><circle cx="50" cy="61" r="1.2"/><circle cx="63" cy="55" r="1.2"/><circle cx="76" cy="48" r="1.2"/><circle cx="89" cy="42" r="1.2"/><circle cx="102" cy="35" r="1.2"/><circle cx="115" cy="29" r="1.2"/><circle cx="128" cy="22" r="1.2"/><circle cx="141" cy="15" r="1.2"/></g>
+              <g fill="none" stroke="var(--accent)" stroke-width="1.2"><rect x="96" y="32" width="15" height="24"/><rect x="113" y="26" width="15" height="30"/><rect x="130" y="20" width="15" height="36"/></g>
+              <g fill="none" stroke="var(--ink-3)"><rect x="60" y="52" width="15" height="22"/><rect x="77" y="46" width="15" height="28"/></g>
+              <text x="10" y="18" fill="var(--ink-3)" font-family="ui-monospace,monospace" font-size="6.5">GROSS FLOOR AREA / m²</text>
+            </svg>
+            <div class="grow">
+              <div class="hero-title">DNB Bank Headquarters — concept snapshot</div>
+              <div style="color:var(--ink-3);font-size:11.5px;margin-top:2px">Deterministic engine · Revit-ready plan · last run 14:02</div>
+              <div class="chips">
+                <span class="chip">17 floors</span>
+                <span class="chip">34 820 m² gross</span>
+                <span class="chip">efficiency 89%</span>
+                <span class="chip">seed 7079</span>
+                <span class="chip">1.4.1</span>
+              </div>
+            </div>
+            <button class="os-btn ghost">Open in Revit</button>
+            <button class="os-btn">Run again</button>
+          </div>
+
+          <div class="tiles">
+            <div class="tile"><div class="k">Context tokens</div><div class="v">48.2k</div><div class="n">budget 128k · 62% free</div></div>
+            <div class="tile"><div class="k">Runs today</div><div class="v">24</div><div class="n">3 failed · auto-retried</div></div>
+            <div class="tile"><div class="k">Lessons learned</div><div class="v">112</div><div class="n">17 promoted this week</div></div>
+            <div class="tile"><div class="k">Calibrated confidence</div><div class="v">0.86</div><div class="n">gain +3 · penalty −8</div></div>
+          </div>
+
+          <div class="grid2">
+            <div class="card" style="display:flex;flex-direction:column;min-height:0">
+              <div class="card-head"><h4>Decision trace</h4><span class="grow"></span><span class="pill acc">live</span></div>
+              <div class="scroll" style="flex:1;min-height:0">
+                <div class="row"><span class="dot live"></span><span>Chose <b>double glazing</b> over triple — 8-year payback gap</span><span style="margin-inline-start:auto" class="pill ok">0.91</span></div>
+                <div class="row"><span class="dot live"></span><span>Split core into 2 stairs + 3 lifts — egress code</span><span style="margin-inline-start:auto" class="pill ok">0.88</span></div>
+                <div class="row"><span class="dot"></span><span>Rejected 45 duplicate rooms — program diversity guard</span><span style="margin-inline-start:auto" class="pill no">flagged</span></div>
+                <div class="row"><span class="dot"></span><span>Awaiting your call: atrium span 18 m vs 24 m</span><span style="margin-inline-start:auto" class="pill">gateway</span></div>
+                <div class="row"><span class="dot"></span><span>Token budget re-planned mid-run — 3 shards dropped</span><span style="margin-inline-start:auto" class="pill ok">saved 12k</span></div>
+                <div class="row"><span class="dot"></span><span>Deduped 2 identical tool results before the 2nd call</span><span style="margin-inline-start:auto" class="pill ok">cache hit</span></div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+              <div class="card" style="padding:12px 13px;flex:none">
+                <h4>Self-discrepancy</h4>
+                <div style="margin-top:9px;font-size:11.5px;color:var(--ink-2);display:grid;gap:6px">
+                  <div style="display:flex"><span>Actual → Ideal</span><span class="grow"></span><span class="os-num">−0.18 growth</span></div>
+                  <div class="meter"><i style="width:72%"></i></div>
+                  <div style="display:flex;margin-top:3px"><span>Actual → Ought</span><span class="grow"></span><span class="os-num">−0.04 disclose</span></div>
+                  <div class="meter"><i style="width:24%"></i></div>
+                </div>
+              </div>
+              <div class="card" style="padding:12px 13px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+                <h4>Continue</h4>
+                <div class="quick"><svg class="os-i"><use href="#i-spark"/></svg><div><b>Run the ArchDaily brief</b><span>documents → spec → Revit plan</span></div></div>
+                <div class="quick"><svg class="os-i"><use href="#i-plug"/></svg><div><b>Enable 4 idle MCP servers</b><span>found in deadalus/</span></div></div>
+                <div class="quick"><svg class="os-i"><use href="#i-terminal"/></svg><div><b>Developer mode</b><span>DevTools · logs · data inspector</span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CHAT : pinned composer, inner scroll only ============ -->
+      <section class="view" data-view="chat">
+        <div class="chat">
+          <div class="thread">
+            <div class="msgs">
+              <div class="proc">
+                <div class="h"><span class="dot spin"></span><b style="font-size:12px">Thinking · 4 steps</b><span class="grow"></span><span class="pill">48.2k ctx</span><span class="pill">14.3 s</span><button class="os-iconbtn" style="height:24px;min-width:24px"><svg class="os-i" style="width:13px;height:13px"><use href="#i-chev"/></svg></button></div>
+                <div class="step"><span class="dot"></span>Read the brief + 3 attachments<span class="grow"></span><span class="os-num">1.2 s</span></div>
+                <div class="step"><span class="dot"></span>Recalled 6 lessons from prior runs<span class="grow"></span><span class="os-num">0.4 s</span></div>
+                <div class="step"><span class="dot"></span>Compiled prompt v14 · deduped 2 shards<span class="grow"></span><span class="os-num">0.9 s</span></div>
+                <div class="step"><span class="dot"></span>Streaming the answer…</div>
+              </div>
+              <div class="msg me">مدل کانسپت را از اسناد ArchDaily بساز و بعد به رویت وصل کن.</div>
+              <div class="msg">دارم می‌سازم — اول اسناد پروژه را استخراج می‌کنم، بعد برنامهٔ فضایی و شبکهٔ سازه را قطعی می‌کنم. تا رسیدن به پلن رویت، هر تصمیم را با درصد اطمینان نشان می‌دهم.</div>
+              <div class="msg" style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:8px;align-items:center"><span class="pill ok">Confidence 0.89</span><span class="pill">source: archdaily.com/307256</span></div>
+                <div>Plan locked: 17 levels · 12 × 5.4 m bays · 2 stairs + 3 lifts · 3 180 m² typical plate. Nothing was fabricated — every figure carries a source or a measurement.</div>
+              </div>
+            </div>
+            <div class="composer">
+              <button class="os-iconbtn" title="Attach file or folder"><svg class="os-i"><use href="#i-clip"/></svg></button>
+              <button class="os-iconbtn" title="Dictate"><svg class="os-i"><use href="#i-mic"/></svg></button>
+              <textarea class="ta" placeholder="Ask DAEDALUS — Ctrl+Enter to send, Esc to stop"></textarea>
+              <button class="send">Send</button>
+            </div>
+            <div class="composer" style="border-top:0;padding-top:0;background:transparent">
+              <div class="hint"><span class="dot spin"></span>streaming · 1.4k tok/s · <b style="color:var(--accent)">full machine access is ON</b> · OS exec · file write · Revit WS 8083</div>
+            </div>
+          </div>
+          <aside class="convs">
+            <div class="lbl">TODAY</div>
+            <div class="conv" data-active="true"><b>ArchDaily brief</b><span>Revit plan · 17 floors</span></div>
+            <div class="conv"><b>EnergyPlus run</b><span>envelope comparison</span></div>
+            <div class="conv"><b>MCP audit</b><span>4 servers found</span></div>
+            <div class="lbl">EARLIER</div>
+            <div class="conv"><b>Nothing-OS skin</b><span>UI pass · 1.4.1</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ AGENTS ============ -->
+      <section class="view" data-view="agents">
+        <div class="pad">
+          <div class="card">
+            <div class="card-head"><h4>Agent team</h4><span class="grow"></span><span class="pill ok">4 armed</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-agents"/></svg><span><b>Architect</b> — brief → spatial program → Revit plan</span><span style="margin-inline-start:auto" class="pill ok">active</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-book"/></svg><span><b>Code standard</b> — egress, clearances, spans</span><span style="margin-inline-start:auto" class="pill ok">active</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-cpu"/></svg><span><b>Energy</b> — EnergyPlus envelope sweeps</span><span style="margin-inline-start:auto" class="pill">idle</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-shield"/></svg><span><b>Critic</b> — challenges every claim before it ships</span><span style="margin-inline-start:auto" class="pill acc">armed</span></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h4>Permissions — every switch is yours</h4><span class="grow"></span><span class="pill no">1 off</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-terminal"/></svg><span>Run shell commands on this machine</span><span style="margin-inline-start:auto" class="pill ok">ON</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-db"/></svg><span>Read &amp; write files anywhere</span><span style="margin-inline-start:auto" class="pill ok">ON</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-search"/></svg><span>Browse the web &amp; reach localhost</span><span style="margin-inline-start:auto" class="pill ok">ON</span></div>
+            <div class="row"><svg class="os-i"><use href="#i-plug"/></svg><span>Drive Revit + MCP servers</span><span style="margin-inline-start:auto" class="pill no">OFF</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ GENERIC LIST VIEW (models / mcp / skills / data / settings / permissions) ============ -->
+      <section class="view" data-view="models">
+        <div class="pad">
+          <div class="card">
+            <div class="card-head"><h4>AI providers &amp; models</h4><span class="grow"></span><span class="pill ok">live catalog</span><button class="os-btn ghost" style="height:28px">Add provider</button></div>
+            <div class="row"><b>Liara</b><span style="color:var(--ink-3)">v1 · 222 models · self-healing catalog</span><span style="margin-inline-start:auto" class="pill ok">connected</span></div>
+            <div class="row"><b>OpenAI-compatible</b><span style="color:var(--ink-3)">custom base URL</span><span style="margin-inline-start:auto" class="pill">add</span></div>
+            <div class="row"><b>Anthropic</b><span style="color:var(--ink-3)">messages + streaming events</span><span style="margin-inline-start:auto" class="pill ok">connected</span></div>
+            <div class="row"><span>Max output tokens</span><span style="margin-inline-start:auto" class="os-num">65 536</span></div>
+            <div class="row"><span>Request timeout</span><span style="margin-inline-start:auto" class="os-num">300 s</span></div>
+            <div class="row"><span>Input length cap</span><span style="margin-inline-start:auto" class="pill acc">uncapped</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="mcp"><div class="pad"><div class="card">
+        <div class="card-head"><h4>MCP servers</h4><span class="grow"></span><span class="pill">editable registry</span></div>
+        <div class="row"><b>revit-design-mcp</b><span style="color:var(--ink-3)">node · 8 tools</span><span style="margin-inline-start:auto" class="pill ok">running</span></div>
+        <div class="row"><b>architecture-mcp</b><span style="color:var(--ink-3)">node · knowledge + specs</span><span style="margin-inline-start:auto" class="pill ok">running</span></div>
+        <div class="row"><b>ml-systems-mcp</b><span style="color:var(--ink-3)">python · 7 tools</span><span style="margin-inline-start:auto" class="pill">installed</span></div>
+        <div class="row"><b>daedalus-bim-studio</b><span style="color:var(--ink-3)">node · IFC / glTF</span><span style="margin-inline-start:auto" class="pill">installed</span></div>
+        <div class="row"><b>mcp-servers-for-revit</b><span style="color:var(--ink-3)">node · sqlite revit-data.db</span><span style="margin-inline-start:auto" class="pill no">stopped</span></div>
+      </div></div></section>
+
+      <section class="view" data-view="skills"><div class="pad"><div class="card">
+        <div class="card-head"><h4>Skills library</h4><span class="grow"></span><span class="pill">60 loaded · grows on its own</span></div>
+        <div class="row"><b>architect-dna</b><span style="color:var(--ink-3)">14 studios</span><span style="margin-inline-start:auto" class="pill ok">used 9×</span></div>
+        <div class="row"><b>archdaily-project-pen</b><span style="color:var(--ink-3)">documents → spec</span><span style="margin-inline-start:auto" class="pill ok">used 4×</span></div>
+        <div class="row"><b>agent-self-discrepancy</b><span style="color:var(--ink-3)">anti-fabrication</span><span style="margin-inline-start:auto" class="pill ok">used 12×</span></div>
+        <div class="row"><b>ml-systems</b><span style="color:var(--ink-3)">CS249r · this GPU</span><span style="margin-inline-start:auto" class="pill">idle</span></div>
+      </div></div></section>
+
+      <section class="view" data-view="data"><div class="pad"><div class="card">
+        <div class="card-head"><h4>Data — SQLite protocol</h4><span class="grow"></span><span class="pill ok">WAL</span><span class="os-num" style="font-size:10.5px;color:var(--ink-3)">agent.db</span></div>
+        <div class="row"><span>runs</span><span style="margin-inline-start:auto" class="os-num">1 284</span></div>
+        <div class="row"><span>tool_results</span><span style="margin-inline-start:auto" class="os-num">9 041</span></div>
+        <div class="row"><span>decisions</span><span style="margin-inline-start:auto" class="os-num">612</span></div>
+        <div class="row"><span>lessons</span><span style="margin-inline-start:auto" class="os-num">112</span></div>
+        <div class="row"><span>token_ledger</span><span style="margin-inline-start:auto" class="os-num">3.9 M tok</span></div>
+      </div></div></section>
+
+      <section class="view" data-view="settings"><div class="pad"><div class="card">
+        <div class="card-head"><h4>Settings</h4><span class="grow"></span><span class="pill">v1.4.1</span></div>
+        <div class="row"><span>Appearance</span><span style="margin-inline-start:auto" class="os-num">Nothing · Dark</span></div>
+        <div class="row"><span>Developer mode</span><span style="margin-inline-start:auto" class="pill ok">ON — DevTools, logs, data inspector</span></div>
+        <div class="row"><span>Interface density</span><span style="margin-inline-start:auto" class="os-num">Comfort</span></div>
+        <div class="row"><span>Background texture</span><span style="margin-inline-start:auto" class="os-num">dot matrix 16px</span></div>
+      </div></div></section>
+
+      <section class="view" data-view="permissions"><div class="pad"><div class="card">
+        <div class="card-head"><h4>Machine access</h4><span class="grow"></span><span class="pill acc">one switch per capability</span></div>
+        <div class="row"><span>Shell / process exec</span><span style="margin-inline-start:auto" class="pill ok">ON</span></div>
+        <div class="row"><span>Filesystem read / write / search</span><span style="margin-inline-start:auto" class="pill ok">ON</span></div>
+        <div class="row"><span>Project folder: deadalus/</span><span style="margin-inline-start:auto" class="pill ok">attached</span></div>
+        <div class="row"><span>Revit bridge (WS 8083)</span><span style="margin-inline-start:auto" class="pill no">OFF</span></div>
+      </div></div></section>
+    </main>
+  </div>
+
+  <footer class="status">
+    <span><span class="dot live"></span> daedalus-engine</span>
+    <span>liara · qwen3.7-flash</span>
+    <span class="grow"></span>
+    <span>ctx 48.2k / 128k</span>
+    <span>run 24 · ok 21</span>
+    <span>v1.4.1</span>
+  </footer>
+
+  <!-- annotation card: what this preview is asking you to approve -->
+  <aside class="legend" id="legend" data-open="true">
+    <div class="card">
+      <h4>What changed (v1.4.1)</h4>
+      <ul>
+        <li>Fixed viewport — pages never scroll; only lists scroll inside their card</li>
+        <li>All looping animations removed; only the live “thinking” signal turns</li>
+        <li>Nothing OS dot-matrix accents, concentric radii, hairline rules</li>
+        <li>macOS traffic lights + ⌘K palette, iOS 44 px hit areas</li>
+        <li>Skins are <b>materials</b>, not colours: Nothing / Glass / Graphite</li>
+        <li>Developer mode + uncapped API + per-capability permission switches</li>
+      </ul>
+      <div class="row2"><span class="pill acc">3 skins</span><span class="pill">2 modes</span><span class="pill">3 densities</span></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ⌘K command palette -->
+<div class="palette" id="palette" data-open="false">
+  <div class="scrim" data-close-palette></div>
+  <div class="sheet">
+    <div class="sheet-h"><svg class="os-i"><use href="#i-search"/></svg><input id="pal-input" placeholder="Search commands, models, MCP tools, skills…" /><span class="pill">esc</span></div>
+    <div class="pal-list" id="pal-list"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var root = document.documentElement, app = document.querySelector('.app');
+
+/* segmented controls: density / mode / skin */
+document.querySelectorAll('[data-seg]').forEach(function (seg) {
+  var kind = seg.getAttribute('data-seg');
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    var v = b.getAttribute('data-val');
+    if (kind === 'size') app.setAttribute('data-size', v);
+    if (kind === 'mode') root.setAttribute('data-mode', v);
+    if (kind === 'skin') root.setAttribute('data-skin', v);
+  });
+});
+
+/* rail navigation */
+var groups = {
+  dashboard: ['System', 'Open dashboard — live engine snapshot'],
+  chat: ['Work', 'New chat with full machine access'],
+  agents: ['Work', 'Show the agent team & their switches'],
+  models: ['System', 'Add or switch an AI provider'],
+  mcp: ['System', 'Start or add an MCP server'],
+  skills: ['System', 'Browse the skill library'],
+  data: ['System', 'Inspect runs, tokens, lessons, decisions'],
+  settings: ['System', 'Appearance, developer mode, density'],
+  permissions: ['Access', 'Grant or revoke a capability']
+};
+function go(name) {
+  document.querySelectorAll('.view').forEach(function (v) { v.setAttribute('data-active', String(v.dataset.view === name)); });
+  document.querySelectorAll('.rail-item').forEach(function (a) { a.setAttribute('data-active', String(a.dataset.nav === name)); });
+}
+document.querySelectorAll('.rail-item').forEach(function (a) {
+  a.addEventListener('click', function () { go(a.dataset.nav); });
+});
+
+/* ⌘K palette */
+var PAL = [];
+Object.keys(groups).forEach(function (nav) {
+  PAL.push({ g: 'Navigate', t: 'Go to ' + nav[0].toUpperCase() + nav.slice(1), k: '↵', act: function () { go(nav); } });
+});
+[['Ask my project folder', 'folder', 'f'], ['Run shell command', 'terminal', 'r'], ['Search the web', 'search', 's'],
+ ['Write file', 'clip', 'w'], ['Connect to Revit', 'plug', 'v']].forEach(function (r) {
+  PAL.push({ g: 'Act', t: r[0], k: '⌘' + r[2].toUpperCase(), act: function () { go('chat'); } });
+});
+['Nothing', 'Glass', 'Graphite'].forEach(function (s) {
+  PAL.push({ g: 'Appearance', t: 'Skin: ' + s, k: '', act: function () {
+    root.setAttribute('data-skin', s.toLowerCase());
+    document.querySelectorAll('[data-seg="skin"] button').forEach(function (b) { b.classList.toggle('on', b.textContent.trim() === s); });
+  } });
+});
+PAL.push({ g: 'Appearance', t: 'Toggle dark / light', k: '⌘D', act: function () {
+  var m = root.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-mode', m);
+  document.querySelectorAll('[data-seg="mode"] button').forEach(function (b) { b.classList.toggle('on', b.textContent.trim().toLowerCase() === m); });
+} });
+
+var pal = document.getElementById('palette'), inp = document.getElementById('pal-input'), list = document.getElementById('pal-list'), sel = 0, hits = PAL;
+
+/* command icon per palette group — keeps the list visually quiet */
+function iconFor(g) { return g === 'Navigate' ? 'i-chev' : g === 'Act' ? 'i-spark' : 'i-sliders'; }
+
+function render(q) {
+  q = (q || '').toLowerCase();
+  hits = PAL.filter(function (p) { return !q || p.t.toLowerCase().indexOf(q) >= 0; });
+  if (sel >= hits.length) sel = 0;
+  var seen = {}, html = '';
+  hits.forEach(function (p, i) {
+    if (!seen[p.g]) { seen[p.g] = 1; html += '<span class="pal-group">' + p.g.toUpperCase() + '</span>'; }
+    html += '<div class="pal-item" data-i="' + i + '"' + (i === sel ? ' data-sel="true"' : '') + '>' +
+      '<svg class="os-i"><use href="#' + iconFor(p.g) + '"/></svg><span>' + p.t + '</span>' +
+      (p.k ? '<span class="k">' + p.k + '</span>' : '') + '</div>';
+  });
+  list.innerHTML = html || '<span class="pal-group">NOTHING MATCHES</span>';
+}
+function openPal() { pal.setAttribute('data-open', 'true'); inp.value = ''; sel = 0; render(''); inp.focus(); }
+function closePal() { pal.setAttribute('data-open', 'false'); }
+var legend = document.getElementById('legend');
+document.getElementById('toggle-legend').addEventListener('click', function () {
+  legend.setAttribute('data-open', String(legend.getAttribute('data-open') !== 'true'));
+});
+document.getElementById('open-palette').addEventListener('click', openPal);
+document.querySelector('[data-close-palette]').addEventListener('click', closePal);
+inp.addEventListener('input', function () { sel = 0; render(inp.value); });
+list.addEventListener('click', function (e) {
+  var it = e.target.closest('.pal-item'); if (!it) return;
+  var p = hits[+it.dataset.i]; if (p) { closePal(); p.act(); }
+});
+document.addEventListener('keydown', function (e) {
+  var open = pal.getAttribute('data-open') === 'true';
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open ? closePal() : openPal(); return; }
+  if (!open) { if (e.key === 'Escape') return; return; }
+  if (e.key === 'Escape') { closePal(); return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, hits.length - 1); render(inp.value); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); render(inp.value); }
+  if (e.key === 'Enter') { var p = hits[sel]; if (p) { closePal(); p.act(); } }
+});
+render('');
+
+/* hash-driven initial state for review shots, e.g.
+   #view=chat&skin=glass&mode=light&size=narrow&palette=1 */
+(function initFromHash() {
+  var h = (location.hash || '').replace(/^#/, '');
+  if (!h) return;
+  h.split('&').forEach(function (kv) {
+    var p = kv.split('='), k = p[0], v = decodeURIComponent(p[1] || '');
+    if (k === 'view') go(v);
+    if (k === 'mode' || k === 'skin') {
+      root.setAttribute('data-' + k, v);
+      document.querySelectorAll('[data-seg="' + k + '"] button').forEach(function (b) {
+        b.classList.toggle('on', b.textContent.trim().toLowerCase() === v);
+      });
+    }
+    if (k === 'size') {
+      app.setAttribute('data-size', v);
+      document.querySelectorAll('[data-seg="size"] button').forEach(function (b) {
+        b.classList.toggle('on', b.textContent.trim().toLowerCase() === v);
+      });
+    }
+    if (k === 'palette') openPal();
+    if (k === 'changes') legend.setAttribute('data-open', 'true');
+  });
+})();
+</script>
+</body>
+</html>

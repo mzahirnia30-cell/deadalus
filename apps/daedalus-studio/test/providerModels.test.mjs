@@ -23,26 +23,46 @@ execSync(`npx tsc "${SRC}" --outDir "${OUT}" --skipLibCheck --target es2020 --mo
 const require = createRequire(import.meta.url);
 const pm = require(path.join(OUT, 'providerModels.js'));
 
-test('detectProviderFromKey: crsr_ key maps to Cursor with base URL', () => {
-  const d = pm.detectProviderFromKey('crsr_fc6a4d56ca29e73893b242c4884c79254422590fd87facc8b708aceddbaac1ea');
-  assert.equal(d.type, 'cursor');
-  assert.equal(d.name, 'Cursor');
-  assert.equal(d.baseUrl, 'https://api.cursor.com/v1');
-  assert.ok(d.hint.length > 0);
-});
+// The one detection contract for this module. Prefixed keys map by prefix; a
+// JWT maps only when its claims actually match Liara's `{type:'ai_key', key}`,
+// and an unattributable JWT is reported as such instead of guessing a vendor.
+const jwt = (payload) => {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  return b64({ alg: 'HS256', typ: 'JWT' }) + '.' + b64(payload) + '.sig';
+};
 
-test('detectProviderFromKey: trims surrounding whitespace before matching', () => {
-  const d = pm.detectProviderFromKey('  crsr_abc  ');
-  assert.equal(d?.type, 'cursor');
-});
-
-test('detectProviderFromKey: unknown prefixes, empty and non-string input yield null', () => {
-  assert.equal(pm.detectProviderFromKey('sk-proj-abc123'), null);
-  assert.equal(pm.detectProviderFromKey('gsk_somekey'), null);
-  assert.equal(pm.detectProviderFromKey(''), null);
-  assert.equal(pm.detectProviderFromKey('   '), null);
-  assert.equal(pm.detectProviderFromKey(undefined), null);
-  assert.equal(pm.detectProviderFromKey(null), null);
+test('detectProviderFromKey: one table for prefixes, JWTs and junk', () => {
+  const cases = [
+    // input, expected name (null = nothing recognized), host the detection points at
+    ['crsr_fc6a4d56ca29e73893b242c4884c79254422590fd87facc8b708aceddbaac1ea', 'Cursor', 'api.cursor.com'],
+    ['  crsr_abc  ', 'Cursor', 'api.cursor.com'], // whitespace is trimmed
+    [jwt({ key: '6aa591f572082194a8e02ad5', type: 'ai_key', iat: 1789235701 }), 'Liara AI', 'ai.liara.ir'],
+    [jwt({ key: 'abc', type: 'other' }), 'JWT-style key', 'api.kilo.ai'],
+    [jwt({ type: 'ai_key' }), 'JWT-style key', 'api.kilo.ai'], // claim without a key
+    // `sk-` is shared by OpenAI, DeepSeek, TensorX and Kilo, so the rule names
+    // the candidates instead of guessing one vendor — and points at TensorX first
+    // because that is this workspace's own gateway.
+    ['sk-proj-abc123', 'sk- key (provider not stated)', 'api.tensorx.ai'],
+    ['gsk_somekey', null],
+    ['a.b', null],
+    ['not-a-jwt.at.all', null],
+    ['a.!!!!non-base64!!!!.c', null],
+    ['', null],
+    ['   ', null],
+    [undefined, null],
+    [null, null],
+  ];
+  for (const [input, name, host] of cases) {
+    const d = pm.detectProviderFromKey(input);
+    assert.equal(d && d.name, name, 'input: ' + String(input).slice(0, 40));
+    if (!name) continue;
+    assert.equal(d.type, name === 'Cursor' ? 'cursor' : 'openai');
+    assert.ok(d.hint.length > 0, 'a detection must explain itself');
+    assert.ok((d.baseUrl || '') + d.hint, 'a detection carries a base URL or an explanation');
+    assert.ok(((d.baseUrl || '') + d.hint).includes(host), name + ' should point at ' + host);
+    // A key that is not a Liara ai_key must never claim to be one.
+    if (name === 'JWT-style key') assert.ok(!d.hint.includes('Liara AI key detected'));
+  }
 });
 
 test('parseModelList: Cursor items shape, AUTO first, displayNames kept', () => {

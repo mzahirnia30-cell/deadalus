@@ -1,4 +1,5 @@
 import type { ElectronAPI } from '../types/electron';
+import { addMemory, deleteMemory, loadMemories } from './memories';
 
 export interface SlashCommand {
   name: string;
@@ -9,7 +10,7 @@ export const SLASH_COMMANDS: readonly SlashCommand[] = [
   { name: 'help', description: 'List the commands available in Chat' },
   { name: 'skills', description: 'Show the skills available in this runtime' },
   { name: 'status', description: 'Show the configured provider and desktop runtime status' },
-  { name: 'memory', description: 'Show saved design-memory entries' },
+  { name: 'memory', description: 'Show, add or delete memories — /memory add <text> · /memory del <n> · /memory clear' },
   { name: 'growth', description: 'Show recorded usage and design-run counts' },
   { name: 'clear', description: 'Clear the conversation' },
 ];
@@ -87,17 +88,33 @@ export async function executeCommand(input: string): Promise<string | null> {
     }
     case 'memory': {
       const api = desktopApi();
-      if (!api) return 'Design memory is available in the desktop app, not in browser preview.';
-      const settings = await api.getSettings();
-      const entries = Array.isArray(settings.designMemory) ? settings.designMemory : [];
-      if (!entries.length) return 'No design memory saved yet.';
-      const valid = entries.filter((entry) => entry && typeof entry === 'object') as Array<Record<string, unknown>>;
-      const lines = valid.slice(0, 8).map((entry) => {
-        const prompt = typeof entry.prompt === 'string' ? entry.prompt : 'Unnamed brief';
-        const score = typeof entry.overall === 'number' ? ` · score ${entry.overall}` : '';
-        return `- ${prompt}${score}`;
-      });
-      return [`**Design memory** · ${valid.length} saved entr${valid.length === 1 ? 'y' : 'ies'}`, ...lines].join('\n');
+      if (!api) return 'Memories are available in the desktop app, not in browser preview.';
+      const args = command.args;
+      const sub = args.split(/\s+/)[0]?.toLowerCase() || '';
+      if (sub === 'add' || sub === 'remember') {
+        const text = args.replace(/^\S+\s*/, '').trim();
+        if (!text) return 'Usage: **/memory add <text>** — e.g. /memory add prefers brick facades';
+        const list = await addMemory(text, 'user');
+        return `Memory saved (${list.length} total).`;
+      }
+      const list = await loadMemories();
+      if (sub === 'clear') {
+        for (const m of list) await deleteMemory(m.id);
+        return 'All memories deleted.';
+      }
+      if (sub === 'del' || sub === 'delete') {
+        const n = parseInt(args.replace(/^\S+\s*/, ''), 10);
+        if (!Number.isFinite(n) || !list[n - 1]) return 'Usage: **/memory del <number>** — pick the row number from /memory.';
+        await deleteMemory(list[n - 1].id);
+        return `Memory ${n} deleted.`;
+      }
+      if (!list.length) return 'No memories saved yet. Try **/memory add <text>** or just tell DAEDALUS to remember something.';
+      return [
+        `**Memories** · ${list.length} entr${list.length === 1 ? 'y' : 'ies'}`,
+        ...list.slice(0, 12).map((m, i) => `${i + 1}. ${m.text}${m.source === 'agent' ? ' _(agent)_' : ''}`),
+        '',
+        '/memory add <text> · /memory del <n> · /memory clear',
+      ].join('\n');
     }
     case 'growth': {
       const api = desktopApi();
@@ -107,6 +124,7 @@ export async function executeCommand(input: string): Promise<string | null> {
         ? settings.usage as Record<string, unknown>
         : {};
       const designRuns = Array.isArray(settings.designMemory) ? settings.designMemory.length : 0;
+      const savedMemories = Array.isArray(settings.memories) ? (settings.memories as unknown[]).length : 0;
       const pipelineRuns = Array.isArray(settings.autoPipelineRuns) ? settings.autoPipelineRuns.length : 0;
       const aiRuns = typeof usage.aiRuns === 'number' ? usage.aiRuns : 0;
       const tokens = typeof usage.tokensUsed === 'number' ? usage.tokensUsed : 0;
@@ -117,6 +135,7 @@ export async function executeCommand(input: string): Promise<string | null> {
         `- Tokens used: ${tokens}`,
         `- Saved design runs: ${designRuns}`,
         `- Auto-pipeline runs: ${pipelineRuns}`,
+        `- Saved memories: ${savedMemories}`,
       ].join('\n');
     }
     default:

@@ -1,0 +1,187 @@
+{
+  "name": "daedalus-studio",
+  "productName": "DAEDALUS Studio",
+  "version": "1.11.0",
+  "type": "commonjs",
+  "description": "AI Engineering & Architectural Intelligence Platform",
+  "main": "dist/main/index.js",
+  "author": "DAEDALUS",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev:main\" \"npm run dev:preload\" \"npm run dev:renderer\"",
+    "dev:main": "tsc -p tsconfig.main.json --watch",
+    "dev:preload": "tsc -p tsconfig.preload.json --watch",
+    "dev:renderer": "vite",
+    "build": "npm run build:renderer && npm run build:main && npm run build:preload",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:preload": "tsc -p tsconfig.preload.json",
+    "build:renderer": "vite build",
+    "preview": "vite preview",
+    "start": "electron .",
+    "dist": "node scripts/update-apply.mjs --write-version && electron-builder --win nsis portable",
+    "test": "node test/agent-teams-harness.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:harness": "node test/agent-teams-harness.cjs",
+    "test:provider-audit": "node --test test/provider-audit.test.cjs",
+    "stage": "node scripts/release-stage.mjs",
+    "update:apply": "node scripts/update-apply.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.0",
+    "sql.js": "^1.14.1",
+    "zustand": "^4.5.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "concurrently": "^8.2.2",
+    "electron": "^31.3.1",
+    "electron-builder": "^24.13.3",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.6",
+    "typescript": "^5.5.3",
+    "vite": "^5.3.3",
+    "vitest": "^1.6.0"
+  },
+  "build": {
+    "appId": "com.daedalus.studio",
+    "productName": "DAEDALUS Studio",
+    "copyright": "DAEDALUS Engineering",
+    "forceCodeSigning": false,
+    "compression": "normal",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "public/**/*",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "scripts/update-apply.mjs",
+        "to": "update/update-apply.mjs"
+      },
+      {
+        "from": "build-info",
+        "to": "build-info"
+      },
+      {
+        "from": "python",
+        "to": "python",
+        "filter": [
+          "*.py",
+          "*.onnx"
+        ]
+      },
+      {
+        "from": "../../revit-design-mcp/src",
+        "to": "revit-design-mcp/src",
+        "filter": [
+          "**/*.js"
+        ]
+      },
+      {
+        "from": "../../revit-design-mcp/data",
+        "to": "revit-design-mcp/data",
+        "filter": [
+          "**/*.json",
+          "**/*.jsonl"
+        ]
+      },
+      {
+        "from": "../../.agents/skills/architect-dna",
+        "to": "daedalus-skills/architect-dna",
+        "filter": [
+          "**/SKILL.md"
+        ]
+      },
+      {
+        "from": "../../.agents/skills",
+        "to": "daedalus-skills-all",
+        "filter": [
+          "*/SKILL.md"
+        ]
+      },
+      {
+        "from": "../../.agents/skills/design-floor-plan",
+        "to": "daedalus-skills/design-floor-plan",
+        "filter": [
+          "SKILL.md"
+        ]
+      },
+      {
+        "from": "../../.agents/skills/design-facade-elevation",
+        "to": "daedalus-skills/design-facade-elevation",
+        "filter": [
+          "SKILL.md"
+        ]
+      },
+      {
+        "from": "../../.agents/skills/design-orchestration",
+        "to": "daedalus-skills/design-orchestration",
+        "filter": [
+          "SKILL.md"
+        ]
+      },
+      {
+        "from": "../../.agents/skills/tenjin-business-center/data",
+        "to": "daedalus-skills/tenjin-business-center",
+        "filter": [
+          "**/*.json"
+        ]
+      },
+      {
+        "from": "../../mcp-servers-for-revit/server/build",
+        "to": "revit-mcp-server/build",
+        "filter": [
+          "**/*.js"
+        ]
+      },
+      {
+        "from": "../../mcp-servers-for-revit/server/package.json",
+        "to": "revit-mcp-server/package.json"
+      },
+      {
+        "from": "../../training/ml-systems-mcp",
+        "to": "ml-systems-mcp",
+        "filter": [
+          "server.py"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "public/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "DAEDALUS Studio"
+    }
+  }
+}

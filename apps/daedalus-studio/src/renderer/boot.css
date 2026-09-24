@@ -1,0 +1,6 @@
+/* Prevent flash of unstyled content — loaded synchronously from index.html */
+body {
+  margin: 0;
+  padding: 0;
+  background: #f5f5f7;
+}
