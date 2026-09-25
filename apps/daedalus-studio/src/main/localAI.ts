@@ -53,6 +53,62 @@ export function describeFetchError(err: unknown): string {
   return String(err);
 }
 
+
+/** One chat turn for the voice relay — POST /chat/completions, bounded, never throws. */
+export interface LocalChatResult {
+  ok: boolean;
+  text?: string;
+  model?: string;
+  error?: string;
+  hint?: string;
+  ms: number;
+}
+
+const CHAT_TIMEOUT_MS = 30_000;
+
+/**
+ * Send a formulation turn to the local brain (the relay's inner step).
+ * A hung or missing LM Studio returns ok:false with the real reason — the
+ * voice loop then falls back to a direct send (voice-relay-bridge skill).
+ */
+export async function localChat(
+  baseUrl: string = LOCAL_COPILOT_BASE,
+  messages: Array<{ role: string; content: string }> = [],
+  opts: { model?: string; maxTokens?: number } = {},
+): Promise<LocalChatResult> {
+  const base = String(baseUrl || LOCAL_COPILOT_BASE).replace(/\/+$/, '');
+  const started = Date.now();
+  if (!messages.length) return { ok: false, error: 'empty messages', ms: 0 };
+  try {
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer lm-studio-local' },
+      body: JSON.stringify({
+        model: opts.model || 'local-model',
+        messages,
+        temperature: 0.3,
+        max_tokens: opts.maxTokens ?? 600,
+      }),
+      signal: AbortSignal.timeout(CHAT_TIMEOUT_MS),
+    });
+    if (!res.ok) {
+      return { ok: false, error: `HTTP ${res.status} from local server`, ms: Date.now() - started };
+    }
+    const body = (await res.json()) as { choices?: Array<{ message?: { content?: unknown } }> } ;
+    const text = String(body?.choices?.[0]?.message?.content ?? '').trim();
+    if (!text) return { ok: false, error: 'local model returned an empty message', ms: Date.now() - started };
+    return { ok: true, text, model: opts.model, ms: Date.now() - started };
+  } catch (err) {
+    const reason = describeFetchError(err);
+    return {
+      ok: false,
+      error: reason,
+      hint: 'LM Studio را باز کن و سرور محلی را روشن کن — یا Relay را خاموش کن تا پیام مستقیم برود.',
+      ms: Date.now() - started,
+    };
+  }
+}
+
 /**
  * Probe the local OpenAI-compatible server. Never throws: every failure is
  * returned as ok:false + the measured reason.

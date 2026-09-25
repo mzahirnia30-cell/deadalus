@@ -8,6 +8,7 @@ import { executeCommand } from '../services/slashCommands';
 import { runAgentLoop, buildSystemPrompt, setFullHistoryProvider, type ToolStep, type GeneratedImageTurn } from '../services/agentLoop';
 import { loadPermissions } from '../services/permissions';
 import { auditTurn } from '../services/cognition/veritas';
+import { superviseTask } from '../services/cognition/supervisors';
 import { offlineFallbackFor, offlineSwitchNote, type LocalCopilotSettings } from '../services/offlineCopilot';
 import type { ChatMessage, StreamEvent, ProviderConfig } from '../types/electron';
 import { estimateTokens, ContextCache } from '../services/tokenEngine';
@@ -845,6 +846,13 @@ export const useChatStore = create<ChatState>((set, get) => {
             }
           }
           patchTask(task.id, { status, ...(result ? { result } : {}), ...(note ? { note } : {}), steps });
+          // Supervisor board (v1.12): honesty/evidence/scope review the FINISHED
+          // task; the verdict is written back onto the task so the report and
+          // Tasks register read the same truth (a flag says HOW it was flagged).
+          try {
+            const reviewed = { ...get().conversations.find((c) => c.id === convId)?.tasks?.find((x) => x.id === task.id), ...{ status, ...(result ? { result } : {}), ...(note ? { note } : {}), steps } } as TaskItem;
+            patchTask(task.id, { supervision: superviseTask(reviewed) });
+          } catch { /* supervision is additive; never fails the task */ }
         }
 
         // 3 — close with a report and 2–4 next steps

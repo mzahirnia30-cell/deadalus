@@ -15,6 +15,8 @@ export type TaskMode = 'plan' | 'build' | 'plan+build';
 export type TaskPhase = 'plan' | 'build';
 export type TaskStatus = 'pending' | 'planning' | 'building' | 'done' | 'failed' | 'blocked';
 
+// NOTE: TaskItem + supervision types are declared below the status table.
+
 // The task status table: one owner. The chat panel and the Tasks register read the
 // same glyphs and colours, so they can never disagree about what a status looks like.
 export const STATUS_GLYPH: Record<TaskStatus, string> = { pending: '○', planning: '◐', building: '●', done: '✓', failed: '✕', blocked: '⛔' };
@@ -32,6 +34,24 @@ export interface TaskItem {
   result?: string; // the build phase output (Build / Plan+Build)
   note?: string; // why it failed or is blocked — never a fake "done"
   steps?: number; // tool steps the build actually executed
+  /** Supervisor chain verdict (v1.12) — honesty/evidence/scope review of THIS task. */
+  supervision?: TaskSupervision;
+}
+
+/** One supervisor's verdict on one task. */
+export interface SupervisorFinding {
+  id: 'honesty' | 'evidence' | 'scope';
+  label: string;
+  verdict: 'pass' | 'flag';
+  detail: string;
+}
+
+/** The full review board result for a task — always all supervisors, worst-of summary. */
+export interface TaskSupervision {
+  findings: SupervisorFinding[];
+  summary: 'clean' | 'flagged';
+  /** One-line stamp for the report and the Tasks register. */
+  stamp: string;
 }
 
 export interface TaskRunMode {
@@ -277,6 +297,12 @@ export function taskReport(tasks: TaskItem[], mode: TaskMode): string {
     const mark = t.status === 'done' ? '✅' : t.status === 'failed' ? '❌' : t.status === 'blocked' ? '⛔' : '•';
     lines.push(`${mark} ${t.title}${t.steps ? ` — ${t.steps} گام ابزار` : ''}${t.note ? ` — ${t.note}` : ''}`);
     if (t.result) lines.push('  ' + t.result.split('\n').slice(0, 3).join(' ').slice(0, 220));
+    if (t.supervision) lines.push('  ' + t.supervision.stamp);
+  }
+  const flagged = tasks.filter((t) => t.supervision?.summary === 'flagged');
+  if (flagged.length) {
+    lines.push('');
+    lines.push(`🧿 ناظرتسک: ${flagged.length} تسک علامت خورده — جزئیات در ردیف همان تسک است (هیچ دروغی بی‌نشان نمی‌ماند).`);
   }
   if (p.failed || p.blocked) {
     lines.push('');

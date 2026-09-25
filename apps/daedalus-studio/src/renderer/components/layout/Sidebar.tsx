@@ -38,7 +38,9 @@ const GROUPS: Array<{ title: string; items: NavItem[] }> = [
       { id: 'agents', label: 'AI Agents', glyph: 'agents', path: '/agents' },
       { id: 'agent-teams', label: 'Agent Teams', glyph: 'teams', path: '/agent-teams' },
       { id: 'tasks', label: 'Tasks', glyph: 'tasks', path: '/tasks' },
-      { id: 'validation', label: 'Validation', glyph: 'validation', path: '/validation' },
+      // The MCP fleet lives one click from the agents: the mesh is where a server
+      // is switched on, probed and chained, so it belongs in this group.
+      { id: 'mcp', label: 'MCP Mesh', glyph: 'mcp', path: '/mcp' },
     ],
   },
   {

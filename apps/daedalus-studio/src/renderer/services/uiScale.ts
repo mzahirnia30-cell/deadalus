@@ -13,8 +13,13 @@
 // never diverge between "what Settings says" and "what the interface does".
 'use strict';
 
+// 12–20. The top used to be 18, and a control that is already at its end reads
+// as a broken control — the reported "the font size control does not work" was
+// measured at exactly that state (chat 16px, interface 14→ max 18). One extra
+// step each end keeps the range honest without letting a bad value clip the shell
+// (20/14 = 1.43 × still inside the 0.8–1.5 guard in the main process).
 export const UI_FONT_MIN = 12;
-export const UI_FONT_MAX = 18;
+export const UI_FONT_MAX = 20;
 export const UI_FONT_BASE = 14;
 
 export function clampUiFont(px: unknown): number {
@@ -32,12 +37,12 @@ export function scaleFor(px: unknown): number {
  *  Persisted as appearance.chatFontSize. It lives here with the interface scale
  *  so the two controls read one authority, and the step is monotonic: A+ always
  *  grows the text. The old chat control cycled, so its A+ button shrank it. */
-export type ChatFontSize = 'sm' | 'md' | 'lg';
-export const CHAT_FONT_ORDER: ChatFontSize[] = ['sm', 'md', 'lg'];
-export const CHAT_FONT_PX: Record<ChatFontSize, number> = { sm: 12, md: 14, lg: 16 };
+export type ChatFontSize = 'sm' | 'md' | 'lg' | 'xl';
+export const CHAT_FONT_ORDER: ChatFontSize[] = ['sm', 'md', 'lg', 'xl'];
+export const CHAT_FONT_PX: Record<ChatFontSize, number> = { sm: 12, md: 14, lg: 16, xl: 18 };
 
 export function normalizeChatFont(v: unknown): ChatFontSize {
-  return v === 'sm' || v === 'lg' ? v : 'md';
+  return v === 'sm' || v === 'lg' || v === 'xl' ? v : 'md';
 }
 
 /** One step up (+1) or down (-1). Clamped at the ends: it never wraps. */

@@ -13,6 +13,7 @@ import { probeOfflineCopilot, resetOfflineCopilotCache, LOCAL_COPILOT_BASE, type
 import { useTheme } from '../theme/ThemeProvider';
 import { THEME_PACKS, SKINS, applySkin, normalizeSkin, type SkinId } from '../services/themes';
 import { ICON_SETS, Glyph, normalizeIconSet, type IconSetId } from '../components/shared/osGlyphs';
+import { setVoiceEngine, loadVoiceEngine } from '../services/voice';
 
 type SettingsSection = 
   | 'general'
@@ -557,7 +558,7 @@ function AppearanceSettings({ settings, onSave }: { settings: any; onSave: (upda
               <input
                 type="range"
                 min="12"
-                max="18"
+                max="20"
                 value={settings.appearance?.fontSize ?? 14}
                 onChange={(e) => onSave({ appearance: { ...settings.appearance, fontSize: parseInt(e.target.value) } })}
                 className="w-full"
@@ -681,7 +682,7 @@ function AppearanceSettings({ settings, onSave }: { settings: any; onSave: (upda
             <div>
               <label className="block text-sm font-medium text-surface-700 mb-2">Chat text size</label>
               <div className="flex gap-2">
-                {(['sm', 'md', 'lg'] as const).map((s) => (
+                {(['sm', 'md', 'lg', 'xl'] as const).map((s) => (
                   <button
                     key={s}
                     onClick={() => onSave({ appearance: { ...settings.appearance, chatFontSize: s } })}
@@ -691,7 +692,7 @@ function AppearanceSettings({ settings, onSave }: { settings: any; onSave: (upda
                         : 'bg-surface-100 text-surface-600 border-surface-300 hover:border-primary-300'
                     }`}
                   >
-                    {s === 'sm' ? 'A- · 12px' : s === 'md' ? 'A · 14px' : 'A+ · 16px'}
+                    {s === 'sm' ? 'A- · 12px' : s === 'md' ? 'A · 14px' : s === 'lg' ? 'A+ · 16px' : 'A++ · 18px'}
                   </button>
                 ))}
               </div>
@@ -705,7 +706,263 @@ function AppearanceSettings({ settings, onSave }: { settings: any; onSave: (upda
 
 // AI Models Settings — default model picker + a provider roster with
 // enable/disable and delete, so both pages can fully manage providers.
-// ---- Voice (v1.9) — local whisper STT + the DAEDALUS voice --------------------
+
+function VoiceRelaySettings() {
+  const [enabled, setEnabled] = useState(false);
+  const [probe, setProbe] = useState<LocalProbeShape | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
+
+  const api = window.electronAPI as unknown as {
+    getSettings?: () => Promise<Record<string, unknown>>;
+    saveSettings?: (s: Record<string, unknown>) => Promise<unknown>;
+  };
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const s = await api.getSettings?.();
+        setEnabled(((s?.voiceRelay as { enabled?: boolean } | undefined)?.enabled) === true);
+      } catch { /* default off — direct sends until the user opts in */ }
+      setBusy(true);
+      try { setProbe(await probeOfflineCopilot({ force: true })); } finally { setBusy(false); }
+    })();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const toggle = async () => {
+    const next = !enabled;
+    setEnabled(next);
+    try {
+      const raw = (await api.getSettings?.()) || {};
+      await api.saveSettings?.({ ...raw, voiceRelay: { enabled: next } });
+      toast.success(next
+        ? 'Relay روشن — ویس با مدل لوکال فرموله می‌شود و API اصلی با همان حرف می‌زند'
+        : 'Relay خاموش — رونویسی مستقیم می‌رود (صادقانه، بدون فریم محلی)');
+    } catch { toast.error('ذخیره تنظیم ناموفق بود'); }
+  };
+
+  return (
+    <div className="rounded-xl border border-surface-300 bg-surface-100 p-4">
+      <div className="font-medium text-surface-900 mb-2">🔁 فضای تعامل ویس ↔ API (Relay)</div>
+      <p className="text-[0.85em] text-surface-600 mb-3">
+        با روشن بودن این گزینه، رونویسی صدا اول به <b>مدل لوکال</b> می‌رود (فرموله‌سازی) و پیامِ
+        خروجی با خط فرستنده‌ی <code>[DAEDALUS-Local · مدل]</code> به API اصلی می‌رسد — یعنی API اصلی
+        با خود مدل لوکال حرف می‌زند. اگر مدل لوکال در دسترس نباشد، پیام <b>مستقیم</b> می‌رود و
+        دلیلش نمایش داده می‌شود؛ هرگز بی‌خبر رد نمی‌شود.
+      </p>
+      <div className="flex items-center gap-3 flex-wrap">
+        <button onClick={() => void toggle()}
+          className={'px-3 py-1.5 rounded-lg text-[0.85em] ' + (enabled ? 'bg-primary-500 text-white' : 'border border-surface-300 bg-surface-50 text-surface-600')}>
+          {enabled ? 'فعال — فرموله‌سازی با مدل لوکال' : 'خاموش — ارسال مستقیم رونویسی'}
+        </button>
+        <span className="text-[0.85em]">
+          {busy ? 'در حال probe…' : probe?.ok
+            ? <span className="text-success">✅ مدل لوکال پاسخ داد: <b>{probe.model}</b> ({probe.baseUrl})</span>
+            : <span className="text-warning break-all">⚠️ مدل لوکال در دسترس نیست: {probe?.error || 'نامشخص'} — relay تا روشن شدن مستقیم می‌رود</span>}
+        </span>
+      </div>
+    </div>
+  );
+}
+function TtsEngineSettings() {
+  const [engine, setEngine] = useState<'edge' | 'local'>('edge');
+  const [localState, setLocalState] = useState<{ available: boolean; reason?: string; hint?: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
+
+  const api = window.electronAPI as unknown as {
+    getSettings?: () => Promise<Record<string, unknown>>;
+    saveSettings?: (s: Record<string, unknown>) => Promise<unknown>;
+    ttsStatus?: () => Promise<{ ok: boolean; voiceFa: string; voiceEn: string; engine?: string; local?: { available: boolean; reason?: string; hint?: string } }>;
+  };
+
+  const refresh = async () => {
+    try {
+      const s = await api.getSettings?.();
+      setEngine(((s?.voice as { ttsEngine?: string } | undefined)?.ttsEngine) === 'local' ? 'local' : 'edge');
+      const st = await api.ttsStatus?.();
+      setLocalState(st?.local ?? { available: false, reason: 'local engine status unavailable (bridge older than v1.12)' });
+    } catch { setLocalState({ available: false, reason: 'status check failed (browser preview?)' }); }
+  };
+  useEffect(() => { void refresh(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = async (next: 'edge' | 'local') => {
+    if (next === 'local' && !localState?.available) {
+      toast.error('موتور لوکال نصب نیست — اول اجرا کن: python scripts/install_local_tts.py');
+      return;
+    }
+    setBusy(true);
+    try {
+      const raw = (await api.getSettings?.()) || {};
+      await api.saveSettings?.({ ...raw, voice: { ...((raw.voice as Record<string, unknown>) || {}), ttsEngine: next } });
+      setEngine(next);
+      await refresh();
+      toast.success(next === 'local' ? 'موتور لوکال (pocket-tts ONNX) — آفلین انتخاب شد' : 'موتور edge (ابری) انتخاب شد');
+    } catch { toast.error('ذخیره تنظیم ناموفق بود'); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="rounded-xl border border-surface-300 bg-surface-100 p-4">
+      <div className="font-medium text-surface-900 mb-2">🎙️ موتور تبدیل متن به صدا</div>
+      <p className="text-[0.85em] text-surface-600 mb-3">
+        edge به مایکروسافت وصل می‌شود (کیفیت بالا، اینترنت لازم)؛ لوکال <b>pocket-tts-farsi ONNX</b>
+        روی همین سیستم اجرا می‌شود (آفلین، CPU، لایسنس CC-BY-NC-4.0 — غیرتجاری).
+        صدای سیستم همیشه فالبک صادقانه‌ی هر دو است.
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => void pick('edge')} disabled={busy}
+          className={'px-3 py-1.5 rounded-lg text-[0.85em] ' + (engine === 'edge' ? 'bg-primary-500 text-white' : 'border border-surface-300 bg-surface-50 text-surface-600')}>
+          ☁️ edge (ابری)
+        </button>
+        <button onClick={() => void pick('local')} disabled={busy}
+          className={'px-3 py-1.5 rounded-lg text-[0.85em] ' + (engine === 'local' ? 'bg-primary-500 text-white' : 'border border-surface-300 bg-surface-50 text-surface-600')}>
+          💻 لوکال (pocket-tts)
+        </button>
+      </div>
+      <div className="mt-2 text-[0.85em]">
+        {localState === null && <span className="text-surface-500">در حال بررسی موتور لوکال…</span>}
+        {localState?.available && <span className="text-success">✅ موتور لوکال نصب است — آماده به کار.</span>}
+        {localState && !localState.available && (
+          <span className="text-warning break-all">
+            ❌ لوکال نصب نیست: {localState.reason || 'دلیل نامشخص'}{localState.hint && <> — {localState.hint}</>}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+type VoiceStatusShape = {
+  ok: boolean;
+  configured: boolean;
+  keyShape: boolean;
+  stt: { model: string; available: boolean };
+  tts: Array<{ model: string; available: boolean }>;
+  models?: number;
+  status?: number;
+  error?: string;
+};
+
+// ---- Google voice (v1.13) — the optional second engine ------------------------
+// The card never claims the key works. "تست دسترسی" asks the key's own free model
+// list and prints the REAL answer (a 403/429 message verbatim), so the decision is
+// made with information instead of a promise.
+function GoogleVoiceSettings() {
+  const [engine, setEngine] = useState<'local' | 'google'>('local');
+  const [engines, setEngines] = useState<Array<{ id: string; label: string; note: string }>>([]);
+  const [keyMask, setKeyMask] = useState('');
+  const [status, setStatus] = useState<VoiceStatusShape | null>(null);
+  const [busy, setBusy] = useState(false);
+  const { toast } = useToast();
+
+  const api = window.electronAPI as unknown as {
+    voiceEngineGet?: () => Promise<{ engine: 'local' | 'google'; engines: Array<{ id: string; label: string; note: string }> }>;
+    voiceEngineSet?: (id: 'local' | 'google') => Promise<{ ok: boolean; engine?: string; error?: string }>;
+    googleVoiceStatus?: (apiKey: string) => Promise<VoiceStatusShape>;
+    getSettings?: () => Promise<Record<string, unknown>>;
+  };
+
+  const findKey = async (): Promise<string> => {
+    try {
+      const raw = await api.getSettings?.();
+      const providers = ((raw || {}) as { aiProviders?: Array<{ apiKey?: unknown }> }).aiProviders || [];
+      const hit = providers
+        .map((p) => (typeof p?.apiKey === 'string' ? p.apiKey.trim() : ''))
+        .find((k) => /^AIza[0-9A-Za-z_-]{20,}$/.test(k));
+      return hit || '';
+    } catch {
+      return '';
+    }
+  };
+
+  useEffect(() => {
+    void (async () => {
+      const current = await loadVoiceEngine(); // also refreshes the renderer cache
+      setEngine(current);
+      try {
+        const r = await api.voiceEngineGet?.();
+        if (r?.engines) setEngines(r.engines);
+      } catch { /* bridge absent in a browser preview */ }
+      const key = await findKey();
+      setKeyMask(key ? key.slice(0, 8) + '…' + key.slice(-4) : '');
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const pickEngine = async (id: 'local' | 'google') => {
+    setEngine(id);
+    const r = await api.voiceEngineSet?.(id);
+    if (r && r.ok === false) toast.error(r.error || 'تغییر موتور ناموفق بود');
+    else {
+      await setVoiceEngine(id); // the chat service uses the same value immediately
+      toast.success(id === 'google' ? 'موتور صدا: Google Gemini' : 'موتور صدا: محلی');
+    }
+  };
+
+  const test = async () => {
+    setBusy(true);
+    try {
+      const key = await findKey();
+      setKeyMask(key ? key.slice(0, 8) + '…' + key.slice(-4) : '');
+      const r = await api.googleVoiceStatus?.(key);
+      setStatus(r || null);
+      if (!r) toast.error('پل صوتی در دسترس نیست');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const fallbackEngines = [
+    { id: 'local', label: 'محلی', note: '' },
+    { id: 'google', label: 'Google', note: '' },
+  ];
+
+  return (
+    <div className="rounded-xl border border-surface-300 bg-surface-100 p-4">
+      <div className="font-medium text-surface-900 mb-2">🔀 موتور صدا — محلی یا Google Gemini</div>
+      <p className="text-[0.85em] text-surface-600 mb-3">
+        هم میکروفون و هم خواندن پاسخ‌ها از موتور انتخابی استفاده می‌کنند. محلی پیش‌فرض است
+        (whisper + صدای ددالوس، بدون کلید و بدون شبکه). Google با همان کلید AI Studio کار می‌کند؛
+        اگر کلید نباشد یا مجوز نداشته باشد، خطای واقعی نمایش داده می‌شود — هرگز رونویسی جعلی.
+      </p>
+      <div className="flex flex-wrap gap-1.5">
+        {(engines.length ? engines : fallbackEngines).map((e) => (
+          <button key={e.id} onClick={() => void pickEngine(e.id as 'local' | 'google')} title={e.note}
+            className={'px-2.5 py-1 rounded-lg border text-[0.85em] transition-colors ' + (engine === e.id ? 'border-primary-400 bg-primary-50 text-primary-700' : 'border-surface-300 bg-surface-50 text-surface-600 hover:border-primary-300')}>
+            {e.label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-3 text-[0.85em] space-y-1">
+        <div>کلید دیده‌شده: <b className="os-num">{keyMask || '— کلید AIza… در Providers وارد نشده'}</b></div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button onClick={() => void test()} disabled={busy}
+            className="px-3 py-1.5 rounded-lg bg-primary-500 text-white text-[0.85em] disabled:opacity-50">
+            {busy ? 'در حال پرسیدن از Google…' : 'تست دسترسی (بدون مصرف سهمیه)'}
+          </button>
+          <span className="text-surface-500">فهرست مدل‌ها رایگان است؛ نتیجه همان است که Google می‌گوید.</span>
+        </div>
+        {status && (
+          <div className="space-y-1 pt-1">
+            {status.ok ? (
+              <>
+                <div>کلید: <b>معتبر</b> · {status.models ?? 0} مدل روی این کلید</div>
+                <div>STT {status.stt.model}: {status.stt.available ? '✅ در دسترس' : '⛔ در فهرست این کلید نیست'}</div>
+                {status.tts.map((t) => (
+                  <div key={t.model}>TTS {t.model}: {t.available ? '✅ در دسترس' : '⛔ در فهرست این کلید نیست'}</div>
+                ))}
+              </>
+            ) : (
+              <div className="text-warning break-all">{status.error || 'تست ناموفق بود'}</div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function VoiceSettings() {
   const [stt, setStt] = useState<{ state: string; device: string | null; model: string; error?: string } | null>(null);
   const [tts, setTts] = useState<{ ok: boolean; voiceFa: string; voiceEn: string } | null>(null);
@@ -758,6 +1015,9 @@ function VoiceSettings() {
   return (
     <div className="space-y-4 max-w-2xl">
       <h3 className="text-lg font-semibold text-surface-900">Voice</h3>
+      {/* v1.13: the engine switch + the real Google eligibility test, before the
+          local whisper card so the choice that governs both paths comes first. */}
+      <GoogleVoiceSettings />
       <div className="rounded-xl border border-surface-300 bg-surface-100 p-4">
         <div className="font-medium text-surface-900 mb-2">🎙️ گفتار به متن — Whisper محلی</div>
         <p className="text-[0.85em] text-surface-600 mb-3">
@@ -785,6 +1045,10 @@ function VoiceSettings() {
           {stt?.error && <div className="text-warning break-all">{stt.error}</div>}
         </div>
       </div>
+      {/* ---- v1.12: TTS engine (edge = cloud, local = pocket-tts ONNX, honest availability) ---- */}
+      <TtsEngineSettings />
+      {/* ---- v1.12: the voice↔API relay — the local model formulates the turn ---- */}
+      <VoiceRelaySettings />
       <div className="rounded-xl border border-surface-300 bg-surface-100 p-4">
         <div className="font-medium text-surface-900 mb-2">🔊 صدای ددالوس — edge-tts استریمی</div>
         <p className="text-[0.85em] text-surface-600 mb-3">

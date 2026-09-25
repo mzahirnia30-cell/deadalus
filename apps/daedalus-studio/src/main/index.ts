@@ -3,15 +3,26 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { registerAIHandlers } from './ai';
 import { registerExportHandlers } from './export';
-import { registerMCPHandlers } from './mcp';
+import { registerMCPHandlers, stopAllMcpServers, repairMcpServers, mcpMigrationPending, markMcpMigrated } from './mcp';
 import { registerSkillsHandlers } from './skills';
 import { registerSystemAccessHandlers } from './systemAccess';
 import { registerWebAccessHandlers } from './webAccess';
 import { registerDbIpc, flushDb, dbHealth } from './db';
 import { mergeSettings } from './settingsMerge';
 import { sttTranscribe, sttStatus, sttShutdown, sttSetModel, sttModel, STT_MODELS } from './stt';
-import { localProbe } from './localAI';
+import { localProbe, localChat } from './localAI';
 import { ttsSpeak, ttsStop, ttsStatus, ttsShutdown } from './tts';
+import { googleTts, googleTranscribe, googleVoiceStatus } from './googleVoice';
+
+// Voice engine (v1.13): which engine the mic and the voice button use. Kept in
+// main memory beside the STT model, so it survives a window reload and never
+// rides in the settings file. 'local' is the default: no key, no network.
+export type VoiceEngineId = 'local' | 'google';
+let voiceEngine: VoiceEngineId = 'local';
+const VOICE_ENGINES: Array<{ id: VoiceEngineId; label: string; note: string }> = [
+  { id: 'local', label: 'محلی (whisper + صدای ددالوس)', note: 'بدون کلید و بدون شبکه — پیش‌فرض' },
+  { id: 'google', label: 'Google Gemini (STT + TTS)', note: 'کلید AI Studio لازم است (AIza…)؛ همه‌چیز با همان کلید' },
+];
 import { registerUpdateHandlers } from './update';
 
 let mainWindow: BrowserWindow | null = null;
@@ -529,11 +540,57 @@ function setupIPC(): void {
     return sttSetModel(id);
   });
 
+  // Google voice (v1.13) — the optional second engine. The key travels with the
+  // call (the renderer holds the decrypted settings), and the answer is always
+  // what Google actually said: a 403/429 comes back verbatim so the user reads
+  // the real reason instead of an invented one.
+  ipcMain.handle('voice:google-status', (_e, apiKey?: unknown) =>
+    googleVoiceStatus({ apiKey: typeof apiKey === 'string' ? apiKey : '' }));
+  ipcMain.handle('voice:google-transcribe', (_e, audio?: unknown, apiKey?: unknown, language?: unknown) => {
+    const a = (audio || {}) as { base64?: unknown; mime?: unknown };
+    if (typeof a.base64 !== 'string' || !a.base64) {
+      return Promise.resolve({ ok: false, error: 'empty audio payload' });
+    }
+    return googleTranscribe({
+      apiKey: typeof apiKey === 'string' ? apiKey : '',
+      base64: a.base64,
+      mime: typeof a.mime === 'string' ? a.mime : undefined,
+      language: typeof language === 'string' ? language : undefined,
+    });
+  });
+  ipcMain.handle('voice:google-tts', (_e, text?: unknown, apiKey?: unknown, voice?: unknown) => {
+    if (typeof text !== 'string' || !text.trim()) return Promise.resolve({ ok: false, error: 'empty text' });
+    return googleTts({
+      apiKey: typeof apiKey === 'string' ? apiKey : '',
+      text,
+      voice: typeof voice === 'string' ? voice : undefined,
+    });
+  });
+  ipcMain.handle('voice:engine:get', () => ({ engine: voiceEngine, engines: VOICE_ENGINES }));
+  ipcMain.handle('voice:engine:set', (_e, id: unknown) => {
+    if (id !== 'local' && id !== 'google') return { ok: false, error: 'unknown voice engine: ' + String(id) };
+    voiceEngine = id;
+    return { ok: true, engine: voiceEngine };
+  });
+
   // Offline co-pilot (v1.11) — probe the local OpenAI-compatible server (LM
   // Studio on 1234). Lives in the main process: no CORS/CSP involvement and the
   // answer is always what the server actually said (or the real socket error).
   ipcMain.handle('local:probe', (_e, baseUrl?: unknown) =>
     localProbe(typeof baseUrl === 'string' && baseUrl ? baseUrl : undefined));
+
+  // The voice relay's inner step (v1.12): the LOCAL model formulates the turn
+  // that the main API will see. Runs here (no CORS, bounded timeout); a missing
+  // LM Studio answers ok:false and the renderer falls back to a direct send.
+  ipcMain.handle('local:chat', (_e, baseUrl?: unknown, messages?: unknown, opts?: unknown) =>
+    localChat(
+      typeof baseUrl === 'string' && baseUrl ? baseUrl : undefined,
+      Array.isArray(messages)
+        ? messages.filter((m): m is { role: string; content: string } =>
+            !!m && typeof (m as { role?: unknown }).role === 'string' && typeof (m as { content?: unknown }).content === 'string')
+        : [],
+      opts && typeof opts === 'object' ? (opts as { model?: string; maxTokens?: number }) : {},
+    ));
 
   ipcMain.handle('system:info', () => ({
     platform: process.platform,
@@ -760,6 +817,22 @@ app.whenReady().then(() => {
 
   createWindow();
 
+  // One-time migration (recorded in settings, so it runs once per version): the
+  // old build persisted every built-in as `enabled:false`, which made each MCP
+  // call fail. Every server that really answers on this machine is switched on
+  // during the migration only — after it, the user's own toggles are final and
+  // boot never re-enables anything.
+  if (mcpMigrationPending()) {
+    void repairMcpServers()
+      .then((r) => {
+        markMcpMigrated();
+        pushLog('info', `mcp fleet reconciled once — enabled ${r.enabled.length} server(s)` + (r.skipped.length ? `, left off: ${r.skipped.map((s) => s.id).join(', ')}` : ''));
+      })
+      .catch((err) => writeStartupError('mcp-repair', err));
+  } else {
+    pushLog('info', 'mcp fleet left exactly as configured');
+  }
+
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
@@ -771,6 +844,13 @@ app.on('will-quit', () => {
   // Voice services are children; let go of them cleanly.
   sttShutdown();
   ttsShutdown();
+  // MCP servers are children too: a quit must not leave orphan node/python
+  // processes holding the repo's files or Revit's port.
+  try {
+    stopAllMcpServers();
+  } catch (err) {
+    writeStartupError('mcp-shutdown', err);
+  }
   // The database lives in memory between debounced flushes; a quit must not
   // drop the last few writes.
   try {

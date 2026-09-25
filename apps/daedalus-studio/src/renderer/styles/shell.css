@@ -460,6 +460,16 @@
   -webkit-backdrop-filter: saturate(160%) blur(20px);
 }
 
+/* The bar keeps its translucency, but a hairline and a firmer fill keep it
+   readable as its own layer once the chat scrolls under it. Measured in the
+   shipped build: z=30, zero coverers, no overlap — the layering was already
+   correct, so the "the bar renders under the chat" report was the see-through
+   fill, not a z-order. */
+[data-skin='glass'] .tb {
+  border-bottom-color: color-mix(in srgb, var(--surface-500) 45%, transparent);
+  background: color-mix(in srgb, var(--surface-100) 86%, transparent);
+}
+
 [data-skin='graphite'] .card,
 [data-skin='graphite'] .tb,
 [data-skin='graphite'] .rail {
@@ -495,10 +505,14 @@
 .os-palette { z-index: var(--z-palette); }
 .os-toast { z-index: var(--z-toast); }
 
-/* The task list of a run is its OWN column beside the messages (v1.8). It used
-   to be a band inside the message flow, where an eight-task run pushed the
-   message pane to zero and the list painted over the composer. A column cannot
-   overlap anything, so the bound below is belt-and-braces, not the mechanism. */
+/* The task list of a run is a DRAWER over the message pane (v1.13). The history of
+   this rule, because every step fixed a measured report: it was a band inside the
+   message flow (v1.7), where an eight-task run pushed the pane to zero and the list
+   painted over the composer; then a 300px column (v1.8), which could not overlap
+   anything but halved the chat width for a whole run — reported as "the tasks are
+   inside the chat". It is now absolutely positioned inside the message pane's own
+   box (see .os-taskrail-drawer): no width is taken from the messages, and the
+   composer stays out of reach because it is a sibling of that box. */
 .os-taskpanel {
   flex: none;
   min-height: 0;
@@ -513,3 +527,12 @@
   overflow-y: auto;
 }
 .os-taskrail > div:first-child { position: sticky; top: 0; background: inherit; }
+/* The drawer's edge: pinned to the right of the message pane. `bottom: 0` is the
+   bottom of that pane, so the drawer can never reach the composer below it. */
+.os-taskrail-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: var(--z-head);
+}

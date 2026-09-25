@@ -58,6 +58,7 @@ const SRC = {
   drawer: 'src/renderer/components/chat/PermissionDrawer.tsx',
   dialog: 'src/renderer/components/shared/Dialog.tsx',
   taskRunner: 'src/renderer/services/taskRunner.ts',
+  audit: 'test/cdp-ui-audit.mjs',
   presets: 'src/renderer/services/providerPresets.ts',
   mainModels: 'src/main/providerModels.ts',
   tailwind: 'tailwind.config.js',
@@ -324,7 +325,11 @@ test('the dashboard is a still frame of real data, never a staged animation', ()
     ['dashboard', '#0071e3'],
     ['chat', '/6000'],
   ]);
-  needs([['chat', 'uncapped']]);
+  // The input cap is gone from the code path, not merely from a label: the
+  // composer has no maxLength and the store does not slice the prompt. (The
+  // "N chars · uncapped" hint row was itself removed — it said nothing useful.)
+  assert.ok(!/maxLength/.test(text.chat), 'the composer must not cap input');
+  assert.ok(!/slice\(0, ?6000\)/.test(text.store), 'the store must not truncate the prompt');
 });
 
 test('developer mode and the API surface are real, not capped or faked', () => {
@@ -375,17 +380,21 @@ test('provider wiring, tokens, gates and the tool catalog stay honest', () => {
 // TypeScript.
 test('MCP servers resolve to something that can actually run', () => {
   const mcp = read('src/main/mcp.ts');
+  // Resolution itself now lives in an Electron-free module so it can be executed
+  // by the suite: test/mcpMesh.test.mjs drives it against a real temp tree.
+  const resolver = read('src/main/mcpResolve.ts');
 
-  assert.match(mcp, /function repoFile\(rel: string\)/, 'repo lookups go through one helper');
+  assert.match(resolver, /export function findRepoFile\(roots: string\[\], rel: string\)/, 'repo lookups go through one helper');
   assert.match(mcp, /function repoRoots\(\)/, 'the repo is found even when cwd is the install dir');
+  assert.match(mcp, /resolveFleet\(resolveEnv\(\)\)/, 'the main process builds its fleet from the resolver');
   // The Revit server only wins when its dependency is present.
-  assert.match(mcp, /node_modules', '@modelcontextprotocol', 'sdk'/);
+  assert.match(resolver, /node_modules', '@modelcontextprotocol', 'sdk'/);
   assert.ok(
-    mcp.indexOf('node_modules\', \'@modelcontextprotocol') < mcp.indexOf("path.join(resRoot, 'build', 'index.js')"),
+    resolver.indexOf("'@modelcontextprotocol'") < resolver.indexOf("const resRoot = path.join(env.resourcesPath, 'revit-mcp-server')"),
     'the runnable repo copy must be tried before the dependency-less snapshot',
   );
   // A path that Node cannot execute must never be handed to the spawner.
-  assert.doesNotMatch(mcp, /path\.join\([^)]*'src', 'index\.ts'\)/);
+  assert.doesNotMatch(resolver + mcp, /path\.join\([^)]*'src', 'index\.ts'\)/);
 });
 
 // A stored control with no consumer is a lie in the interface: the Appearance font
@@ -414,6 +423,16 @@ test('no appearance control is an orphan', () => {
   assert.match(text.chat, /bumpChatFont\(-1\)/, 'the chat control steps down');
   assert.match(text.chat, /bumpChatFont\(1\)/, 'the chat control steps up');
   assert.ok(!text.chat.includes('const next: FontSize = fontScale'), 'the cyclic chat control must not come back');
+  // v1.13: a control that is already at its end reads as a broken control, and
+  // that exact state was measured on the shipped build (chat 16px with A+ disabled
+  // and the interface capped at 18px). Both scales step further now, and the end
+  // state is derived from the scale, so a new step can never leave a dead button.
+  assert.match(text.uiScale, /UI_FONT_MAX = 20/, 'the interface scale reaches 20px');
+  assert.match(text.uiScale, /CHAT_FONT_PX[^}]*xl: 18/, 'the chat scale has a step above lg');
+  assert.match(text.chat, /chatFontStep\(fontScale, 1\) === fontScale/, 'A+ derives its end state from the scale');
+  assert.match(text.chat, /chatFontStep\(fontScale, -1\) === fontScale/, 'A- derives its end state from the scale');
+  assert.match(text.settings, /\['sm', 'md', 'lg', 'xl'\] as const/, 'Settings offers every chat step');
+  assert.match(text.settings, /max="20"/, 'the Settings slider covers the same range');
   assert.match(text.statusBar, /UI \{fontPx\}px/, 'the applied size is readable');
   assert.ok(!globals.includes('--ui-font-size'), 'the dead CSS variable must not come back');
 });
@@ -484,9 +503,23 @@ test('floating surfaces live on one layer scale, and the task list is its own co
     ['the task list is a real column with a bounded width', /\.os-taskrail \{[\s\S]*?width: min\(300px, 34vw\);/.test(text.shell)],
     ['the task list no longer imposes a viewport band', !/\.os-taskpanel \{[\s\S]*?max-height: 34vh/.test(text.shell)],
     ['the task panel scrolls inside itself', /\.os-taskpanel > ul \{[\s\S]*?overflow-y: auto/.test(text.shell)],
-    // Order in source is order in the DOM: the rail is rendered before the column
-    // that holds the messages and the composer, so it cannot cover either.
-    ['the rail precedes the message column', text.chat.indexOf('os-taskpanel os-taskrail') < text.chat.indexOf('{/* ---- Messages ---- */}')],
+    // v1.13: the task list is a drawer inside the message pane's own box. Order in
+    // source is order in the DOM — messages, then the drawer, then the composer —
+    // so the drawer covers neither the pane it floats over nor the composer, which
+    // is a sibling of that box. Measured cause: as a 300px column it halved the
+    // chat width for a whole run ("the tasks are inside the chat").
+    ['the task drawer floats inside the message pane', text.chat.includes('os-taskrail-drawer')
+      && /\.os-taskrail-drawer \{[\s\S]*?position: absolute;/.test(text.shell)],
+    ['the drawer is rendered after the messages and before the composer',
+      text.chat.indexOf('{/* ---- Messages ---- */}') < text.chat.indexOf('os-taskpanel os-taskrail')
+      && text.chat.indexOf('os-taskpanel os-taskrail') < text.chat.indexOf('{/* ---- Composer ---- */}')],
+    // The live audit measures the drawer against the composer with a 1px
+    // tolerance: a float edge that kisses the composer is contact, not
+    // coverage (overlap > 1, not > 0).
+    ['the drawer is toggled by the header chip and by its own close button',
+      text.chat.includes('aria-expanded={tasksOpen}') && text.chat.includes('setTasksOpen(false)')],
+    ['the drawer/composer audit tolerates edge contact, not overlap',
+      text.audit.includes('Math.min(rs.bottom, cb.bottom) - Math.max(rs.top, cb.top) > 1')],
   ]);
   // No floating surface invents its own number any more.
   bans([

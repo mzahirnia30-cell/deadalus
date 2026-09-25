@@ -11,6 +11,17 @@ type Tab = 'workspace' | 'run' | 'sources' | 'artifacts' | 'data';
 // (granted folders/attached files), what it is doing right now (live run with
 // timings + raw data), what it read from the web (sources), and what it
 // produced (designs/reports). Everything visible; nothing hidden.
+//
+// v1.12 layout contract (the reported bug: the last tab was cut off and the
+// wheel never moved the pane):
+//   1. the pane is `h-full min-h-0 overflow-hidden` and is a flex COLUMN, so the
+//      header and tab strip are fixed and the body owns the remaining height;
+//   2. the tab strip is a 2-row grid of equal cells — five `flex-1` labels inside
+//      300 px is what clipped "Data", and a proportional strip can always clip
+//      the last one again;
+//   3. exactly ONE scroll container (`flex-1 min-h-0 overflow-y-auto
+//      overscroll-contain`) with bottom padding, so the final row is reachable
+//      and a wheel event over the pane can never leak to the chat behind it.
 export function ContextInspector({
   open, onClose, run, conversation, folders, attachedFiles, sources, artifacts, onRevokeFolder, onRevokeFile, rawThinking, onToggleRaw,
 }: {
@@ -61,22 +72,25 @@ export function ContextInspector({
   ];
 
   return (
-    <aside className="w-[300px] shrink-0 border-l border-surface-200 bg-surface-50/80 flex flex-col inspector-in">
-      <header className="px-3 pt-3 pb-1 flex items-center justify-between">
+    <aside className="w-[300px] shrink-0 h-full min-h-0 overflow-hidden flex flex-col border-l border-surface-200 bg-surface-50/80 inspector-in">
+      <header className="px-3 pt-3 pb-1 flex items-center justify-between shrink-0">
         <span className="text-xs font-semibold text-surface-700">Context Inspector</span>
-        <button onClick={onClose} className="text-surface-400 hover:text-surface-700">✕</button>
+        <button onClick={onClose} className="text-surface-400 hover:text-surface-700" aria-label="Close the inspector">✕</button>
       </header>
-      <div className="flex gap-1 px-2 pb-1">
+      {/* Two rows of equal cells: every tab keeps its full label at any width. */}
+      <div className="grid grid-cols-3 gap-1 px-2 pb-1 shrink-0">
         {tabs.map((t) => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={'flex-1 rounded-lg px-2 py-1.5 text-[0.79em] font-medium transition-colors ' +
+            aria-pressed={tab === t.id}
+            title={t.label}
+            className={'min-w-0 truncate rounded-lg px-1.5 py-1.5 text-[0.79em] font-medium transition-colors ' +
               (tab === t.id ? 'bg-primary-50 text-primary-700' : 'text-surface-500 hover:bg-surface-100')}>
             {t.label}{t.badge ? <span className="ml-1 text-[0.64em] bg-primary-100 text-primary-700 rounded-full px-1.5">{t.badge}</span> : null}
           </button>
         ))}
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 pb-3 space-y-2 scrollbar-thin">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 pb-8 space-y-2 scrollbar-thin">
         {tab === 'workspace' && (
           <>
             <SectionTitle>Granted folders</SectionTitle>
@@ -193,7 +207,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 function Chip({ label, onRemove }: { label: string; onRemove: () => void }) {
   return (
     <div className="group flex items-center justify-between gap-2 rounded-lg border border-surface-200 bg-surface-100 px-2.5 py-1.5 chip-in">
-      <span className="text-[0.79em] text-surface-700 truncate font-mono">{label}</span>
+      <span className="text-[0.79em] text-surface-700 truncate font-mono" title={label}>{label}</span>
       <button onClick={onRemove} title="Revoke" className="hidden group-hover:block text-error text-xs">🗑</button>
     </div>
   );

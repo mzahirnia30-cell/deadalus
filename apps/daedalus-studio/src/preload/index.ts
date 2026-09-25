@@ -15,20 +15,22 @@ const ALLOWED_INVOKE = new Set([
   'sys:exec', 'sys:open', 'fs:list', 'fs:read', 'fs:write', 'fs:search', 'folder:pick', 'files:pick',
   'web:search', 'web:fetch', 'web:download', 'web:archdaily',
   'mcp:call', 'mcp:list-tools', 'mcp:status', 'mcp:list-servers', 'mcp:add-server', 'mcp:remove-server', 'mcp:toggle-server', 'mcp:all-tools',
+  'mcp:probe', 'mcp:probe-all', 'mcp:repair', 'mcp:start', 'mcp:stop', 'mcp:stop-all', 'mcp:chain',
   'agent:run', 'agent:status',
   'export:save', 'export:reveal',
   'system:info', 'system:openExternal',
-  'opencode:detect', 'skills:list',
+  'opencode:detect', 'skills:list', 'skills:hub-search', 'skills:hub-install', 'skills:hub-data',
   'db:op',
   'window:control', 'window:state',
   'ui:set-zoom',
   'stt:status', 'stt:transcribe', 'stt:model:get', 'stt:model:set',
+  'voice:google-status', 'voice:google-transcribe', 'voice:google-tts', 'voice:engine:get', 'voice:engine:set',
   'tts:speak', 'tts:stop', 'tts:status',
-  'local:probe',
+  'local:probe', 'local:chat',
   'update:check', 'update:apply', 'update:rollback',
   'devtools:toggle', 'devtools:status', 'logs:list', 'logs:clear', 'logs:write', 'logs:startup',
 ]);
-const ALLOWED_SUBSCRIBE = new Set(['ai:chat-delta', 'tts:audio', 'window:state', 'update:progress']);
+const ALLOWED_SUBSCRIBE = new Set(['ai:chat-delta', 'tts:audio', 'window:state', 'update:progress', 'mcp:traffic']);
 
 function inv(channel: string, ...args: unknown[]): Promise<unknown> {
   if (!ALLOWED_INVOKE.has(channel)) return Promise.reject(new Error('IPC channel not allowed: ' + channel));
@@ -110,6 +112,20 @@ const api = {
   mcpRemoveServer: (id: string) => inv('mcp:remove-server', id),
   mcpToggleServer: (id: string, enabled: boolean) => inv('mcp:toggle-server', id, enabled),
   mcpAllTools: () => inv('mcp:all-tools'),
+  // MCP Mesh (v1.12) — probe a server for real, repair the fleet, start/stop a
+  // single process, run a cross-server chain, and stream the JSON-RPC traffic.
+  mcpProbe: (id: string) => inv('mcp:probe', id),
+  mcpProbeAll: () => inv('mcp:probe-all'),
+  mcpRepair: (ids?: string[]) => inv('mcp:repair', ids),
+  mcpStart: (id: string) => inv('mcp:start', id),
+  mcpStop: (id: string) => inv('mcp:stop', id),
+  mcpStopAll: () => inv('mcp:stop-all'),
+  mcpChain: (steps: unknown) => inv('mcp:chain', steps),
+  onMcpTraffic: (listener: (e: unknown) => void) => {
+    const wrapped = (_: unknown, data: unknown) => listener(data);
+    ipcRenderer.on('mcp:traffic', wrapped);
+    return () => ipcRenderer.removeListener('mcp:traffic', wrapped);
+  },
   runAgent: (goal: string) => inv('agent:run', goal),
   getAgentStatus: (runId: string) => inv('agent:status', runId),
 
@@ -127,6 +143,10 @@ const api = {
 
   // Skill catalog — main process scans .agents/skills/*/SKILL.md frontmatter
   listSkills: () => inv('skills:list'),
+  // Skill/Dataset Hub (v1.12): Hugging Face as a skill + dataset library.
+  hubSearch: (query: string) => inv('skills:hub-search', query),
+  hubInstall: (repo: string, kind?: string) => inv('skills:hub-install', repo, kind),
+  hubData: (repo: string) => inv('skills:hub-data', repo),
 
   // Agent database (v1.4) — durable SQLite via main process
   dbOp: (op: string, payload?: unknown) => inv('db:op', op, payload),
@@ -154,12 +174,21 @@ const api = {
   ttsStatus: () => inv('tts:status'),
   sttModelGet: () => inv('stt:model:get'),
   sttModelSet: (id: string) => inv('stt:model:set', id),
+  // Google voice (v1.13) — the optional second engine. The key is passed with the
+  // call; nothing is inferred from a masked value.
+  voiceEngineGet: () => inv('voice:engine:get'),
+  voiceEngineSet: (id: 'local' | 'google') => inv('voice:engine:set', id),
+  googleVoiceStatus: (apiKey: string) => inv('voice:google-status', apiKey),
+  googleVoiceTranscribe: (audio: { base64: string; mime?: string }, apiKey: string, language?: string) =>
+    inv('voice:google-transcribe', audio, apiKey, language),
+  googleVoiceTts: (text: string, apiKey: string, voice?: string) => inv('voice:google-tts', text, apiKey, voice),
 
   // Offline co-pilot (v1.11) — is the local OpenAI-compatible server (LM Studio)
   // really there, and which models did IT report? The main process asks; the
   // renderer only shows the answer, so "no network" can never look like
   // "no co-pilot" and a fake ready is impossible.
   localProbe: (baseUrl?: string) => inv('local:probe', baseUrl),
+  localChat: (baseUrl: string, messages: unknown, opts?: unknown) => inv('local:chat', baseUrl, messages, opts),
   onTtsAudio: (listener: (e: { seq: number; chunkSeq: number; b64: string }) => void) => {
     const wrapped = (_: unknown, data: unknown) => listener(data as { seq: number; chunkSeq: number; b64: string });
     ipcRenderer.on('tts:audio', wrapped);

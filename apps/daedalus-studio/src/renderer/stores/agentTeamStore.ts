@@ -40,7 +40,7 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
   runs: [],
   runningAgentIds: new Set(),
 
-  runAgent: async (agent, target) => {
+  runAgent: async (agent) => {
     set((s) => ({ runningAgentIds: new Set([...s.runningAgentIds, agent.id]) }));
 
     const run: TeamRun = {
@@ -91,14 +91,24 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
               stepResult = 'preparing DOM audit on ' + location.hash;
             }
           } else if (agent.kind === 'mcp') {
+            // v1.12: an MCP agent must call its declared tool for real. Counting
+            // the catalog proved nothing and reported green while the server was
+            // switched off — the exact failure the user was seeing.
             if (i === run.tasks.length - 1) {
-              const tools = await window.electronAPI.mcpAllTools();
-              const toolCount = Array.isArray(tools) ? tools.length : 0;
-              stepResult = 'MCP registry check: ' + toolCount + ' tools across all servers';
-            } else if (i === 2) {
-              stepResult = 'MCP server ' + agent.source + ' connected (v1)';
+              if (!agent.mcpServer || !agent.mcpTool) {
+                throw new Error(agent.name + ' has no MCP tool declared — nothing was called.');
+              }
+              const res = await window.electronAPI.callMCP(agent.mcpServer, agent.mcpTool, agent.mcpArgs || {});
+              const body = String(res?.text || '');
+              stepResult = agent.mcpServer + '.' + agent.mcpTool + ' → ' + body.split('\n')[0].slice(0, 300);
+              run.findings = [...(run.findings || []), {
+                severity: body.trim() ? 'info' : 'warning',
+                title: agent.mcpServer + '.' + agent.mcpTool,
+                selector: 'mcp:' + agent.mcpServer,
+                detail: body.slice(0, 600) || 'tool returned no text',
+              }];
             } else {
-              stepResult = 'MCP agent ' + agent.name + ' on step ' + (i + 1);
+              stepResult = 'MCP agent ' + agent.name + ' on step ' + (i + 1) + ' — ' + agent.source;
             }
           } else if (agent.kind === 'provider-audit') {
             if (i === run.tasks.length - 1) {
@@ -119,8 +129,27 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
               run.findings = providerAudit.findings;
               stepResult = providerAudit.findings.length + ' finding(s); every configured provider was exercised - nothing skipped.';
             }
+          } else if (agent.kind === 'code') {
+            // Real shell commands in the MAIN process (sys:exec, computer-permission gated).
+            // The step reports the command's own exit code + output tail — a FAILED build
+            // is a FAILED step, never a green row (veritas).
+            if (step.cmd) {
+              const execApi = window.electronAPI as unknown as {
+                sysExec?: (command: string) => Promise<{ ok: boolean; ran?: boolean; code?: number; stdout?: string; stderr?: string; reason?: string; error?: string }>;
+              };
+              if (!execApi.sysExec) throw new Error('sysExec bridge unavailable (browser preview)');
+              const r = await execApi.sysExec(step.cmd);
+              if (!r.ok) throw new Error('permission or shell refused: ' + (r.reason || 'unknown'));
+              const out = String(r.stdout || '').trim();
+              const errText = String(r.stderr || '').trim();
+              const tail = (out + '\n' + errText).split('\n').filter(Boolean).slice(-3).join(' | ').slice(0, 400);
+              stepResult = `exit ${r.code} · ${tail || '(no output)'}`;
+              if (r.code !== 0) throw new Error(`command failed (exit ${r.code}): ${tail || r.error || 'no output'}`);
+            } else {
+              stepResult = 'report step — see the command rows above';
+            }
           } else {
-          // analysis agents: deterministic DOM observations
+                    // analysis agents: deterministic DOM observations
           if (i === run.tasks.length - 1) {
             const counts = {
               buttons: document.querySelectorAll('button').length,
@@ -176,26 +205,13 @@ export const useAgentTeamStore = create<AgentTeamState>((set, get) => ({
 
   runAllAgents: async () => {
     const teamRunId = crypto.randomUUID();
-    set((s) => ({
-      runningAgentIds: new Set([...AGENT_TEAM.map((a) => a.id)]),
-    }));
+    set(() => ({ runningAgentIds: new Set(AGENT_TEAM.map((a) => a.id)) }));
 
-    const promises = AGENT_TEAM.map((agent) => {
-      const run: TeamRun = {
-        agentId: agent.id,
-        agentName: agent.name,
-        status: 'running',
-        tasks: agent.plan.map((s) => ({ title: s.title, action: s.action, status: 'pending' })),
-        startedAt: new Date().toISOString(),
-        teamRunId,
-      };
-      set((s) => ({ runs: [run, ...s.runs] }));
-
-      // Run each agent's plan in background; the runAgent logic will update the run object
-      return (async () => {
-        const result = await get().runAgent(agent);
-        return { ...result, teamRunId };
-      })();
+    // One record per agent per batch: runAgent() creates the run it owns, so the
+    // batch must not push a second, empty copy (the list showed every agent twice).
+    const promises = AGENT_TEAM.map(async (agent) => {
+      const result = await get().runAgent(agent);
+      return { ...result, teamRunId };
     });
 
     const results = await Promise.allSettled(promises);

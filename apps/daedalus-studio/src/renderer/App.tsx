@@ -10,7 +10,7 @@ import { Agents } from './routes/Agents';
 import { AgentTeams } from './routes/AgentTeams';
 import { Knowledge } from './routes/Knowledge';
 import { Tasks } from './routes/Tasks';
-import { Validation } from './routes/Validation';
+import { McpMesh } from './routes/McpMesh';
 import { Assets } from './routes/Assets';
 import { Settings } from './routes/Settings';
 import { ErrorBoundary } from './components/shared/ErrorBoundary';
@@ -32,7 +32,7 @@ function App() {
           <Route path="agent-teams" element={<AgentTeams />} />
           <Route path="knowledge" element={<Knowledge />} />
           <Route path="tasks" element={<Tasks />} />
-          <Route path="validation" element={<Validation />} />
+          <Route path="mcp" element={<McpMesh />} />
           <Route path="assets" element={<Assets />} />
           <Route path="settings" element={<Settings />} />
         </Route>

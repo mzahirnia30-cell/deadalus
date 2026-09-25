@@ -160,6 +160,62 @@ export interface TokenUsage {
   total: number;
 }
 
+// ---- MCP Mesh (v1.12) ----------------------------------------------------
+/** One server, measured: its real command, its real tools, its real stderr. */
+export interface McpProbe {
+  id: string;
+  builtin: boolean;
+  enabled: boolean;
+  running: boolean;
+  command: string;
+  args: string[];
+  cwd: string | null;
+  ok: boolean;
+  tools: string[];
+  ms: number;
+  error?: string;
+  stderrTail: string[];
+}
+
+export type McpChainExtract = 'text' | 'json' | 'lines' | 'first-line';
+
+/** A cross-server step. `args` values may bind to earlier results:
+ *  `{{prev.text}}`, `{{prev.json.levels[0].id}}`, `{{steps[0].text}}`. */
+export interface McpChainStep {
+  server: string;
+  tool: string;
+  args?: Record<string, unknown>;
+  extract?: McpChainExtract;
+}
+
+export interface McpChainStepResult {
+  index: number;
+  server: string;
+  tool: string;
+  ok: boolean;
+  ms: number;
+  text: string;
+  json?: unknown;
+  error?: string;
+}
+
+export interface McpChainReport {
+  ok: boolean;
+  steps: McpChainStepResult[];
+  ms: number;
+  error?: string;
+}
+
+export interface McpTrafficEvent {
+  at: string;
+  server: string;
+  dir: 'in' | 'out' | 'exit';
+  method?: string;
+  ok?: boolean;
+  ms?: number;
+  detail?: string;
+}
+
 export interface ElectronAPI {
   bridgeAvailable: boolean;
   getSettings: () => Promise<Record<string, unknown>>;
@@ -209,13 +265,22 @@ export interface ElectronAPI {
 
   callMCP: (server: string, tool: string, args: unknown) => Promise<{ ok: boolean; text: string }>;
   listMCPTools: (server: string) => Promise<Array<{ name: string; description?: string }>>;
-  mcpStatus: (server: string) => Promise<{ known: boolean; running: boolean; command?: string }>;
+  mcpStatus: (server: string) => Promise<{ known: boolean; running: boolean; command?: string; stderrTail?: string[] }>;
   // Dynamic MCP registry (v1.3)
-  mcpListServers: () => Promise<Array<{ id: string; name: string; builtin: boolean; enabled: boolean; command: string; args: string[]; cwd: string | null; running: boolean; toolCount: number | null }>>;
+  mcpListServers: () => Promise<Array<{ id: string; name: string; builtin: boolean; enabled: boolean; command: string; args: string[]; cwd: string | null; running: boolean; toolCount: number | null; stderrTail?: string[] }>>;
   mcpAddServer: (def: { id: string; name?: string; command: string; args?: string[]; cwd?: string }) => Promise<{ ok: boolean; id: string }>;
   mcpRemoveServer: (id: string) => Promise<{ ok: boolean; id: string; disabled?: boolean }>;
   mcpToggleServer: (id: string, enabled: boolean) => Promise<{ ok: boolean; id: string; enabled: boolean }>;
   mcpAllTools: () => Promise<Array<{ server: string; name: string; description?: string }>>;
+  /** MCP Mesh (v1.12): real probe, fleet repair, process control, chains, traffic. */
+  mcpProbe?: (id: string) => Promise<McpProbe>;
+  mcpProbeAll?: () => Promise<McpProbe[]>;
+  mcpRepair?: (ids?: string[]) => Promise<{ enabled: string[]; skipped: Array<{ id: string; reason: string }>; at: string }>;
+  mcpStart?: (id: string) => Promise<{ ok: boolean; id: string; running: boolean }>;
+  mcpStop?: (id: string) => Promise<{ ok: boolean; id: string; running: boolean }>;
+  mcpStopAll?: () => Promise<{ ok: boolean }>;
+  mcpChain?: (steps: McpChainStep[]) => Promise<McpChainReport>;
+  onMcpTraffic?: (listener: (e: McpTrafficEvent) => void) => () => void;
   runAgent: (goal: string) => Promise<never>;
   getAgentStatus: (runId: string) => Promise<{ status: string }>;
 
@@ -237,6 +302,10 @@ export interface ElectronAPI {
 
   // Skill catalog — main process scans .agents/skills/*/SKILL.md frontmatter
   listSkills: () => Promise<SkillInfo[]>;
+  /** Skill/Dataset Hub (v1.12): Hugging Face search/install/pull via the main process. */
+  hubSearch?: (query: string) => Promise<{ hits: Array<{ repo: string; kind: string; downloads?: number; lastModified?: string; hasSkill?: boolean }>; error?: string }>;
+  hubInstall?: (repo: string, kind?: string) => Promise<{ ok: boolean; dir?: string; written?: string[]; skipped?: Array<{ path: string; reason: string }>; error?: string; hint?: string; totalBytes?: number }>;
+  hubData?: (repo: string) => Promise<{ ok: boolean; dir?: string; written?: string[]; skipped?: Array<{ path: string; reason: string }>; error?: string; hint?: string; totalBytes?: number }>;
 
   // Agent database (v1.4) — durable SQLite via main process
   dbOp: (op: string, payload?: unknown) => Promise<{ ok: boolean; data?: unknown; error?: string }>;
@@ -265,11 +334,29 @@ export interface ElectronAPI {
   ttsStatus?: () => Promise<{ ok: boolean; voiceFa: string; voiceEn: string }>;
   sttModelGet?: () => Promise<{ model: string; models: Array<{ id: string; label: string; note: string }> }>;
   sttModelSet?: (id: string) => Promise<{ ok: boolean; model?: string; error?: string }>;
+  /** Voice engine (v1.13): 'local' = whisper + edge-tts, 'google' = Gemini STT/TTS. */
+  voiceEngineGet?: () => Promise<{ engine: 'local' | 'google'; engines: Array<{ id: string; label: string; note: string }> }>;
+  voiceEngineSet?: (id: 'local' | 'google') => Promise<{ ok: boolean; engine?: string; error?: string }>;
+  googleVoiceStatus?: (apiKey: string) => Promise<{
+    ok: boolean; configured: boolean; keyShape: boolean;
+    stt: { model: string; available: boolean };
+    tts: Array<{ model: string; available: boolean }>;
+    models?: number; status?: number; error?: string;
+  }>;
+  googleVoiceTranscribe?: (audio: { base64: string; mime?: string }, apiKey: string, language?: string) => Promise<{
+    ok: boolean; text?: string; model?: string; ms?: number; status?: number; error?: string;
+  }>;
+  googleVoiceTts?: (text: string, apiKey: string, voice?: string) => Promise<{
+    ok: boolean; audioB64?: string; mime?: string; model?: string; voice?: string; ms?: number; status?: number; error?: string;
+  }>;
   onTtsAudio?: (listener: (e: { seq: number; chunkSeq: number; b64: string }) => void) => Unsubscribe;
 
   // Offline co-pilot (v1.11) — probe LM Studio / any local OpenAI-compatible
   // server from the main process. The answer is exactly what the server replied.
   localProbe?: (baseUrl?: string) => Promise<LocalProbeShape>;
+  /** The relay's inner turn: the local model formulates what the main API sees (v1.12). */
+  localChat?: (baseUrl: string, messages: Array<{ role: string; content: string }>, opts?: { model?: string; maxTokens?: number }) =>
+    Promise<{ ok: boolean; text?: string; model?: string; error?: string; hint?: string; ms: number }>;
 
   // Updates (v1.9.4) — in-place staged-swap engine (scripts/update-apply.mjs)
   updateCheck?: () => Promise<UpdatesCheckShape>;

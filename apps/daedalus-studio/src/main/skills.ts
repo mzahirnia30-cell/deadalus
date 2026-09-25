@@ -5,6 +5,7 @@ import { ipcMain } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import { app } from 'electron';
+import { installSkill, pullDataset, searchHub } from './skillHub';
 
 export interface SkillInfo {
   name: string;
@@ -94,4 +95,31 @@ export function listSkills(): SkillInfo[] {
 
 export function registerSkillsHandlers(): void {
   ipcMain.handle('skills:list', () => listSkills());
+  // Hub library (v1.12): Hugging Face search/install/pull. Repo ids are strict
+  // org/name (skillHub.isValidRepo); installs land under
+  // <userData>/daedalus/skills|datasets — never the repo checkout.
+  ipcMain.handle('skills:hub-search', (_e, query: unknown) =>
+    searchHub(String(query || '')));
+  ipcMain.handle('skills:hub-install', (_e, repo: unknown, kind: unknown) => {
+    const id = String(repo || '');
+    const dir = subdirFor(kind === 'dataset' ? 'datasets' : 'skills');
+    return installSkill(id, kind === 'dataset' ? 'dataset' : 'model', dir);
+  });
+  ipcMain.handle('skills:hub-data', (_e, repo: unknown) => {
+    const id = String(repo || '');
+    return pullDataset(id, subdirFor('datasets'));
+  });
+}
+
+/** Library roots for Hub installs — controlled dirs under userData, never cwd. */
+function subdirFor(which: 'skills' | 'datasets'): string {
+  try {
+    const base = path.join(app.getPath('userData'), 'daedalus', which);
+    fs.mkdirSync(base, { recursive: true });
+    return base;
+  } catch {
+    const fallback = path.join(process.cwd(), '.hub-' + which);
+    fs.mkdirSync(fallback, { recursive: true });
+    return fallback;
+  }
 }

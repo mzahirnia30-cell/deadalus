@@ -28,7 +28,7 @@ const ROUTES: Array<{ path: string; label: string }> = [
   { path: '/agents', label: 'AI Agents' },
   { path: '/agent-teams', label: 'Agent Teams' },
   { path: '/tasks', label: 'Tasks' },
-  { path: '/validation', label: 'Validation' },
+  { path: '/mcp', label: 'MCP Mesh' },
   { path: '/knowledge', label: 'Knowledge' },
   { path: '/assets', label: 'Assets' },
   { path: '/settings', label: 'Settings' },

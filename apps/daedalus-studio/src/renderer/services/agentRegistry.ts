@@ -2,11 +2,14 @@
 // UI-audit agents run REAL deterministic audits against the live DOM. MCP agents
 // delegate to the real MCP servers in this repo (stdio JSON-RPC via main).
 
-export type AgentKind = 'dom-audit' | 'mcp' | 'analysis' | 'provider-audit';
+export type AgentKind = 'dom-audit' | 'mcp' | 'analysis' | 'provider-audit' | 'code';
 
 export interface AgentStep {
   title: string;
   action: string;
+  /** 'code' agents: the REAL shell command this step runs (main-process sys:exec).
+   * Empty/absent = an observation step (no command, reports `action` text). */
+  cmd?: string;
 }
 
 export interface AgentDefinition {
@@ -409,6 +412,24 @@ export const AGENT_TEAM: AgentDefinition[] = [
       { title: 'Assign specialist roles', action: 'Map to the skill matrix: massing lead, materials, fenestration, plans composer.' },
       { title: 'Sequence the writes', action: 'Phase 1 (software base) before Phase 2 (architecture); no conflicting writes.' },
       { title: 'Emit the run order', action: 'One ordered checklist of agents with their owned writes.' },
+    ],
+    enabled: true,
+  },
+
+  // ------------- Code agents (real shell commands via the main process) -------------
+  {
+    id: 'csharp-fullstack',
+    name: 'C# Fullstack Agent',
+    source: '.agents/skills/csharp-fullstack-revit',
+    kind: 'code',
+    icon: 'C#',
+    color: '#68217A',
+    mission: 'Fullstack C# for the Revit bridge: prove the toolchain, run the real dotnet build, honest test status (NO_TEST_PROJECT ≠ pass), quote compiler output verbatim.',
+    plan: [
+      { title: 'Prove the toolchain', action: 'dotnet SDK version, reported exactly as printed', cmd: 'dotnet --version' },
+      { title: 'Build the Revit plugin', action: 'dotnet build DaedalusBIMBridge — exit code + first errors verbatim', cmd: 'dotnet build ..\\..\\daedalus-bim-studio\\revit-plugin\\DaedalusBIMBridge.csproj -v q --nologo' },
+      { title: 'Test status (honest)', action: 'Run dotnet test only when a *Test*.csproj exists; otherwise NO_TEST_PROJECT — a skip is never a pass', cmd: 'powershell -NoProfile -Command "$p = Get-ChildItem -Recurse ..\\..\\daedalus-bim-studio -Filter *Test*.csproj -ErrorAction SilentlyContinue; if ($p) { foreach ($t in $p) { dotnet test $t.FullName -v q --nologo } } else { Write-Output \'NO_TEST_PROJECT: no *Test*.csproj under daedalus-bim-studio - dotnet test skipped, NOT a pass\' }"' },
+      { title: 'Report the matrix', action: 'One row per step: command, exit code, first 3 error/warning lines. Unverified in-app Revit load is labeled unverified.' },
     ],
     enabled: true,
   },

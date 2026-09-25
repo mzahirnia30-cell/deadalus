@@ -10,20 +10,24 @@ const kindLabels: Record<string, string> = {
   mcp: 'MCP server',
   analysis: 'Deterministic analysis',
   'provider-audit': 'Provider audit',
+  code: 'Real shell (dotnet)',
 };
 
-function AgentCard({ agent, onRun, disabled }: { agent: AgentDefinition; onRun: (a: AgentDefinition) => void; disabled: boolean }) {
+function AgentCard({ agent, onRun, busy, selected, onSelect }: { agent: AgentDefinition; onRun: (a: AgentDefinition) => void; busy: boolean; selected: boolean; onSelect: () => void }) {
   const [open, setOpen] = useState(false);
   return (
-    <Card className="h-full">
+    // v1.12: only the agent that is actually running shows a spinner. The old
+    // version passed "any agent is running" down as `loading`, so all thirteen
+    // cards span at once and the whole board looked stuck.
+    <Card className={'h-full' + (selected ? ' ring-1 ring-primary-400' : '')}>
       <CardHeader
         actions={
-          <Button size="sm" loading={disabled} onClick={() => onRun(agent)}>
+          <Button size="sm" loading={busy} disabled={busy} onClick={() => { onSelect(); onRun(agent); }}>
             Run
           </Button>
         }
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3 min-w-0 cursor-pointer" onClick={onSelect} title="Select this agent's run">
           <span
             className="w-9 h-9 rounded-lg flex items-center justify-center text-[10px] font-bold text-white shrink-0"
             style={{ backgroundColor: agent.color }}
@@ -58,13 +62,14 @@ function AgentCard({ agent, onRun, disabled }: { agent: AgentDefinition; onRun: 
 }
 
 export function AgentTeams() {
-  const { runs, runningAgentIds, runAgent } = useAgentTeamStore();
+  const { runs, runningAgentIds, runAgent, runAllAgents } = useAgentTeamStore();
   const isRunning = runningAgentIds.size > 0;
   const { toast, toasts, removeToast } = useToast();
   const [selectedAgent, setSelectedAgent] = useState<string | null>(null);
 
   const handleRun = async (agent: AgentDefinition) => {
     try {
+      setSelectedAgent(agent.id);
       toast.info(agent.name + ' starting...');
       const run = await runAgent(agent);
       if (run.status === 'completed') {
@@ -77,23 +82,42 @@ export function AgentTeams() {
     }
   };
 
-  const latestRun = runs[0];
-  const detailRun = selectedAgent ? runs.find((r) => r.agentId === selectedAgent) : latestRun;
+  const detailRun = selectedAgent ? runs.find((r) => r.agentId === selectedAgent) || runs[0] : runs[0];
+
+  const handleRunAll = async () => {
+    toast.info('Running all ' + AGENT_TEAM.length + ' agents…');
+    const results = await runAllAgents();
+    const failed = results.filter((r) => r.status === 'failed').length;
+    if (failed) toast.error(failed + ' agent(s) failed — open one to read its real error');
+    else toast.success('All ' + results.length + ' agents completed');
+  };
 
   return (
     <div className="p-6 max-w-7xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-surface-900 mb-2">Agent Teams</h1>
-        <p className="text-surface-500">
-          Every skill in this repo is an agent with a concrete work plan. UI agents audit the live DOM; MCP agents
-          drive the real servers via stdio JSON-RPC.
-        </p>
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-surface-900 mb-2">Agent Teams</h1>
+          <p className="text-surface-500 max-w-2xl">
+            Every skill in this repo is an agent with a concrete work plan. UI agents audit the live DOM; MCP agents
+            call a real tool on a real server and report what came back.
+          </p>
+        </div>
+        <Button size="sm" loading={isRunning} disabled={isRunning} onClick={() => void handleRunAll()}>
+          Run all
+        </Button>
       </div>
 
-      {/* Team grid */}
+      {/* Team grid — every card stays clickable; only the running one spins. */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
         {AGENT_TEAM.map((agent) => (
-          <AgentCard key={agent.id} agent={agent} onRun={handleRun} disabled={isRunning} />
+          <AgentCard
+            key={agent.id}
+            agent={agent}
+            onRun={(a) => void handleRun(a)}
+            busy={runningAgentIds.has(agent.id)}
+            selected={selectedAgent === agent.id}
+            onSelect={() => setSelectedAgent(agent.id)}
+          />
         ))}
       </div>
 

@@ -17,6 +17,11 @@ interface DesktopBridge {
   ttsSpeak?: (text: string, voice?: string) => Promise<{ ok: boolean; chunks?: number; error?: string; voice?: string }>;
   ttsStop?: () => Promise<{ ok: boolean }>;
   onTtsAudio?: (listener: (e: { seq: number; chunkSeq: number; b64: string }) => void) => () => void;
+  /** Google voice (v1.13) — the optional second engine, key passed per call. */
+  voiceEngineGet?: () => Promise<{ engine: 'local' | 'google'; engines: Array<{ id: string; label: string; note: string }> }>;
+  voiceEngineSet?: (id: 'local' | 'google') => Promise<{ ok: boolean; engine?: string; error?: string }>;
+  googleVoiceTranscribe?: (audio: { base64: string; mime?: string }, apiKey: string, language?: string) => Promise<SttResultShape>;
+  googleVoiceTts?: (text: string, apiKey: string, voice?: string) => Promise<{ ok: boolean; audioB64?: string; mime?: string; model?: string; voice?: string; error?: string }>;
 }
 export interface SttResultShape {
   ok: boolean;
@@ -38,6 +43,55 @@ function bridge(): DesktopBridge | null {
   const api: unknown = typeof window !== 'undefined' ? (window as unknown as { electronAPI?: unknown }).electronAPI : undefined;
   if (api && typeof api === 'object') return api as DesktopBridge;
   return null;
+}
+
+// ---- engine + key (v1.13) ------------------------------------------------------
+
+export type VoiceEngine = 'local' | 'google';
+let engineCache: VoiceEngine = 'local';
+
+/** The engine the mic and the voice button use; local until main says otherwise. */
+export function voiceEngine(): VoiceEngine {
+  return engineCache;
+}
+
+export async function loadVoiceEngine(): Promise<VoiceEngine> {
+  try {
+    const r = await bridge()?.voiceEngineGet?.();
+    engineCache = r?.engine === 'google' ? 'google' : 'local';
+  } catch {
+    engineCache = 'local';
+  }
+  return engineCache;
+}
+
+export async function setVoiceEngine(id: VoiceEngine): Promise<VoiceEngine> {
+  try {
+    await bridge()?.voiceEngineSet?.(id);
+  } catch {
+    /* main gone — the cache below still reflects what the user asked for */
+  }
+  engineCache = id;
+  return engineCache;
+}
+
+/**
+ * The Google key the voice engine may use: the SAME encrypted settings the chat
+ * providers use, taking any key shaped like an AI Studio key (AIza…). Nothing is
+ * invented — an empty string makes every Google call answer honestly.
+ */
+export async function googleVoiceKey(): Promise<string> {
+  try {
+    const raw = await window.electronAPI.getSettings();
+    const providers = (raw as { aiProviders?: Array<{ apiKey?: unknown }> }).aiProviders || [];
+    for (const p of providers) {
+      const k = typeof p?.apiKey === 'string' ? p.apiKey.trim() : '';
+      if (/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) return k;
+    }
+    return '';
+  } catch {
+    return '';
+  }
 }
 
 export interface SttHandle {
@@ -107,13 +161,17 @@ export async function recordToWhisper(deps: RecordToWhisperDeps, cb: SttCallback
       }
       const base64 = btoa(binary);
       const api = bridge();
-      if (!api?.sttTranscribe) {
+      const useGoogle = engineCache === 'google' && !!api?.googleVoiceTranscribe;
+      const local = api?.sttTranscribe;
+      if (!useGoogle && !local) {
         cb.onError('سرویس رونویسی محلی در دسترس نیست (bridge ندارد sttTranscribe).');
         cb.onEnd();
         return;
       }
       cb.onPartial('در حال رونویسی…');
-      const out: SttResultShape = await api.sttTranscribe({ base64, mime }, deps.language);
+      const out: SttResultShape = useGoogle
+        ? await api!.googleVoiceTranscribe!({ base64, mime }, await googleVoiceKey(), deps.language)
+        : await local!({ base64, mime }, deps.language);
       if (out.ok && out.text && out.text.trim()) {
         cb.onFinal(out.text.trim());
       } else if (out.ok) {
@@ -127,7 +185,11 @@ export async function recordToWhisper(deps: RecordToWhisperDeps, cb: SttCallback
             ? 'میکروفون صدا گرفت ولی گفتارِ انسانی در آن نبود — بلندتر و نزدیکتر بگو.'
             : stage === 'loading' || /download/i.test(out.error || '')
               ? 'مدل whisper هنوز در حال دانلود/بارگذاری است (بار اول ~۱.۶GB). دوباره تلاش کن.'
-              : '';
+              : /HTTP 429/.test(out.error || '')
+                ? 'سهمیه Google در این لحظه پاسخ نمی‌دهد (۴۲۹) — کمی بعد یا موتور محلی را انتخاب کن.'
+                : /HTTP 403/.test(out.error || '')
+                  ? 'کلید Google برای این مدل صوتی مجوز ندارد (۴۰۳) — در AI Studio دسترسی مدل را بررسی کن.'
+                  : '';
         cb.onError([out.error || 'رونویسی ناموفق بود.', hint].filter(Boolean).join(' '));
       }
     } catch (err) {
@@ -263,6 +325,35 @@ export function speak(text: string, lang: 'fa' | 'en' = 'fa'): SpeakHandle {
   if (!clean) return { engine: 'daedalus', ok: false, error: 'متن خالی است', stop: () => {} };
 
   const api = bridge();
+  if (engineCache === 'google' && api?.googleVoiceTts) {
+    // Google answers with one whole 24 kHz WAV (no stream), so playback starts
+    // after synthesis; the same player decodes it. A failure is reported and the
+    // OS voice is the honest fallback — never silence mislabelled as success.
+    const tts = api.googleVoiceTts;
+    let stopped = false;
+    lastSynthesis = (async () => {
+      const res = await tts(clean, await googleVoiceKey(), lang === 'fa' ? 'Kore' : 'Puck');
+      if (res.ok && res.audioB64) {
+        if (!stopped) playChunk(res.audioB64);
+        return { ok: true };
+      }
+      if (!res.ok) {
+        fallbackNotice = res.error || 'صدای Google پاسخ نداد؛ صدای سیستم.';
+        fallbackEngine = true;
+        if (!stopped) speakSystem(clean, lang);
+      }
+      return { ok: false };
+    })();
+    return {
+      engine: 'daedalus',
+      ok: true,
+      stop: () => {
+        stopped = true;
+        stopPlayback();
+      },
+    };
+  }
+
   if (api?.ttsSpeak && api.onTtsAudio) {
     const mySeqRef: { seq: number | null } = { seq: null };
     let stopped = false;

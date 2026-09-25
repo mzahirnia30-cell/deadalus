@@ -175,7 +175,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     name: 'mcp_tool',
-    description: 'Call ANY tool on ANY enabled MCP server in one shot (architecture-mcp, ml-systems-mcp, revit-mcp, revit-design-mcp, plus servers the user added in Settings → MCP Servers). Chain multiple mcp_tool calls to combine servers.',
+    description: 'Call ANY tool on ANY enabled MCP server in one shot. The MCP Mesh screen lists the live fleet and every tool name (revit-design-mcp, revit-mcp, architecture-mcp, ml-systems-mcp, 3d-gen-mcp, scale-aware-mcp, ue-bridge-mcp, daedalus-bim-studio, plus servers the user added). Chain multiple mcp_tool calls to combine servers, or use mcp_chain to pass one step\u2019s output into the next automatically.',
     argsHint: '{"server": "<server id>", "tool": "<exact tool name>", "args": {…}}',
     run: async (args) => {
       await requirePermission('mcpServers');
@@ -190,6 +190,27 @@ export const TOOLS: ToolDef[] = [
       const toolArgs = (args.args && typeof args.args === 'object' ? args.args : {}) as Record<string, unknown>;
       const text = await callMCPOrThrow(server, tool, toolArgs);
       return { summary: `${server}.${tool} completed`, detail: text.slice(0, await detailCap()) };
+    },
+  },
+  {
+    name: 'mcp_chain',
+    description: 'Run ONE ordered chain of steps across several MCP servers, feeding each result into the next step. Bind earlier output with {{prev.text}} or {{prev.json.<path>}}, or any step with {{steps[0].text}} / {{steps[0].json.<path>}}. A failing step stops the chain and reports that server\u2019s own error — never a partial success. Use for real cross-server work, e.g. design_from_prompt → create_levels → analyze_model_statistics.',
+    argsHint: '{"steps": [{"server": "revit-design-mcp", "tool": "preview_design", "args": {"prompt": "<brief>"}, "extract": "json"}, {"server": "revit-mcp", "tool": "analyze_model_statistics", "args": {"note": "{{prev.text}}"}}]}',
+    run: async (args) => {
+      await requirePermission('mcpServers');
+      const api = desktopApi();
+      if (!api?.mcpChain) throw new Error('MCP chain bridge unavailable in this runtime.');
+      const raw = args.steps;
+      if (!Array.isArray(raw) || !raw.length) throw new Error('mcp_chain requires a non-empty "steps" array.');
+      const report = await api.mcpChain(raw as never);
+      const okCount = report.steps.filter((s) => s.ok).length;
+      const summary = report.ok
+        ? `Chain OK — ${report.steps.length} step(s) in ${report.ms}ms: ` + report.steps.map((s) => s.server + '.' + s.tool + ' (' + s.ms + 'ms)').join(' → ')
+        : `Chain stopped at step ${report.steps.length} (${okCount} ok) — ${report.error || 'unknown error'}`;
+      const detail = report.steps.map((s) =>
+        `[${s.ok ? 'ok' : 'fail'}] ${s.server}.${s.tool} · ${s.ms}ms\n` + (s.error ? 'error: ' + s.error : s.text.slice(0, 1200)),
+      ).join('\n\n').slice(0, await detailCap());
+      return { summary, detail };
     },
   },
   {

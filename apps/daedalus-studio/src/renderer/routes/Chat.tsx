@@ -6,8 +6,9 @@ import { EmptyState } from '../components/shared/EmptyState';
 import {
   addMemory, deleteMemory, updateMemory, loadMemories, type MemoryItem,
 } from '../services/memories';
+import { relayVoiceTurn } from '../services/voiceRelay';
 import {
-  recordToWhisper, speak, speakUntilDone, stopPlayback, type RecordingState,
+  recordToWhisper, speak, speakUntilDone, stopPlayback, loadVoiceEngine, type RecordingState,
 } from '../services/voice';
 import { BUILTIN_FREE_PROVIDER, getActiveProviderConfig } from '../services/aiService';
 import { loadPermissions, savePermission, type PermissionState, type PermissionKey } from '../services/permissions';
@@ -17,10 +18,11 @@ import { PowerSwitch } from '../components/chat/PowerSwitch';
 import { PermissionDrawer } from '../components/chat/PermissionDrawer';
 import { ThemePicker } from '../components/chat/ThemePicker';
 import { ContextInspector, type SourceItem, type ArtifactItem } from '../components/chat/ContextInspector';
+import { consumeChatDraft } from '../services/meshHandoff';
 import { MessageActions } from '../components/chat/MessageActions';
 import { CodeBlock } from '../components/chat/CodeBlock';
 import { TASK_MODES, modeLabel, taskProgress, STATUS_CLASS, STATUS_GLYPH } from '../services/taskRunner';
-import { CHAT_FONT_PX, chatFontStep, type ChatFontSize } from '../services/uiScale';
+import { CHAT_FONT_PX, chatFontStep, normalizeChatFont, type ChatFontSize } from '../services/uiScale';
 import type { ProviderConfig } from '../types/electron';
 import type { GeneratedImageTurn } from '../services/agentLoop';
 
@@ -83,17 +85,29 @@ export function Chat() {
   useEffect(() => { void hydrate(); }, [hydrate]);
   useEffect(() => { void loadSettings(); }, [loadSettings]);
 
+  // MCP Mesh hands off the chain it just proved works: the composer arrives
+  // filled, the caret is in it, and the user still decides to send.
+  useEffect(() => {
+    const draft = consumeChatDraft();
+    if (!draft) return;
+    setInput(draft);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }, []);
+
   // Permissions + workspace + appearance bootstrap.
   useEffect(() => {
     void (async () => {
       setPerms(await loadPermissions());
+      // Which voice engine the mic and the voice button use (v1.13). Loaded once,
+      // cached in the service; the Settings card writes the same main-process state.
+      void loadVoiceEngine();
       try {
         const raw = await window.electronAPI.getSettings();
         const ws = (raw.workspace || {}) as { folders?: unknown; attachedFiles?: unknown };
         const app = (raw.appearance || {}) as { chatFontSize?: unknown; themeId?: unknown };
         if (Array.isArray(ws.folders)) setFolders(ws.folders.filter((f): f is string => typeof f === 'string'));
         if (Array.isArray(ws.attachedFiles)) setAttachedFiles(ws.attachedFiles.filter((f): f is string => typeof f === 'string'));
-        if (app.chatFontSize === 'sm' || app.chatFontSize === 'md' || app.chatFontSize === 'lg') setFontScale(app.chatFontSize);
+        setFontScale(normalizeChatFont(app.chatFontSize));
         if (typeof app.themeId === 'string') applyThemePack(app.themeId);
       } catch { /* browser preview */ }
     })();
@@ -138,7 +152,7 @@ export function Chat() {
   // The scale is applied once, on the chat root, and every text size in here is
   // em-based — an earlier version set absolute px on messages and left the panel
   // and card at fixed 10-11px, so the control looked broken.
-  const FONT_LABEL: Record<FontSize, string> = { sm: 'کوچک', md: 'متوسط', lg: 'بزرگ' };
+  const FONT_LABEL: Record<FontSize, string> = { sm: 'کوچک', md: 'متوسط', lg: 'بزرگ', xl: 'بزرگتر' };
   // A- / A+ step one size and stop at the ends. The old control cycled
   // (sm to md to lg and back to sm), so the button labelled A+ shrank the text
   // instead of increasing it — the bug that made "increase the font" feel dead.
@@ -357,11 +371,25 @@ export function Chat() {
   const doSend = async (overrideText?: string) => {
     // overrideText: the voice-conversation transcript (composed with any draft
     // already in the composer). Keyboard/mouse callers pass nothing.
-    const text = typeof overrideText === 'string'
+    const rawText = typeof overrideText === 'string'
       ? (input.trim() ? input.trim() + ' ' + overrideText.trim() : overrideText.trim())
       : input;
     const images = pendingImages.map((i) => i.dataUrl);
-    if (!text.trim() && !images.length) return;
+    if (!rawText.trim() && !images.length) return;
+    // Voice relay (v1.12): a spoken transcript first goes to the LOCAL model
+    // (formulator); the main API receives the envelope and thus addresses the
+    // local peer. Any downgrade is announced — the text is never silently
+    // swapped and speech is never dropped (fallback = raw transcript).
+    let text = rawText;
+    if (typeof overrideText === 'string') {
+      try {
+        const raw = await window.electronAPI.getSettings();
+        const relay = await relayVoiceTurn(rawText, { voiceRelay: (raw as { voiceRelay?: { enabled?: boolean } }).voiceRelay });
+        text = relay.sent || rawText;
+        if (relay.relayed) flash(`🔁 Relay · فرموله با ${relay.localModel || 'مدل لوکال'}`);
+        else if (relay.error) flash(`رونویسی مستقیم رفت — ${relay.error}`);
+      } catch { text = rawText; }
+    }
     setInput('');
     setPendingImages([]);
     // A spoken transcript is a CONVERSATION, never a task brief: the voice
@@ -473,6 +501,17 @@ export function Chat() {
   const turnSuggestions = !run && lastTurn?.role === 'assistant' ? (lastTurn.suggestions || []) : [];
 
   const msgFont = { fontSize: CHAT_FONT_PX[fontScale] };
+
+  // The task drawer opens when a run starts and closes when it ends, so the chat
+  // is never obstructed between runs; the header chip toggles it at any time and
+  // a manual choice inside a run is not overridden (the run object changes on
+  // every step, so only the falsy → truthy edge opens it).
+  const hadRunRef = useRef(false);
+  useEffect(() => {
+    if (run && !hadRunRef.current) setTasksOpen(true);
+    else if (!run && hadRunRef.current) setTasksOpen(false);
+    hadRunRef.current = !!run;
+  }, [run]);
 
   return (
     <div className="chat-workspace flex h-full min-h-0 relative" style={{ fontSize: CHAT_FONT_PX[fontScale] }}>
@@ -618,18 +657,36 @@ export function Chat() {
             </div>
             {/* Chat text size: A- / A+ step one size and stop at the ends. */}
             <div className="flex items-center gap-0.5 rounded-lg border border-surface-300 p-0.5" role="group" aria-label="Chat text size">
-              <button type="button" onClick={() => bumpChatFont(-1)} disabled={fontScale === 'sm'}
-                title="Smaller chat text"
+              <button type="button" onClick={() => bumpChatFont(-1)} disabled={chatFontStep(fontScale, -1) === fontScale}
+                title={chatFontStep(fontScale, -1) === fontScale ? `Smaller chat text — already the smallest (${CHAT_FONT_PX.sm}px)` : 'Smaller chat text'}
                 className="h-7 px-2 rounded-md text-[0.86em] text-surface-500 hover:text-surface-800 disabled:text-surface-300 transition-colors">
                 A-
               </button>
               <span className="os-num text-[0.79em] w-8 text-center text-surface-500" title='Chat text size'>{CHAT_FONT_PX[fontScale]}px</span>
-              <button type="button" onClick={() => bumpChatFont(1)} disabled={fontScale === 'lg'}
-                title="Larger chat text"
+              <button type="button" onClick={() => bumpChatFont(1)} disabled={chatFontStep(fontScale, 1) === fontScale}
+                title={chatFontStep(fontScale, 1) === fontScale ? `Larger chat text — already the largest (${CHAT_FONT_PX.xl}px)` : 'Larger chat text'}
                 className="h-7 px-2 rounded-md text-[0.86em] text-surface-500 hover:text-surface-800 disabled:text-surface-300 transition-colors">
                 A+
               </button>
             </div>
+            {/* The run's task list: the chip carries the live progress and owns
+                the drawer over the messages. The A+/A- pair above steps through
+                CHAT_FONT_ORDER and disables with the reason in its title. */}
+            {taskMode && convTasks.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setTasksOpen((v) => !v)}
+                aria-expanded={tasksOpen}
+                title={tasksOpen ? 'Hide the task list (drawer over the chat)' : 'Show the task list (drawer over the chat)'}
+                className={'h-8 px-2 rounded-lg border text-[0.86em] flex items-center gap-1.5 transition-colors ' + (tasksOpen ? 'border-primary-400 text-primary-600 bg-primary-50' : 'border-surface-300 text-surface-500 hover:border-primary-300')}
+              >
+                <span className="os-num">{progress.done + progress.failed + progress.blocked}/{progress.total}</span>
+                <span className="hidden sm:inline">{progress.labelFa}</span>
+                <span className="h-1.5 w-12 rounded-full bg-surface-300 overflow-hidden">
+                  <span className="block h-full bg-primary-500 transition-[width] duration-300" style={{ width: progress.pct + '%' }} />
+                </span>
+              </button>
+            )}
             {/* theme picker */}
             <div className="relative">
               <button onClick={() => setThemePicker((v) => !v)} title="Theme packs"
@@ -672,56 +729,15 @@ export function Chat() {
           </div>
         </header>
 
-        {/* ---- Task mode: the run's own task list, live. It is its own column,
-             never a band inside the message flow: a column cannot overlap the
-             chat, and a long run cannot push the messages to zero height. ---- */}
+        {/* ---- Messages: the run's task list is a DRAWER over this column (v1.13).
+             Measured on the shipped build: as a 300px column it halved the chat
+             width for the whole run, and the list read as "tasks inside the chat".
+             The drawer takes no width from the messages, and it cannot reach the
+             composer, which sits outside this box. ---- */}
         <div className="flex flex-1 min-h-0 min-w-0">
-        {taskMode && convTasks.length > 0 && (
-          <section className="os-taskpanel os-taskrail border-r border-surface-200 bg-surface-100/60" aria-label="Task list">
-            <div className="flex items-center gap-2 px-4 sm:px-6 py-2 text-[0.79em] text-surface-500">
-              <button type="button" onClick={() => setTasksOpen((v) => !v)} aria-expanded={tasksOpen}
-                title={tasksOpen ? 'Collapse the task list' : 'Expand the task list'}
-                className="os-num text-surface-500 hover:text-surface-800 transition-colors">
-                {tasksOpen ? '\u25BE' : '\u25B8'}
-              </button>
-              <span className="font-semibold text-surface-700">تسک · {modeLabel(taskMode)}</span>
-              <span>{progress.labelFa}</span>
-              <span className="flex-1" />
-              <span className="os-num text-[0.71em] text-surface-400">{progress.done + progress.failed + progress.blocked}/{progress.total}</span>
-              <span className="h-1.5 w-28 rounded-full bg-surface-300 overflow-hidden">
-                <span className="block h-full bg-primary-500 transition-[width] duration-300" style={{ width: progress.pct + '%' }} />
-              </span>
-            </div>
-            {tasksOpen && (
-              <ul className="mt-1.5 space-y-1 px-4 sm:px-6 pb-2 os-scroll">
-              {convTasks.map((t) => (
-                <li key={t.id} className="flex items-start gap-2 text-[0.86em]">
-                  <span className={'mt-0.5 ' + STATUS_CLASS[t.status]} title={t.status} aria-label={t.status}>{STATUS_GLYPH[t.status]}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-surface-800">{t.title}</div>
-                    {t.plan && (
-                      <details className="mt-0.5">
-                        <summary className="cursor-pointer text-[0.79em] text-surface-500">پلن</summary>
-                        <div className="whitespace-pre-wrap text-[0.79em] text-surface-600 mt-1">{t.plan}</div>
-                      </details>
-                    )}
-                    {t.result && (
-                      <details className="mt-0.5">
-                        <summary className="cursor-pointer text-[0.79em] text-surface-500">نتیجه</summary>
-                        <div className="whitespace-pre-wrap text-[0.79em] text-surface-600 mt-1">{t.result}</div>
-                      </details>
-                    )}
-                    {t.note && <div className="text-[0.79em] text-error mt-0.5">{t.note}</div>}
-                  </div>
-                  <span className="os-num text-[0.71em] text-surface-400 whitespace-nowrap">{t.status}{t.steps ? ` · ${t.steps}` : ''}</span>
-                </li>
-              ))}
-            </ul>
-            )}
-          </section>
-        )}
-
         <div className="flex-1 min-w-0 min-h-0 flex flex-col">
+        <div className="relative flex-1 min-h-0 min-w-0 flex flex-col">
+
 
         {/* ---- Messages ---- */}
         <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 py-5 space-y-4" style={msgFont}>
@@ -815,6 +831,54 @@ export function Chat() {
           ))}
         </div>
 
+        {/* Run tasks — the drawer (v1.13). It is absolutely positioned inside the
+             message pane's own box, so the chat keeps its full width and the
+             composer below is never covered. The header chip toggles it, and it
+             opens for a run and closes when the run ends. */}
+        {taskMode && convTasks.length > 0 && tasksOpen && (
+          <section className="os-taskpanel os-taskrail os-taskrail-drawer border-l border-surface-200 bg-surface-50/95 backdrop-blur-sm shadow-xl" aria-label="Task list">
+            <div className="flex items-center gap-2 px-4 py-2 text-[0.79em] text-surface-500">
+              <span className="font-semibold text-surface-700">تسک · {modeLabel(taskMode)}</span>
+              <span>{progress.labelFa}</span>
+              <span className="flex-1" />
+              <span className="os-num text-[0.71em] text-surface-400">{progress.done + progress.failed + progress.blocked}/{progress.total}</span>
+              <span className="h-1.5 w-20 rounded-full bg-surface-300 overflow-hidden">
+                <span className="block h-full bg-primary-500 transition-[width] duration-300" style={{ width: progress.pct + '%' }} />
+              </span>
+              <button type="button" onClick={() => setTasksOpen(false)}
+                title="Hide the task list"
+                className="os-num text-surface-500 hover:text-surface-800 transition-colors">
+                {'\u2715'}
+              </button>
+            </div>
+            <ul className="mt-1.5 space-y-1 px-4 pb-3 os-scroll">
+            {convTasks.map((t) => (
+              <li key={t.id} className="flex items-start gap-2 text-[0.86em]">
+                <span className={'mt-0.5 ' + STATUS_CLASS[t.status]} title={t.status} aria-label={t.status}>{STATUS_GLYPH[t.status]}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-surface-800">{t.title}</div>
+                  {t.plan && (
+                    <details className="mt-0.5">
+                      <summary className="cursor-pointer text-[0.79em] text-surface-500">پلن</summary>
+                      <div className="whitespace-pre-wrap text-[0.79em] text-surface-600 mt-1">{t.plan}</div>
+                    </details>
+                  )}
+                  {t.result && (
+                    <details className="mt-0.5">
+                      <summary className="cursor-pointer text-[0.79em] text-surface-500">نتیجه</summary>
+                      <div className="whitespace-pre-wrap text-[0.79em] text-surface-600 mt-1">{t.result}</div>
+                    </details>
+                  )}
+                  {t.note && <div className="text-[0.79em] text-error mt-0.5">{t.note}</div>}
+                </div>
+                <span className="os-num text-[0.71em] text-surface-400 whitespace-nowrap">{t.status}{t.steps ? ` · ${t.steps}` : ''}</span>
+              </li>
+            ))}
+            </ul>
+          </section>
+        )}
+        </div>
+
         {/* ---- Composer ---- */}
         <footer
           className={'border-t border-surface-200 bg-surface-50/80 backdrop-blur px-4 sm:px-6 py-3 os-pane transition-colors ' + (dropping ? 'ring-2 ring-primary-400 bg-primary-50' : '')}
@@ -887,12 +951,6 @@ export function Chat() {
             <Button onClick={() => void doSend()} disabled={!input.trim() && !pendingImages.length} className="h-10">
               Send
             </Button>
-          </div>
-          <div className="mt-1.5 text-[0.71em] text-surface-400 flex items-center gap-3 flex-wrap">
-            <span title="No input cap — send as much as you need">{input.length} chars · uncapped</span>
-            <span>Tools: design engine · Revit · web · folders · terminal · export · memory · image_generate</span>
-            <span className="hidden sm:inline">Ctrl+K palette · Esc stop</span>
-            <span>🎧 voice conversation = hands-free loop · click 🔊 on any reply to hear it</span>
           </div>
         </footer>
         </div>
