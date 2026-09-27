@@ -1,0 +1,4 @@
+requests>=2.31
+lxml>=5.0
+# dev / tests
+pytest>=8.0

@@ -1,0 +1,23 @@
+{
+  "site": "_example",
+  "version": 1,
+  "selectors": {
+    "title": "h1.product-title",
+    "price": ".price-now",
+    "sale_price": ".price-old",
+    "images": "div.gallery img",
+    "description": "div.product-description",
+    "categories": "nav.breadcrumbs",
+    "brand": "span.brand-name",
+    "availability": "span.stock-status",
+    "rating": "span.rating-value",
+    "sku": "span.sku"
+  },
+  "attr_hints": {
+    "images": "src"
+  },
+  "confidence": {},
+  "samples": {},
+  "notes": "الگوی selector — با `python -m porter profile set <site> …` به‌روزرسانی شود",
+  "updated_at": "2026-01-01T00:00:00Z"
+}
