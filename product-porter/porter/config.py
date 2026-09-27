@@ -80,6 +80,7 @@ class SiteCfg:
     base_url: str
     discovery: DiscoveryCfg = field(default_factory=DiscoveryCfg)
     default_currency: str = ""
+    price_divisor: float = 1.0   # e.g. 10 to turn IRR source prices into Toman
     rate_limit_seconds: float = 0.5
     respect_robots: bool = True
     headers: dict = field(default_factory=dict)
@@ -172,6 +173,7 @@ def load_config(path: str | Path | None = None) -> Config:
                 urls=list(d.get("urls") or []),
             ),
             default_currency=s.get("default_currency", ""),
+            price_divisor=float(s.get("price_divisor", 1.0)),
             rate_limit_seconds=float(s.get("rate_limit_seconds", 0.5)),
             respect_robots=bool(s.get("respect_robots", True)),
             headers=dict(s.get("headers") or {}),

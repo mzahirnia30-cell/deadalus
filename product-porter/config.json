@@ -18,6 +18,43 @@
         "urls": []
       }
     },
+    "technolife": {
+      "base_url": "https://www.technolife.com",
+      "default_currency": "IRR",
+      "price_divisor": 10,
+      "rate_limit_seconds": 1.0,
+      "respect_robots": true,
+      "discovery": {
+        "mode": "technolife",
+        "sitemap_url": "",
+        "include": "/product-\\d+/",
+        "exclude": "",
+        "listing_urls": ["/brand/delonghi"],
+        "next_pattern": "",
+        "link_selector": "a",
+        "max_pages": 1,
+        "max_urls": 120,
+        "urls": []
+      }
+    },
+    "delonghiiran": {
+      "base_url": "https://delonghiiran.ir",
+      "default_currency": "IRT",
+      "rate_limit_seconds": 0.5,
+      "respect_robots": true,
+      "discovery": {
+        "mode": "wc_store",
+        "sitemap_url": "/sitemap.xml",
+        "include": "",
+        "exclude": "",
+        "listing_urls": [],
+        "next_pattern": "",
+        "link_selector": "a",
+        "max_pages": 20,
+        "max_urls": 5000,
+        "urls": []
+      }
+    },
     "example": {
       "base_url": "https://shop.example.com",
       "default_currency": "TOMAN",
@@ -47,7 +84,7 @@
     "timeout_seconds": 30
   },
   "price_sync": {
-    "sources": ["delonghi-ir"],
+    "sources": ["delonghi-ir", "technolife", "delonghiiran"],
     "policy": "median",
     "undercut_percent": 1.0,
     "min_change_percent": 0.5,

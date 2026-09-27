@@ -24,6 +24,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from .config import Config, PriceSyncCfg, wc_credentials
+from .httpclient import RobotsCache
 from .store import Store
 from .wcimport import WCClient, WCError, fmt_price
 from .wcstore import StoreProduct, extract_models, fetch_store_products
@@ -182,7 +183,8 @@ def build_items(dest_products: list[StoreProduct],
                 cfg: PriceSyncCfg, fuzzy: bool = True) -> tuple[list[dict], dict]:
     items: list[dict] = []
     stats = {"dest": len(dest_products), "matched": 0, "change": 0, "keep": 0,
-             "blocked": 0, "no_source": 0, "no_model": 0, "review": 0}
+             "blocked": 0, "no_source": 0, "no_model": 0, "review": 0,
+             "multi_source": 0}
     for dest in dest_products:
         models = extract_models(dest.name) or ([dest.model] if dest.model else [])
         offers = [o for m in models for o in market.get(m, [])]
@@ -222,6 +224,8 @@ def build_items(dest_products: list[StoreProduct],
             "action": action, "note": note,
         })
         stats["matched"] += 1
+        if info["stores"] >= 2:
+            stats["multi_source"] += 1
         stats[action] = stats.get(action, 0) + 1
         items.append(item)
     return items, stats
@@ -287,10 +291,22 @@ def _write_report(cfg: Config, report: dict) -> Path:
     return out
 
 
-ADAPTERS = {"wc_store"}
+def _adapter_wc_store(site, fetcher, robots=None):
+    """WooCommerce Store API (public: no keys, no scraping)."""
+    return fetch_store_products(site.base_url, fetcher, store=site.name)
 
 
-def collect_market(cfg: Config, fetcher, source_names: list[str]
+def _adapter_technolife(site, fetcher, robots=None):
+    """Product-page JSON-LD (see porter.technolife)."""
+    from .technolife import fetch_products
+
+    return fetch_products(site, fetcher, robots=robots)
+
+
+ADAPTERS = {"wc_store": _adapter_wc_store, "technolife": _adapter_technolife}
+
+
+def collect_market(cfg: Config, fetcher, source_names: list[str], robots=None
                    ) -> tuple[list[StoreProduct], dict]:
     """Read every configured source. Unknown adapters are reported, not fatal."""
     products: list[StoreProduct] = []
@@ -298,11 +314,17 @@ def collect_market(cfg: Config, fetcher, source_names: list[str]
     for name in source_names:
         site = cfg.site(name)
         mode = site.discovery.mode
-        if mode not in ADAPTERS:
-            meta[name] = {"skipped": f"adapter '{mode}' not implemented "
-                                     f"in this phase (wc_store only)"}
+        adapter = ADAPTERS.get(mode)
+        if adapter is None:
+            meta[name] = {"skipped": f"adapter '{mode}' is not supported "
+                                     f"(available: {', '.join(sorted(ADAPTERS))})"}
             continue
-        found, m = fetch_store_products(site.base_url, fetcher, store=name)
+        site_robots = robots if getattr(site, "respect_robots", True) else None
+        try:
+            found, m = adapter(site, fetcher, site_robots)
+        except Exception as exc:            # one bad source must not kill the run
+            meta[name] = {"errors": [f"{type(exc).__name__}: {exc}"]}
+            continue
         meta[name] = m
         products.extend(found)
     return products, meta
@@ -324,7 +346,9 @@ def run(cfg: Config, fetcher, apply: bool = False, limit: int | None = None,
     store.save_dest_products([p.to_row() for p in dest_products])
 
     source_names = sources if sources is not None else pcfg.sources
-    source_products, source_meta = collect_market(cfg, fetcher, source_names)
+    robots = RobotsCache(fetcher)
+    source_products, source_meta = collect_market(cfg, fetcher, source_names,
+                                                  robots=robots)
     market = build_market(source_products)
     items, stats = build_items(dest_products, market, source_products, pcfg,
                               fuzzy=fuzzy)
