@@ -134,9 +134,10 @@ def cmd_price_sync(args) -> int:
     fetcher = RequestsFetcher(rate_limit=0.5)
     report = run(cfg, fetcher, apply=args.apply, limit=args.limit,
                  policy=args.policy, sources=args.source,
-                 fuzzy=not args.no_fuzzy)
-    _dump({k: report[k] for k in ("kind", "policy", "apply", "market_models",
-                                  "source_products", "stats", "errors", "report")})
+                 fuzzy=not args.no_fuzzy, max_apply=args.max_apply)
+    _dump({k: report[k] for k in ("kind", "policy", "apply", "max_apply",
+                                  "market_models", "source_products", "stats",
+                                  "errors", "report")})
     if report.get("applied"):
         _dump({"applied": report["applied"]})
     if not args.apply:
@@ -214,6 +215,9 @@ def build_parser() -> argparse.ArgumentParser:
                     help="نام سایت منبع (چندبار قابل تکرار)")
     sp.add_argument("--no-fuzzy", action="store_true",
                     help="تطبیق فازی تیتر را خاموش کن")
+    sp.add_argument("--max-apply", type=int, default=None,
+                    help="حداکثر تعداد محصولی که در این اجرا واقعاً تغییر می‌کند "
+                         "(بقیه در گزارش deferred می‌شوند)")
 
     sp = add("chat", cmd_chat, "چت‌باکس وب را روی پورت بده")
     sp.add_argument("--host", default="127.0.0.1")

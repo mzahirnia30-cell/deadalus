@@ -145,6 +145,33 @@ def _resolve(root: Path, value: str, default: Path) -> Path:
     return p if p.is_absolute() else (root / p)
 
 
+def load_env_file(path: Path) -> dict[str, str]:
+    """Minimal ``.env`` reader (no dependency).
+
+    ``KEY=VALUE`` per line, ``#`` comments and surrounding quotes stripped.
+    Values are copied into ``os.environ`` **only when that variable is unset and
+    the value is non-empty**, so a real environment variable always wins and a
+    blank placeholder never shadows ``config.json``. Returns everything found.
+    """
+    found: dict[str, str] = {}
+    try:
+        text = path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return found
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip("'\"")
+        if not key:
+            continue
+        found[key] = value
+        if value and not os.environ.get(key):
+            os.environ[key] = value
+    return found
+
+
 def load_config(path: str | Path | None = None) -> Config:
     cfg_path = Path(path) if path else CONFIG_PATH
     if not cfg_path.exists():
@@ -152,6 +179,7 @@ def load_config(path: str | Path | None = None) -> Config:
             f"config not found: {cfg_path} — run `python -m porter init` first"
         )
     root = cfg_path.resolve().parent
+    load_env_file(root / ".env")     # secrets stay out of config.json
     raw = json.loads(cfg_path.read_text(encoding="utf-8"))
 
     sites: dict[str, SiteCfg] = {}

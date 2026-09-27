@@ -247,20 +247,33 @@ def _client_from_cfg(cfg: Config, client: WCClient | None) -> WCClient:
 
 
 def apply_items(cfg: Config, store: Store, items: list[dict], report: dict,
-                client: WCClient | None = None) -> dict:
-    """Push target prices. Only ``regular_price`` is ever written."""
+                client: WCClient | None = None,
+                max_apply: int | None = None) -> dict:
+    """Push target prices. Only ``regular_price`` is ever written.
+
+    ``max_apply`` caps how many products one run may touch (safety for the first
+    real run); the rest stay in the report as deferred.
+    """
     wc = _client_from_cfg(cfg, client)
-    done = {"changed": 0, "failed": 0}
-    for item in items:
-        if item["action"] != "change":
-            continue
+    done = {"changed": 0, "failed": 0, "deferred": 0}
+    planned = [item for item in items if item["action"] == "change"]
+    if max_apply is not None:
+        cap = max(0, int(max_apply))
+        for item in planned[cap:]:
+            item["applied"] = False
+            item["note"] = (item.get("note") or "") + " | deferred by max_apply"
+            done["deferred"] += 1
+        planned = planned[:cap]
+    for item in planned:
         try:
             wc.update_product(int(item["dest_id"]),
                               {"regular_price": fmt_price(item["target_price"])})
         except WCError as exc:
+            item["applied"] = False
             done["failed"] += 1
             report["errors"].append(f"update {item['dest_id']}: {exc}")
             continue
+        item["applied"] = True
         done["changed"] += 1
         store.record_price_change(
             dest_id=int(item["dest_id"]), model=item.get("model", ""),
@@ -333,7 +346,7 @@ def collect_market(cfg: Config, fetcher, source_names: list[str], robots=None
 def run(cfg: Config, fetcher, apply: bool = False, limit: int | None = None,
         policy: str | None = None, sources: list[str] | None = None,
         store: Store | None = None, client: WCClient | None = None,
-        fuzzy: bool = True) -> dict:
+        fuzzy: bool = True, max_apply: int | None = None) -> dict:
     started = _now()
     store = store or Store(cfg.store_path)
     pcfg: PriceSyncCfg = cfg.price_sync
@@ -355,6 +368,7 @@ def run(cfg: Config, fetcher, apply: bool = False, limit: int | None = None,
 
     report = {
         "kind": "price-sync", "policy": pcfg.policy, "apply": bool(apply),
+        "max_apply": max_apply,
         "started_at": started, "finished_at": _now(),
         "guards": {"min_change_percent": pcfg.min_change_percent,
                    "max_change_percent": pcfg.max_change_percent,
@@ -366,7 +380,8 @@ def run(cfg: Config, fetcher, apply: bool = False, limit: int | None = None,
     }
     if apply:
         try:
-            apply_items(cfg, store, items, report, client=client)
+            apply_items(cfg, store, items, report, client=client,
+                        max_apply=max_apply)
         except WCError as exc:
             report["errors"].append(str(exc))
     report_dir = _write_report(cfg, report)

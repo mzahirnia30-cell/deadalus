@@ -174,7 +174,7 @@ fine-tune محلی Qwen با QLoRA (زیرساخت `training/` در همین ر�
 ```bash
 python -m porter price-sync                        # dry-run: فقط گزارش JSON/CSV
 python -m porter price-sync --policy median --limit 50
-python -m porter price-sync --apply                # فقط regular_price را عوض می‌کند
+python -m porter price-sync --apply --max-apply 3   # فقط regular_price؛ حداکثر ۳ محصول
 ```
 
 - **منابع**: هر سایتی که در `config.json` تعریف شود — `discovery.mode = "wc_store"`
@@ -186,6 +186,8 @@ python -m porter price-sync --apply                # فقط regular_price را �
 - **گاردها**: `min_change_percent` (۰.۵٪)، `max_change_percent` (۳۰٪)، `round_to` (۱۰۰۰ تومان)
 - **تاریخچه**: mirror کاتالوگ در `dest_products`، هر تغییر در `price_changes`؛
   فقط `regular_price` نوشته می‌شود، پیش‌فرض dry-run است
+- **گارد اولین اجرا**: `--max-apply N` نهایتاً N محصول را در یک اجرا عوض می‌کند؛ بقیه در گزارش
+  `deferred` می‌شوند (`applied: {changed, failed, deferred}`)
 
 ### نتیجه‌ی اولین dry-run واقعی (۲۷ سپتامبر ۲۰۲۶)
 - مقصد: **۳۲۱ محصول** | منبع `delonghi-ir.com`: **۲۳۰ محصول** → ۱۸ مدل بازار
@@ -235,3 +237,46 @@ python -m porter price-sync --apply                # فقط regular_price را �
 - تطبیق فازی همچنان فقط `review` است و در `--apply` هیچ‌گاه اعمال نمی‌شود
 - `python -m pytest tests/ -q` → **۱۲۰ تست سبز** (شامل `tests/test_technolife.py` با fixture محلی، بدون شبکه)
 - قیمت سه محصولی که در گزارش «مجاز» بودند دوباره از Store API خوانده شد: **بدون تغییر** (dry-run خالص)
+
+### فاز ۴ — اولین نوشتن واقعی روی kitchens-update.ir
+
+**۱) `.env` واقعاً خوانده می‌شود.** `load_config()` فایل `.env` کنار `config.json` را می‌خواند
+(بدون هیچ dependency)، ولی فقط برای متغیرهایی که در محیط تعریف نشده‌اند و مقدارشان خالی نیست —
+یعنی متغیر محیطی واقعی همیشه برنده است و جای‌خالی‌ها `config.json` را سایه نمی‌کنند.
+دلیل اینکه `.env` کنار config خوانده می‌شود و نه کنار `os.getcwd()`: تست‌ها با config موقت هرگز
+کلیدهای واقعی ماشین را نمی‌بینند.
+
+**۲) ساختن کلید REST یک‌بار برای همیشه:**
+```bash
+python scripts/make_wc_key.py --probe    # لاگین + نشان دادن وضعیت، بدون هیچ نوشتنی
+python scripts/make_wc_key.py            # ساخت کلید read_write و نوشتنش در .env
+```
+- ووکامرس ۱۱ صفحهٔ کلیدها را با JS رندر می‌کند (فرم HTML وجود ندارد)؛ این اسکریپت همان
+  مسیری را می‌رود که خود پنل می‌رود: `admin-ajax.php` با اکشن `woocommerce_update_api_key`،
+  همراه با کوکی نشست مدیر، نانس صفحه و شناسهٔ کاربر از `/wp-json/wp/v2/users/me`
+- ووکامرس کلید/سکرت را **هش‌شده** ذخیره می‌کند؛ تنها لحظه‌ای که متن روشن وجود دارد همان پاسخ ساخت است،
+  برای همین اسکریپت آن را مستقیم در `.env` می‌نویسد و فقط شکل ماسک‌شده را چاپ می‌کند
+- اگر روزی کلید را در پنل باطل کردید، سکرت قدیمی قابل خواندن نیست — باید کلید تازه بسازید
+
+**۳) اولین apply واقعی (۲۷ سپتامبر ۲۰۲۶):**
+```bash
+python -m porter price-sync --apply --max-apply 3
+```
+- نتیجه: `applied: {changed: 3, failed: 0, deferred: 0}` — از ۳۲۱ محصول مقصد **فقط ۳ قیمت** عوض شد
+
+| محصول | قبل | بعد | تغییر | منابع |
+|---|---|---|---|---|
+| `ECAM630.55` | ۲۷۰,۰۰۰,۰۰۰ | ۳۴۵,۰۰۰,۰۰۰ | +۲۷.۸٪ | delonghi-ir |
+| `ECAM610.75` | ۲۱۵,۰۰۰,۰۰۰ | ۲۷۷,۵۰۰,۰۰۰ | +۲۹.۱٪ | delonghi-ir + delonghiiran |
+| `EPAM960.75` | ۴۴۰,۰۰۰,۰۰۰ | ۳۹۸,۳۵۵,۰۰۰ | −۹.۵٪ | delonghi-ir + delonghiiran |
+
+- صحت‌سنجی بعد از نوشتن: snapshot قیمت هر ۳۲۱ محصول قبل/بعد گرفته شد — **۳ تفاوت**، دقیقاً همان‌ها؛
+  ۳۱۸ محصول دیگر دست‌نخورده. جمع قیمت‌ها ۱۶.۶۹M تومان → ۱۶.۷۹M تومان
+- با REST API تأیید شد که فقط `regular_price` عوض شده؛ `sale_price` خالی، `status=publish` و
+  موجودی دست‌نخورده مانده‌اند
+- `price_changes` سه ردیف با قیمت قبلی/جدید و فهرست منابع ثبت کرد
+- `blocked` (۴۳) و `review` (۷) همچنان هیچ‌وقت خودکار نوشته نمی‌شوند
+
+> **امنیت**: رمز پنل فقط برای همین bootstrap لازم بود. بعد از ساخت کلید، رمز `amirmrs@gmail.com`
+> را عوض کنید و `WP_ADMIN_USER` / `WP_ADMIN_PASS` را از `.env` پاک کنید — اسکریپت بعد از این
+> نیازی به آن‌ها ندارد: sync روزمره فقط `WC_KEY`/`WC_SECRET` را می‌خواهد.

@@ -206,7 +206,7 @@ def test_run_apply_updates_only_regular_price(tmp_path):
 
     report = pricesync.run(cfg, fetcher, apply=True, store=store, client=client)
 
-    assert report["applied"] == {"changed": 1, "failed": 0}
+    assert report["applied"] == {"changed": 1, "failed": 0, "deferred": 0}
     puts = [c for c in transport.calls if c[0] == "PUT"]
     assert len(puts) == 1
     assert puts[0][3] == {"regular_price": "200000000"}   # regular_price only
@@ -215,6 +215,37 @@ def test_run_apply_updates_only_regular_price(tmp_path):
     assert history and history[0]["applied"] == 1
     assert history[0]["new_price"] == 200_000_000
     assert history[0]["sources"] == ["src"]
+
+
+def test_run_apply_max_apply_defers_the_rest(tmp_path):
+    from porter.store import Store
+    from porter.wcimport import WCClient
+    from tests.fake_wc import FakeWCTransport
+
+    cfg = _price_cfg(tmp_path)
+    store = Store(cfg.store_path)
+    fetcher = _fetcher(
+        [_store_item(55, "اسپرسو ساز دلونگی مدل ECAM 290.85", 180_000_000),
+         _store_item(66, "اسپرسو ساز دلونگی مدل ECAM 290.81", 100_000_000)],
+        [_store_item(50, "اسپرسو ساز دلونگی مدل ECAM 290.85", 200_000_000),
+         _store_item(51, "اسپرسو ساز دلونگی مدل ECAM 290.81", 120_000_000)])
+    transport = FakeWCTransport(
+        preexisting=[{"id": 55, "name": "a", "regular_price": "1"},
+                     {"id": 66, "name": "b", "regular_price": "1"}])
+    client = WCClient("https://dest.test/wp-json/wc/v3", "ck", "cs",
+                      transport=transport)
+
+    report = pricesync.run(cfg, fetcher, apply=True, store=store, client=client,
+                           max_apply=1)
+
+    assert report["stats"]["change"] == 2
+    assert report["applied"] == {"changed": 1, "failed": 0, "deferred": 1}
+    puts = [c for c in transport.calls if c[0] == "PUT"]
+    assert len(puts) == 1 and puts[0][1].endswith("/products/55")
+    assert transport.products[66]["regular_price"] == "1"   # untouched
+    assert len(store.price_changes()) == 1
+    deferred = [i for i in report["items"] if i.get("applied") is False]
+    assert deferred and "max_apply" in deferred[0]["note"]
 
 
 def test_run_apply_without_credentials_reports_error(tmp_path):
