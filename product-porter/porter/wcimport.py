@@ -159,10 +159,52 @@ def attrs_table(attributes: dict) -> str:
     return f"<h3>ویژگی‌ها</h3><table style='border-collapse:collapse'>{rows}</table>"
 
 
+def spec_short_html(product: Product) -> str:
+    """Destination-shaped spec HTML (``product-fields-item`` blocks).
+
+    The theme renders ``short_description`` as the spec list, so this is the
+    primary carrier — not a fallback. Prebuilt HTML (from the spectable tier)
+    wins; otherwise it is rebuilt from ordered ``spec_fields`` / attributes.
+    """
+    if product.short_description and "product-fields-item" in product.short_description:
+        return product.short_description
+    rows = list(product.spec_fields or []) or [
+        {"name": k, "value": v} for k, v in (product.attributes or {}).items()
+    ]
+    if rows:
+        from .extract import spec_short_description
+
+        return spec_short_description(rows)
+    return product.short_description or ""
+
+
+def inline_attributes(product: Product) -> list[dict]:
+    """Real WooCommerce ``attributes`` payload (visible, non-variation).
+
+    Inline ``options`` need no pre-created global attribute; the REST layer
+    stores them on the product and the bridge plugin renders the spec table.
+    """
+    out: list[dict] = []
+    for k, v in (product.attributes or {}).items():
+        name, value = str(k).strip(), str(v).strip()
+        if not name or not value:
+            continue
+        out.append({"name": name, "visible": True, "variation": False,
+                    "options": [value]})
+    return out
+
+
+def model_tag(product: Product) -> str:
+    from .wcstore import extract_models
+
+    models = extract_models(product.title or "")
+    return models[0] if models else ""
+
+
 def map_product(product: Product, cfg: DestinationCfg,
                 category_ids: dict[str, int] | None = None,
                 image_srcs: list[str] | None = None) -> dict:
-    """Canonical Product -> WC REST product payload."""
+    """Canonical Product -> WC REST product payload (full-spec)."""
     category_ids = category_ids or {}
     categories = []
     for name in product.categories:
@@ -191,14 +233,22 @@ def map_product(product: Product, cfg: DestinationCfg,
         meta.append({"key": f"porter_attr_{re.sub(r'[^\w]+', '_', str(k))[:40]}",
                      "value": str(v)})
 
+    if product.spec_fields:
+        meta.append({"key": "porter_spec",
+                     "value": json.dumps(product.spec_fields, ensure_ascii=False)[:4000]})
+
+    tags = [{"name": model_tag(product)}] if model_tag(product) else []
+
     return {
         "name": product.title,
         "type": "simple",
         "status": cfg.product_status,
         "sku": product.wc_sku(),
         "description": description,
-        "short_description": "",
+        "short_description": spec_short_html(product),
         "categories": categories,
+        "tags": tags,
+        "attributes": inline_attributes(product),
         "regular_price": fmt_price(price),
         "sale_price": fmt_price(product.sale_price) if product.sale_price is not None else "",
         "stock_status": "outofstock" if product.availability == "outofstock" else "instock",
@@ -210,7 +260,7 @@ def map_product(product: Product, cfg: DestinationCfg,
 
 DIFF_FIELDS = (
     "name", "regular_price", "sale_price", "stock_status", "status",
-    "description", "images",
+    "description", "short_description", "attributes", "tags", "images",
 )
 
 
@@ -223,6 +273,17 @@ def _meta_map(payload: dict) -> dict:
     return out
 
 
+def _norm_attrs(attrs) -> list[tuple[str, tuple[str, ...]]]:
+    """Attributes order-insensitively: [(name, options...)] sorted by name."""
+    out = []
+    for a in attrs or []:
+        if not isinstance(a, dict) or not a.get("name"):
+            continue
+        opts = a.get("options") or []
+        out.append((str(a["name"]), tuple(sorted(str(o) for o in opts))))
+    return sorted(out)
+
+
 def diff_payload(old: dict, new: dict) -> dict:
     out = {}
     for f in DIFF_FIELDS:
@@ -230,10 +291,18 @@ def diff_payload(old: dict, new: dict) -> dict:
         if f == "description":
             o = (o or "")[:300]
             n = (n or "")[:300]
+        elif f == "short_description":
+            o = (o or "")[:500]
+            n = (n or "")[:500]
         elif f == "categories":
             # ids are resolved at import time; compare shape, not resolved ids
             o = len(o or [])
             n = len(n or [])
+        elif f == "attributes":
+            o, n = _norm_attrs(o), _norm_attrs(n)
+        elif f == "tags":
+            o = sorted(str(t.get("name") or t) for t in (o or []) if t)
+            n = sorted(str(t.get("name") or t) for t in (n or []) if t)
         elif f == "images":
             # count + emptiness: uploaded media URLs differ from source URLs
             o_l, n_l = o or [], n or []

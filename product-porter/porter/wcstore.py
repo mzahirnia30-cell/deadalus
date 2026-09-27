@@ -34,6 +34,10 @@ class StoreProduct:
     categories: list[str] = field(default_factory=list)
     image: str = ""
     model: str = ""
+    short_description: str = ""
+    description: str = ""
+    attributes: dict = field(default_factory=dict)
+    spec_fields: list[dict] = field(default_factory=list)
 
     def to_row(self) -> dict:
         return {
@@ -99,6 +103,18 @@ def parse_store_product(item: dict, store: str = "") -> StoreProduct:
     cats = [c.get("name", "") for c in (item.get("categories") or [])
             if isinstance(c, dict) and c.get("name")]
     name = item.get("name") or ""
+    attrs: dict = {}
+    spec_rows: list[dict] = []
+    for attr in item.get("attributes") or []:
+        if not isinstance(attr, dict):
+            continue
+        label = str(attr.get("name") or attr.get("slug") or "").strip()
+        terms = attr.get("terms") or []
+        value = ", ".join(str(t.get("name") or "") for t in terms
+                          if isinstance(t, dict) and t.get("name")).strip()
+        if label and value:
+            attrs[label] = value
+            spec_rows.append({"name": label, "value": value})
     return StoreProduct(
         store=store,
         id=int(item.get("id") or 0),
@@ -112,7 +128,34 @@ def parse_store_product(item: dict, store: str = "") -> StoreProduct:
         categories=cats,
         image=first_image,
         model=primary_model(name),
+        short_description=str(item.get("short_description") or ""),
+        description=str(item.get("description") or ""),
+        attributes=attrs,
+        spec_fields=spec_rows,
     )
+
+
+def fetch_store_product(base_url: str, fetcher, product_id: int, store: str = "",
+                        store_api: str = STORE_API) -> StoreProduct | None:
+    """Read one product with full detail (description/short_description/attributes).
+
+    Catalog pages are summary-shaped; the single-product endpoint carries the
+    full body the fullspec importer needs. Never raises for HTTP issues.
+    """
+    url = f"{base_url.rstrip('/')}{store_api}/{int(product_id)}"
+    try:
+        resp = fetcher.get(url)
+    except Exception:
+        return None
+    if not resp.ok:
+        return None
+    try:
+        item = json.loads(resp.text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(item, dict) or not item.get("name"):
+        return None
+    return parse_store_product(item, store)
 
 
 def fetch_store_products(base_url: str, fetcher, store: str = "",

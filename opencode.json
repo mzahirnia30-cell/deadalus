@@ -54,6 +54,15 @@
       ],
       "enabled": true
     },
+    "product-porter-mcp": {
+      "type": "local",
+      "command": [
+        "cmd",
+        "/c",
+        "C:\\Users\\Mohammadamain\\Desktop\\deadalus\\product-porter\\mcp\\run.bat"
+      ],
+      "enabled": true
+    },
     "scale-aware-mcp": {
       "type": "local",
       "command": [

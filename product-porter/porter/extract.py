@@ -1,8 +1,14 @@
-"""Tiered product extraction: JSON-LD -> embedded JSON -> learned selectors -> LLM.
+"""Tiered product extraction: JSON-LD -> embedded JSON -> spec tables -> selectors -> LLM.
 
 Each tier fills the fields it can; the first tier to produce a non-empty value
 wins for that field. Selector statistics are recorded on *every* run (even when
 a higher tier won) so profiles keep learning.
+
+The spec-table tier reads structured spec blocks that JSON-LD never carries:
+WooCommerce ``shop_attributes`` tables, the destination's ``product-fields-item``
+div blocks, Elementor/Woodmart feature lists and ``<dl>`` definition lists.
+Rows become ordered ``spec_fields`` ([{name, value}]) plus a merged ``attributes``
+dict, and the destination short-description HTML is rebuilt from them.
 """
 
 from __future__ import annotations
@@ -14,10 +20,10 @@ from dataclasses import dataclass, field
 from . import css
 from .normalize import html_to_text
 
-TIERS = ("jsonld", "embedded", "selectors", "llm")
+TIERS = ("jsonld", "embedded", "spectable", "selectors", "llm")
 
 SINGLE_FIELDS = (
-    "title", "price", "sale_price", "description", "categories",
+    "title", "price", "sale_price", "description", "short_description", "categories",
     "brand", "availability", "rating", "review_count", "sku", "currency",
 )
 
@@ -306,6 +312,121 @@ def from_embedded(tree) -> dict:
     return {}
 
 
+# ---------------------------------------------------------- spec-table tier
+
+# Row-shaped selectors, tried in order. Each match yields (name, value) text.
+_SPEC_ROW_XPATHS = (
+    # WooCommerce default attributes table
+    '//table[contains(@class,"shop_attributes")]//tr',
+    # destination theme spec blocks (see wp-plugin/kilo-spec-bridge/SITE-MAP.md)
+    '//*[contains(@class,"product-fields-item")]',
+    # generic definition lists
+    '//dl',
+    # two-column spec tables (first cell = name, second = value)
+    '//table[contains(@class,"spec") or contains(@class,"attribute")'
+    ' or contains(@class,"feature") or contains(@class,"characteristic")]//tr',
+)
+
+
+def _clean_cell(text: str) -> str:
+    return re.sub(r"\s+", " ", html_to_text(text or "")).strip()
+
+
+def _row_from_tr(tr) -> tuple[str, str] | None:
+    cells = tr.xpath('./th|./td')
+    if len(cells) < 2:
+        return None
+    name = _clean_cell(cells[0].text_content())
+    value = _clean_cell(" ".join(c.text_content() for c in cells[1:]))
+    if not name or not value or len(name) > 120 or len(value) > 500:
+        return None
+    return name, value
+
+
+def _row_from_fields_item(node) -> tuple[str, str] | None:
+    name_el = node.xpath('.//*[contains(@class,"product-fields-item-name")]')
+    value_el = node.xpath('.//*[contains(@class,"product-fields-item-value")]')
+    if name_el and value_el:
+        name = _clean_cell(name_el[0].text_content())
+        value = _clean_cell(value_el[0].text_content())
+        if name and value and len(name) <= 120 and len(value) <= 500:
+            return name, value
+    return None
+
+
+def _rows_from_dl(dl) -> list[tuple[str, str]]:
+    out: list[tuple[str, str]] = []
+    dts = dl.xpath('./dt')
+    dds = dl.xpath('./dd')
+    for dt, dd in zip(dts, dds):
+        name, value = _clean_cell(dt.text_content()), _clean_cell(dd.text_content())
+        if name and value and len(name) <= 120 and len(value) <= 500:
+            out.append((name, value))
+    return out
+
+
+def spec_rows(tree) -> list[tuple[str, str]]:
+    """Ordered, deduped (name, value) spec rows from every known block shape."""
+    out: list[tuple[str, str]] = []
+    seen: set[str] = set()
+    for xpath in _SPEC_ROW_XPATHS:
+        try:
+            nodes = tree.xpath(xpath)
+        except Exception:
+            continue
+        for node in nodes:
+            tag = (getattr(node, "tag", "") or "").lower()
+            if "product-fields-item" in (node.get("class") or ""):
+                row = _row_from_fields_item(node)
+                rows = [row] if row else []
+            elif tag == "dl":
+                rows = _rows_from_dl(node)
+            else:
+                row = _row_from_tr(node)
+                rows = [row] if row else []
+            for row in rows:
+                if row is None:
+                    continue
+                key = row[0].lower()
+                if key not in seen:
+                    seen.add(key)
+                    out.append(row)
+    return out
+
+
+def spec_short_description(rows: list[tuple[str, str]] | list[dict]) -> str:
+    """Rebuild the destination's ``product-fields-item`` spec HTML from rows."""
+    from html import escape as _escape
+
+    norm: list[tuple[str, str]] = []
+    for r in rows or []:
+        if isinstance(r, dict):
+            name, value = str(r.get("name") or ""), str(r.get("value") or "")
+        else:
+            name, value = str(r[0]), str(r[1])
+        if name.strip() and value.strip():
+            norm.append((name.strip(), value.strip()))
+    parts = [
+        '<div class="product-fields-item">'
+        f'<div class="product-fields-item-name">{_escape(n)}</div>'
+        f'<div class="product-fields-item-value">{_escape(v)}</div>'
+        "</div>"
+        for n, v in norm
+    ]
+    return "\n".join(parts)
+
+
+def from_spectable(tree) -> dict:
+    rows = spec_rows(tree)
+    if not rows:
+        return {}
+    return {
+        "spec_fields": [{"name": n, "value": v} for n, v in rows],
+        "attributes": {n: v for n, v in rows},
+        "short_description": spec_short_description(rows),
+    }
+
+
 # ------------------------------------------------------------- selector tier
 
 def _node_value(node, attr: str, multi: bool = False):
@@ -417,11 +538,23 @@ def _merge(merged: dict, sources: dict, new: dict, tier: str) -> None:
         if k not in merged or merged[k] in (None, "", [], {}):
             merged[k] = v
             sources[k] = tier
+        elif k == "attributes" and isinstance(merged[k], dict) and isinstance(v, dict):
+            # spec-table rows enrich JSON-LD additionalProperty instead of losing
+            for ak, av in v.items():
+                merged[k].setdefault(ak, av)
+
+
+def _merge_spec_fields(merged: dict, sources: dict, new: dict, tier: str) -> None:
+    rows = new.get("spec_fields") or []
+    if rows and not merged.get("spec_fields"):
+        merged["spec_fields"] = rows
+        sources["spec_fields"] = tier
+    _merge(merged, sources, {k: v for k, v in new.items() if k != "spec_fields"}, tier)
 
 
 def extract(html_text: str, url: str = "", profile: dict | None = None,
             llm_cfg=None) -> Extraction:
-    """Run all four tiers and return the merged extraction result."""
+    """Run all five tiers and return the merged extraction result."""
     from lxml import html as lxml_html
 
     profile = profile or {"selectors": {}, "attr_hints": {}}
@@ -434,12 +567,13 @@ def extract(html_text: str, url: str = "", profile: dict | None = None,
     result = Extraction()
     _merge(result.fields, result.sources, from_jsonld(tree), "jsonld")
     _merge(result.fields, result.sources, from_embedded(tree), "embedded")
+    _merge_spec_fields(result.fields, result.sources, from_spectable(tree), "spectable")
     sel_fields, sel_stats, sel_issues = from_selectors(tree, profile)
     result.selector_stats = sel_stats
     result.issues.extend(sel_issues)
     _merge(result.fields, result.sources, sel_fields, "selectors")
 
-    missing = [k for k in ("title", "price", "images", "description", "brand")
+    missing = [k for k in ("title", "price", "images", "description", "short_description", "brand")
                if result.fields.get(k) in (None, "", [], {})]
     if missing and llm_cfg is not None and getattr(llm_cfg, "enabled", False):
         llm_fields = from_llm(html_text, missing, llm_cfg)

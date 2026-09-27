@@ -280,3 +280,43 @@ python -m porter price-sync --apply --max-apply 3
 > **امنیت**: رمز پنل فقط برای همین bootstrap لازم بود. بعد از ساخت کلید، رمز `amirmrs@gmail.com`
 > را عوض کنید و `WP_ADMIN_USER` / `WP_ADMIN_PASS` را از `.env` پاک کنید — اسکریپت بعد از این
 > نیازی به آن‌ها ندارد: sync روزمره فقط `WC_KEY`/`WC_SECRET` را می‌خواهد.
+
+### فاز ۵ — محصول full-spec + پلاگین Kilo Spec Bridge + MCP + اسکیل
+
+**یافته فاز A (خواندنی واقعی):** مقصد ۳۲۱ محصول `simple/publish` با `attributes=[]` همیشه‌خالی،
+`sku` خالی، `tags=[]`؛ **`short_description` همان بلوک spec مقصد است**
+(`product-fields-item` divها) و `description` معرفی فارسی است. منبع delonghi-ir در Store API
+`images/categories` خالی و `description=""` دارد — پس فقط title/price/availability از آن قابل اتکاست
+و spec باید از صفحه HTML (tier جدید) یا Kilo بیاید.
+
+**تغییرات ایجنت (۱۸ تست جدید، مجموع ۱۴۳ سبز + دمو e2e پاس):**
+
+- `porter/extract.py` — tier پنجم `spectable`: جدول `shop_attributes`، بلوک‌های
+  `product-fields-item` مقصد (SITE-MAP)، `<dl>` و جدول‌های spec؛ خروجی `spec_fields`
+  مرتب + `attributes` ادغام‌شده (مقادیر JSON-LD بازنویسی نمی‌شوند) + بازسازی HTML کوتاه مقصد
+- `porter/model.py` + `porter/normalize.py` — فیلدهای `short_description` و `spec_fields`
+  روی `Product`؛ short پیش‌فرض = پاراگراف اول description
+- `porter/wcstore.py` — `parse_store_product` حالا `attributes/terms` + توضیحات تکی محصول را
+  می‌خواند؛ `fetch_store_product(id)` جدید برای بدنه کامل (هرگز raise نمی‌کند)
+- `porter/wcimport.py` — `map_product` full-spec: `short_description` = HTML spec مقصد،
+  `attributes` واقعی ووکامرس (inline options، بدون نیاز به attribute سراسری)، تگ مدل
+  (`ECAM320.60`)، متای `porter_spec`؛ `diff_payload` هر چهار فیلد جدید را ردیابی می‌کند
+- `porter/kilo.py` — غنی‌سازی gateway کیلو (`PORTER_LLM_*`، endpoint سازگار OpenAI
+  `/chat/completions`) با کش SQLite `spec_cache` (هر spec یک‌بار)؛ مقادیر rule-based همیشه برنده‌اند،
+  gateway فقط جاهای خالی را پر می‌کند؛ هر خطای شبکه = `{}` و ادامه بدون توقف
+
+**فولدر مخصوص جدید:**
+
+- `wp-plugin/kilo-spec-bridge/` — پلاگین وردپرس: `kilo-spec-bridge.php`،
+  `includes/render-spec.php` (شورت‌کد `[kilo_spec]` + نمایش خودکار بعد از توضیح کوتاه؛ ترتیب:
+  attributes واقعی ← `porter_spec` ← `porter_attr_*`)، `includes/enrich.php` (متاباکس صف
+  غنی‌سازی `_kilo_enrich_state=queued` — **پلاگین قیمت نمی‌نویسد**)، `assets/spec.css`،
+  `README.txt`، `SITE-MAP.md` (نگاشت ساختار واقعی مقصد/منابع)
+- `mcp/server.py` + `run.bat` — سرور `product-porter-mcp` با ۸ ابزار
+  (`porter_status/extract_models/price_report/dry_run/price_dry_run`
+  فقط‌خواندنی + `import_apply/price_apply` capped + `enrich_spec` کش‌شده)؛ ثبت‌شده در `opencode.json`
+- `.agents/skills/product-fullspec/SKILL.md` — اسکیل: پایپ‌لاین ۶‌مرحله‌ای + ابزارهای MCP + گاردها
+
+**تأییدها (بدون هیچ نوشتنی روی سایت):** `pytest tests/ → 143 passed`، ابزارهای MCP مستقیم
+فراخوانی شدند (`porter_extract_models(ECAM310.80.SB) → ECAM310.80`، `porter_status → dest=321`)،
+دموی e2e پاس است.

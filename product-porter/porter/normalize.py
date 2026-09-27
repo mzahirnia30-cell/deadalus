@@ -144,6 +144,20 @@ def normalize(raw: dict, site_name: str, base_url: str, source_url: str,
         or default_currency
     )
     description = html_to_text(raw.get("description", ""))
+    short_description = (raw.get("short_description") or "").strip()
+    if not short_description:
+        # first paragraph of the description becomes the short one
+        paras = [p.strip() for p in re.split(r"\n\s*\n", description) if p.strip()]
+        short_description = paras[0] if paras else ""
+    spec_rows = raw.get("spec_fields") or []
+    if isinstance(spec_rows, dict):
+        spec_rows = [{"name": k, "value": v} for k, v in spec_rows.items()]
+    spec_rows = [r for r in spec_rows
+                 if isinstance(r, dict) and r.get("name") and r.get("value")]
+    if spec_rows and not short_description:
+        from .extract import spec_short_description
+
+        short_description = spec_short_description(spec_rows)
     rating = to_number(raw.get("rating"))
     reviews = to_number(raw.get("review_count"))
     attributes = raw.get("attributes") or {}
@@ -161,8 +175,10 @@ def normalize(raw: dict, site_name: str, base_url: str, source_url: str,
         currency=currency,
         images=clean_images(raw.get("images"), base_url),
         description=description,
+        short_description=short_description[:2000],
         categories=split_categories(raw.get("categories")),
         attributes={str(k): str(v) for k, v in attributes.items() if v not in (None, "")},
+        spec_fields=spec_rows,
         availability=norm_availability(raw.get("availability")),
         rating=rating,
         review_count=int(reviews) if reviews is not None else None,

@@ -7,7 +7,7 @@ import json
 import time
 from dataclasses import dataclass, field, fields
 
-KEY_FIELDS = ("title", "price", "images", "description", "brand")
+KEY_FIELDS = ("title", "price", "images", "description", "brand", "short_description")
 
 
 def _now() -> str:
@@ -26,8 +26,10 @@ class Product:
     currency: str = ""
     images: list[str] = field(default_factory=list)
     description: str = ""
+    short_description: str = ""
     categories: list[str] = field(default_factory=list)
     attributes: dict = field(default_factory=dict)
+    spec_fields: list[dict] = field(default_factory=list)  # [{name, value}] ordered spec rows
     availability: str = ""  # instock | outofstock | ""
     rating: float | None = None
     review_count: int | None = None
