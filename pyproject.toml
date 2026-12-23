@@ -17,7 +17,7 @@ dev = [
   "mypy>=1.10,<2",
   "pytest>=8,<9",
   "pytest-cov>=5,<7",
-  "ruff>=0.4,<1",
+  "ruff==0.17.8",  # pinned: CI and local runs must format identically
   "types-jsonschema>=4.21,<5",
 ]
 
