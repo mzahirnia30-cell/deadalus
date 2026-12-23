@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        working-directory: apps/daedalus-studio
+        run: npm ci
+
+      - name: Typecheck
+        working-directory: apps/daedalus-studio
+        run: npm run typecheck
+
+      - name: Build + package (NSIS + portable)
+        working-directory: apps/daedalus-studio
+        run: npm run dist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Checksums
+        working-directory: apps/daedalus-studio/release
+        run: |
+          Get-FileHash *.exe, *.blockmap, latest.yml |
+            ForEach-Object { "$($_.Hash.ToLower())  $($_.Path | Split-Path -Leaf)" } |
+            Set-Content SHA256SUMS.txt
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: DAEDALUS Studio ${{ github.ref_name }}
+          body_path: docs/RELEASE-NOTES-1.17.0.md
+          files: |
+            apps/daedalus-studio/release/*.exe
+            apps/daedalus-studio/release/*.blockmap
+            apps/daedalus-studio/release/latest.yml
+            apps/daedalus-studio/release/SHA256SUMS.txt

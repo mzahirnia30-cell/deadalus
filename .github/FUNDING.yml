@@ -1,0 +1,10 @@
+# Sponsor DAEDALUS — the button appears at the top-right of the repo page.
+# Enable it once: Settings → General → Features → Sponsorships.
+# GitHub Sponsors payouts need a supported region + Stripe Connect (see
+# docs/GITHUB-PROPOSAL.md). Ko-fi / Buy Me a Coffee are region-free
+# alternatives — uncomment and fill the handles when created.
+github: mzahirnia30-cell
+# ko_fi: your-ko-fi-handle
+# buy_me_a_coffee: your-bmc-handle
+custom:
+  - "https://github.com/mzahirnia30-cell/Deadalus/releases"
