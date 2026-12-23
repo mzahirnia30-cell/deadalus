@@ -1,0 +1,1175 @@
+{
+ "schema": 1,
+ "generated_at": "2026-09-30T17:35:35",
+ "vantage": "desktop",
+ "raw": "raw-20260930-173102.json + raw-20260930-173520.json",
+ "accepted": [
+  "pollinations",
+  "kilo"
+ ],
+ "counts": {
+  "accept": 2,
+  "key_required": 12,
+  "reject": 12
+ },
+ "providers": [
+  {
+   "id": "pollinations",
+   "label": "Pollinations (رایگان، بدون کلید)",
+   "type": "openai",
+   "base_url": "https://text.pollinations.ai/openai",
+   "chat_path": "",
+   "catalog_url": "https://text.pollinations.ai/models",
+   "models": [
+    "openai-fast"
+   ],
+   "dead_models": [
+    "openai"
+   ],
+   "free_kind": "keyless",
+   "quotas": "tier: anonymous — بدون ثبت‌نام؛ سهمیهٔ لحظه‌ای قابل اتمام (HTTP 402)",
+   "signup_url": "",
+   "verdict": "accept",
+   "access": "keyless",
+   "code": "keyless_ok",
+   "reason": "بدون کلید پاسخ متنی داد (HTTP 200) — وارد زنجیرهٔ خودکار می‌شود",
+   "notes": [
+    "base_url خودش endpoint چت است؛ chat_path باید خالی بماند"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "pending",
+    "protocol": "accept",
+    "model_liveness": "accept",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:13",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 1,
+    "keyless_http": 200,
+    "keyless_ms": 939,
+    "keyed_http": null,
+    "catalog_sample": [
+     "openai-fast"
+    ]
+   }
+  },
+  {
+   "id": "kilo",
+   "label": "Kilo Gateway",
+   "type": "openai",
+   "base_url": "https://api.kilo.ai/api/gateway",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.kilo.ai/api/gateway/models",
+   "models": [
+    "kilo-auto/free"
+   ],
+   "dead_models": [
+    "kilo-auto/efficient"
+   ],
+   "free_kind": "keyless",
+   "quotas": "مدل‌های :free بدون ثبت‌نام؛ روتینگ توسط خود گیت‌وی",
+   "signup_url": "",
+   "verdict": "accept",
+   "access": "keyless",
+   "code": "keyless_ok",
+   "reason": "بدون کلید پاسخ متنی داد (HTTP 200) — وارد زنجیرهٔ خودکار می‌شود",
+   "notes": [
+    "kilo-auto یک id پولی است و 401 PAID_MODEL_AUTH_REQUIRED می‌دهد — هرگز به‌عنوان پیش‌فرض ست نشود",
+    "از IP سرور ایران 403 می‌شود؛ از دسکتاپ 200"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "pending",
+    "protocol": "accept",
+    "model_liveness": "accept",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:15",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 0,
+    "keyless_http": 200,
+    "keyless_ms": 2269,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "groq",
+   "label": "Groq (رایگان ۱۰۰۰ درخواست/روز)",
+   "type": "openai",
+   "base_url": "https://api.groq.com/openai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.groq.com/openai/v1/models",
+   "models": [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "dead_models": [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۳۰ rpm · ۱۰۰۰ درخواست و ۲۰۰٬۰۰۰ توکن در روز",
+   "signup_url": "https://console.groq.com",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:20",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 866,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "gemini",
+   "label": "Google Gemini (رایگان ۱۵۰۰/روز)",
+   "type": "openai",
+   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://generativelanguage.googleapis.com/v1beta/openai/models",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite"
+   ],
+   "dead_models": [
+    "gemini-3.7-flash",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۱۵ rpm · ۱۵۰۰ درخواست در روز — کلید با ایمیل، بدون کارت",
+   "signup_url": "https://aistudio.google.com",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [
+    "مسیر کاتالوگ بدون کلید 404 می‌دهد؛ معیار درست، چت با کلید است"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:22",
+    "vantage": "desktop",
+    "catalog_http": 404,
+    "catalog_count": 0,
+    "keyless_http": 400,
+    "keyless_ms": 854,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "openrouter",
+   "label": "OpenRouter (مدل‌های :free)",
+   "type": "openai",
+   "base_url": "https://openrouter.ai/api/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://openrouter.ai/api/v1/models",
+   "models": [
+    "qwen/qwen3.8-27b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-31b-it:free",
+    "openrouter/free"
+   ],
+   "dead_models": [
+    "qwen/qwen3.8-27b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-31b-it:free",
+    "openrouter/free"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۵۰ درخواست/روز (پس از یک‌بار شارژ ۱۰ دلاری: ۱۰۰۰/روز)",
+   "signup_url": "https://openrouter.ai/keys",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [
+    "کاتالوگ بدون کلید باز است و مدل‌های صفر-قیمت را با pricing=0 معرفی می‌کند"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:24",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 785,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "nvidia",
+   "label": "NVIDIA NIM (رایگان – تا ۴۰ rpm)",
+   "type": "openai",
+   "base_url": "https://integrate.api.nvidia.com/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://integrate.api.nvidia.com/v1/models",
+   "models": [
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3-super-120b-a12b",
+    "openai/gpt-oss-20b",
+    "moonshotai/kimi-k3",
+    "google/gemma-4-31b-it"
+   ],
+   "dead_models": [
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "nvidia/nemotron-3-super-120b-a12b",
+    "openai/gpt-oss-20b",
+    "moonshotai/kimi-k3",
+    "google/gemma-4-31b-it"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "تا ۴۰ درخواست در دقیقه — فقط تأیید شمارهٔ تلفن",
+   "signup_url": "https://build.nvidia.com",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [
+    "کاتالوگ بدون کلید باز است ولی چت کلید می‌خواهد (۴۰۱ روی مدل زنده)",
+    "مدل‌ها سریع EOL می‌شوند — ۴۱۰ Gone روی id مرده، مدل زنده ۴۰۱ می‌دهد؛ نردبان از کاتالوگ زنده به‌روز شود"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:27",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 81,
+    "keyless_http": 401,
+    "keyless_ms": 909,
+    "keyed_http": null,
+    "catalog_sample": [
+     "01-ai/yi-large",
+     "adept/fuyu-8b",
+     "ai21labs/jamba-1.5-large-instruct",
+     "aisingapore/sea-lion-7b-instruct",
+     "bigcode/starcoder2-15b",
+     "databricks/dbrx-instruct",
+     "deepseek-ai/deepseek-coder-6.7b-instruct",
+     "deepseek-ai/deepseek-v4.1-flash"
+    ]
+   }
+  },
+  {
+   "id": "sambanova",
+   "label": "SambaNova (رایگان)",
+   "type": "openai",
+   "base_url": "https://api.sambanova.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.sambanova.ai/v1/models",
+   "models": [
+    "gpt-oss-120b",
+    "DeepSeek-V3.2",
+    "MiniMax-M3"
+   ],
+   "dead_models": [
+    "gpt-oss-120b",
+    "DeepSeek-V3.2",
+    "MiniMax-M3"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ روزانهٔ رایگان",
+   "signup_url": "https://cloud.sambanova.ai",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:29",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 7,
+    "keyless_http": 401,
+    "keyless_ms": 968,
+    "keyed_http": null,
+    "catalog_sample": [
+     "DeepSeek-V3.1",
+     "DeepSeek-V3.2",
+     "Meta-Llama-3.3-70B-Instruct",
+     "MiniMax-M2.7",
+     "MiniMax-M3",
+     "gemma-4-31B-it",
+     "gpt-oss-120b"
+    ]
+   }
+  },
+  {
+   "id": "cloudflare",
+   "label": "Cloudflare Workers AI (روزانه رایگان)",
+   "type": "openai",
+   "base_url": "https://api.cloudflare.com/client/v4/accounts/REPLACE_ACCOUNT_ID/ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "",
+   "models": [
+    "@cf/openai/gpt-oss-120b",
+    "@cf/openai/gpt-oss-20b",
+    "@cf/zai-org/glm-4.7-flash"
+   ],
+   "dead_models": [
+    "@cf/openai/gpt-oss-120b",
+    "@cf/openai/gpt-oss-20b",
+    "@cf/zai-org/glm-4.7-flash"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۱۰٬۰۰۰ neuron در روز",
+   "signup_url": "https://dash.cloudflare.com",
+   "verdict": "reject",
+   "access": "none",
+   "code": "needs_config",
+   "reason": "آدرس/شناسهٔ حساب جایگزین نشده (placeholder در base_url) — تا پیکربندی نشود قابل استفاده نیست",
+   "notes": [
+    "Account ID داخل URL می‌آید؛ بدون آن قابل پروب نیست"
+   ],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:32",
+    "vantage": "desktop",
+    "catalog_http": 0,
+    "catalog_count": 0,
+    "keyless_http": 404,
+    "keyless_ms": 724,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "mistral",
+   "label": "Mistral (Free / Labs)",
+   "type": "openai",
+   "base_url": "https://api.mistral.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.mistral.ai/v1/models",
+   "models": [
+    "mistral-small-latest",
+    "open-mistral-nemo",
+    "codestral-latest"
+   ],
+   "dead_models": [
+    "mistral-small-latest",
+    "open-mistral-nemo",
+    "codestral-latest"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "حالت Free + مدل‌های labs-",
+   "signup_url": "https://console.mistral.ai",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:33",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 869,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "llm7",
+   "label": "LLM7 (کلید رایگان)",
+   "type": "openai",
+   "base_url": "https://api.llm7.io/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.llm7.io/v1/models",
+   "models": [
+    "DeepSeek-V4-Flash-0731",
+    "DeepSeek-V4.1-Flash",
+    "Inkling-Small"
+   ],
+   "dead_models": [
+    "DeepSeek-V4-Flash-0731",
+    "DeepSeek-V4.1-Flash",
+    "Inkling-Small"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ اجتماعی — محدودیت «درخواست هم‌زمان» روی بی‌کلید (۴۲۹ با retry_after)",
+   "signup_url": "https://llm7.io",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "سهمیهٔ بی‌کلید قابل اتکا نیست (۴۰۲/۴۲۹) — با کلید رایگان وارد زنجیره می‌شود",
+   "notes": [
+    "کاتالوگ ۶۵ مدلی بدون کلید باز است ولی چت بی‌کلید عمدتاً ۴۰۱ می‌دهد و همان یک مدل هم ۴۲۹ می‌گیرد — به‌عنوان بی‌کلید قابل اتکا نیست",
+    "روی سرور ریلِی با کلید رایگان بهتر جواب می‌دهد"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:36",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 65,
+    "keyless_http": 503,
+    "keyless_ms": 921,
+    "keyed_http": null,
+    "catalog_sample": [
+     "DeepSeek-V4-Flash-0731",
+     "DeepSeek-V4.1-Flash",
+     "Inkling",
+     "Inkling-Small",
+     "L3-8B-Lunaris-v1-Turbo",
+     "Voxtral-Mini-3B-2507",
+     "Voxtral-Small-24B-2507",
+     "anthropic/claude-haiku-4-5"
+    ]
+   }
+  },
+  {
+   "id": "huggingface",
+   "label": "HuggingFace Router (اعتبار رایگان ماهانه)",
+   "type": "openai",
+   "base_url": "https://router.huggingface.co/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://router.huggingface.co/v1/models",
+   "models": [
+    "Qwen/Qwen3.8-27B",
+    "zai-org/GLM-5.3-Flash",
+    "moonshotai/Kimi-K3"
+   ],
+   "dead_models": [
+    "Qwen/Qwen3.8-27B",
+    "zai-org/GLM-5.3-Flash",
+    "moonshotai/Kimi-K3"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "اعتبار استنتاج ماهانهٔ رایگان",
+   "signup_url": "https://huggingface.co/settings/tokens",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:38",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 134,
+    "keyless_http": 401,
+    "keyless_ms": 720,
+    "keyed_http": null,
+    "catalog_sample": [
+     "Qwen/Qwen3.8-27B",
+     "deepseek-ai/DeepSeek-V4.1-Flash",
+     "zai-org/GLM-5.3",
+     "zai-org/GLM-5.3-Flash",
+     "google/gemma-4-31B-it",
+     "moonshotai/Kimi-K3",
+     "meta-llama/Llama-3.1-8B-Instruct",
+     "Qwen/Qwen3.5-9B"
+    ]
+   }
+  },
+  {
+   "id": "chutes",
+   "label": "Chutes (سهمیهٔ رایگان)",
+   "type": "openai",
+   "base_url": "https://llm.chutes.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://llm.chutes.ai/v1/models",
+   "models": [
+    "deepseek-ai/DeepSeek-V3.2-TEE",
+    "zai-org/GLM-5.2-TEE"
+   ],
+   "dead_models": [
+    "deepseek-ai/DeepSeek-V3.2-TEE",
+    "zai-org/GLM-5.2-TEE"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ روزانه",
+   "signup_url": "https://chutes.ai",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "سهمیهٔ بی‌کلید قابل اتکا نیست (۴۰۲/۴۲۹) — با کلید رایگان وارد زنجیره می‌شود",
+   "notes": [
+    "از IP سرور ایران 403 — ردیف بلاک جغرافیایی"
+   ],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:41",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 14,
+    "keyless_http": 429,
+    "keyless_ms": 1798,
+    "keyed_http": null,
+    "catalog_sample": [
+     "google/gemma-4-31B-turbo-TEE",
+     "deepseek-ai/DeepSeek-V3.2-TEE",
+     "Qwen/Qwen3.8-27B-TEE",
+     "Qwen/Qwen3.5-397B-A17B-TEE",
+     "zai-org/GLM-5.1-TEE",
+     "Qwen/Qwen3.6-27B-TEE",
+     "zai-org/GLM-5.2-TEE",
+     "moonshotai/Kimi-K2.6-TEE"
+    ]
+   }
+  },
+  {
+   "id": "zai",
+   "label": "Z.ai GLM (مدل‌های Flash رایگان)",
+   "type": "openai",
+   "base_url": "https://api.z.ai/api/paas/v4",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.z.ai/api/paas/v4/models",
+   "models": [
+    "glm-4.7-flash",
+    "glm-5.3-flash"
+   ],
+   "dead_models": [
+    "glm-4.7-flash",
+    "glm-5.3-flash"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "مدل‌های Flash",
+   "signup_url": "https://z.ai",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:44",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 959,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "ollama-cloud",
+   "label": "Ollama Cloud (اعتبار رایگان ماهانه)",
+   "type": "openai",
+   "base_url": "https://api.ollama.com/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.ollama.com/v1/models",
+   "models": [
+    "gpt-oss:20b",
+    "qwen3.5:397b"
+   ],
+   "dead_models": [
+    "gpt-oss:20b",
+    "qwen3.5:397b"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "اعتبار ماهانه روی مدل‌های starter",
+   "signup_url": "https://ollama.com",
+   "verdict": "reject",
+   "access": "none",
+   "code": "no_free_path",
+   "reason": "مسیر رایگانی پیدا نشد (کد آخر: 405) — برای بازبینی دستی علامت خورد",
+   "notes": [
+    "کاتالوگ از این شبکه 301 ریدایرکت می‌شود"
+   ],
+   "reviews": {
+    "reachability": "reject",
+    "free_tier": "pending",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:47",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 17,
+    "keyless_http": 405,
+    "keyless_ms": 1448,
+    "keyed_http": null,
+    "catalog_sample": [
+     "gpt-oss:20b",
+     "glm-5.3",
+     "glm-5.3-flash",
+     "gpt-oss:120b",
+     "minimax-m2.7",
+     "minimax-m3",
+     "glm-5.2",
+     "deepseek-v4-pro:0813"
+    ]
+   }
+  },
+  {
+   "id": "avalai",
+   "label": "AvalAI (گیت‌وی ایرانی)",
+   "type": "openai",
+   "base_url": "https://api.avalai.ir/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.avalai.ir/v1/models",
+   "models": [
+    "gpt-4o-mini"
+   ],
+   "dead_models": [
+    "gpt-4o-mini"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار هدیهٔ اولیه — دائمی نیست",
+   "signup_url": "https://avalai.ir",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:51",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 1025,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "liara",
+   "label": "Liara AI (گیت‌وی ایرانی)",
+   "type": "openai",
+   "base_url": "https://ai.liara.ir/api/6aa591bcaf5ce2e9887ed863/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "",
+   "models": [
+    "anthropic/claude-sonnet-5",
+    "openai/gpt-6-astra"
+   ],
+   "dead_models": [
+    "anthropic/claude-sonnet-5",
+    "openai/gpt-6-astra"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ رایگان پلن Liara",
+   "signup_url": "https://liara.ir",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:54",
+    "vantage": "desktop",
+    "catalog_http": 0,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 1368,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "vercel-gateway",
+   "label": "Vercel AI Gateway (سهمیهٔ رایگان)",
+   "type": "openai",
+   "base_url": "https://ai-gateway.vercel.sh/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://ai-gateway.vercel.sh/v1/models",
+   "models": [
+    "openai/gpt-oss-20b"
+   ],
+   "dead_models": [
+    "openai/gpt-oss-20b"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "اعتبار ماهانهٔ Vercel",
+   "signup_url": "https://vercel.com",
+   "verdict": "key_required",
+   "access": "keyed",
+   "code": "key_required",
+   "reason": "کلید رایگان لازم است (بدون کلید ۴۰۱ داد) — با کلید وارد زنجیره می‌شود",
+   "notes": [],
+   "reviews": {
+    "reachability": "accept",
+    "free_tier": "accept",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:55",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 739,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "scaleway",
+   "label": "Scaleway Generative APIs (سهمیهٔ رایگان)",
+   "type": "openai",
+   "base_url": "https://api.scaleway.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.scaleway.ai/v1/models",
+   "models": [
+    "llama-3.3-70b-instruct"
+   ],
+   "dead_models": [
+    "llama-3.3-70b-instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار تست اولیه",
+   "signup_url": "https://console.scaleway.com",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:34:58",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 1557,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "deepinfra",
+   "label": "DeepInfra (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.deepinfra.com/v1/openai",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.deepinfra.com/v1/openai/models",
+   "models": [
+    "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   ],
+   "dead_models": [
+    "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://deepinfra.com",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:01",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 186,
+    "keyless_http": 401,
+    "keyless_ms": 800,
+    "keyed_http": null,
+    "catalog_sample": [
+     "deepseek-ai/DeepSeek-V3.1",
+     "black-forest-labs/FLUX.1-Kontext-dev",
+     "meta-llama/Llama-Guard-4-12B",
+     "Qwen/Qwen-Image-Edit",
+     "google/gemini-2.5-flash",
+     "black-forest-labs/FLUX-2-max",
+     "Pixverse/Pixverse-T2V-HD",
+     "meta-llama/Llama-4-Scout-17B-16E-Instruct"
+    ]
+   }
+  },
+  {
+   "id": "fireworks",
+   "label": "Fireworks AI (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.fireworks.ai/inference/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.fireworks.ai/inference/v1/models",
+   "models": [
+    "accounts/fireworks/models/gpt-oss-20b"
+   ],
+   "dead_models": [
+    "accounts/fireworks/models/gpt-oss-20b"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://fireworks.ai",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:04",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 404,
+    "keyless_ms": 689,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "novita",
+   "label": "Novita AI (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.novita.ai/v3/openai",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.novita.ai/v3/openai/models",
+   "models": [
+    "meta-llama/llama-3.1-8b-instruct"
+   ],
+   "dead_models": [
+    "meta-llama/llama-3.1-8b-instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://novita.ai",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:07",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 120,
+    "keyless_http": 403,
+    "keyless_ms": 1233,
+    "keyed_http": null,
+    "catalog_sample": [
+     "zai-org/glm-5.3-flash",
+     "deepseek/deepseek-v4-pro-0813-p",
+     "deepseek/deepseek-v4.1-flash-dst",
+     "deepseek/deepseek-v4.1-flash-p",
+     "xiaomimimo/mimo-v2.6-flash",
+     "xiaomimimo/mimo-v2.6-pro",
+     "tencent/hy4-preview",
+     "zai-org/glm-5.3-p"
+    ]
+   }
+  },
+  {
+   "id": "hyperbolic",
+   "label": "Hyperbolic (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.hyperbolic.xyz/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.hyperbolic.xyz/v1/models",
+   "models": [
+    "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   ],
+   "dead_models": [
+    "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://hyperbolic.xyz",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:11",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 404,
+    "keyless_ms": 774,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "kluster",
+   "label": "Kluster.ai (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.kluster.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.kluster.ai/v1/models",
+   "models": [
+    "klusterai/Meta-Llama-3.1-8B-Instruct-Turbo"
+   ],
+   "dead_models": [
+    "klusterai/Meta-Llama-3.1-8B-Instruct-Turbo"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://kluster.ai",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:13",
+    "vantage": "desktop",
+    "catalog_http": 0,
+    "catalog_count": 0,
+    "keyless_http": 0,
+    "keyless_ms": 3,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "together",
+   "label": "Together AI (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.together.xyz/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.together.xyz/v1/models",
+   "models": [
+    "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+   ],
+   "dead_models": [
+    "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://api.together.xyz",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:14",
+    "vantage": "desktop",
+    "catalog_http": 401,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 727,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "cerebras",
+   "label": "Cerebras (دیگر رایگان دائمی نیست)",
+   "type": "openai",
+   "base_url": "https://api.cerebras.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.cerebras.ai/v1/models",
+   "models": [
+    "gpt-oss-120b"
+   ],
+   "dead_models": [
+    "gpt-oss-120b"
+   ],
+   "free_kind": "trial",
+   "quotas": "۵ دلار اعتبار ۳۰ روزه",
+   "signup_url": "https://cloud.cerebras.ai",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:16",
+    "vantage": "desktop",
+    "catalog_http": 403,
+    "catalog_count": 0,
+    "keyless_http": 401,
+    "keyless_ms": 740,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  },
+  {
+   "id": "github-models",
+   "label": "GitHub Models (تعطیل‌شده)",
+   "type": "openai",
+   "base_url": "https://models.github.ai/inference",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://models.github.ai/inference/models",
+   "models": [
+    "openai/gpt-4o-mini"
+   ],
+   "dead_models": [
+    "openai/gpt-4o-mini"
+   ],
+   "free_kind": "trial",
+   "quotas": "—",
+   "signup_url": "https://github.com/marketplace/models",
+   "verdict": "reject",
+   "access": "none",
+   "code": "expiring_credit",
+   "reason": "سهمیهٔ رایگان دائمی نیست (اعتبار محدود/آزمایشی) — رد شد تا زنجیره به آن وابسته نشود",
+   "notes": [],
+   "reviews": {
+    "reachability": "pending",
+    "free_tier": "reject",
+    "protocol": "pending",
+    "model_liveness": "pending",
+    "tos": "advisory"
+   },
+   "evidence": {
+    "probed_at": "2026-09-30T17:35:17",
+    "vantage": "desktop",
+    "catalog_http": 200,
+    "catalog_count": 0,
+    "keyless_http": 200,
+    "keyless_ms": 664,
+    "keyed_http": null,
+    "catalog_sample": []
+   }
+  }
+ ]
+}

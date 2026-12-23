@@ -1,0 +1,22 @@
+name: tenjin-agent
+display_name: Tenjin Reference Agent
+description: >-
+  Rebuilds Tenjin Business Center II (OMA, Fukuoka 2026) inside Revit from the
+  verified dataset: grid, 20 datum levels, podium+tower shell with corner
+  retreat and pixelation, slab stack with Accelarium void, core columns,
+  program rooms. Deterministic - no AI provider required.
+skills:
+  - tenjin-business-center
+tools:
+  - create_grid
+  - create_level
+  - create_line_based_element
+  - create_surface_based_element
+  - create_point_based_element
+  - create_room
+  - create_dimensions
+  - analyze_model_statistics
+memory:
+  scope: project
+  files:
+    - .agents/skills/tenjin-business-center/data/tenjin-ii.json

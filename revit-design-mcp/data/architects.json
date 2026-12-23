@@ -1,0 +1,234 @@
+{
+  "version": "1.0.0",
+  "description": "Pritzker laureate design DNA. Each record encodes the real, citable design doctrine of an architect: facade system, massing bias, signature materials, light strategy, key works. Consumed by src/architects.js to shape generated designs; aliases are matched inside bilingual (FA/EN) briefs.",
+  "architects": [
+    {
+      "id": "ando",
+      "name": "Tadao Ando",
+      "pritzker": 1995,
+      "nationality": "Japan",
+      "aliases": ["ando", "tadao ando", "آندو", "تادائو آندو", "تادائو"],
+      "materials": ["exposed-concrete", "wood", "glass"],
+      "facade": { "style": "solid", "openRatio": 0.22, "color": "#b8b4ac", "fa": "بتن اکسپوز توپر", "en": "Fair-faced concrete, punched openings" },
+      "massingBias": ["courtyard", "bar"],
+      "envelopeRatio": 1.05,
+      "wallType": "concrete",
+      "light": "narrow slots and cross-walls; controlled northern light, darkness first",
+      "keywordsFa": ["بتن اکسپوز", "حیاط", "سکوت", "نور کنترل‌شده"],
+      "keyWorks": [
+        { "name": "Church of the Light", "year": 1989, "areaSqm": 113 },
+        { "name": "Row House (Azuma)", "year": 1976, "areaSqm": 65 }
+      ],
+      "notes": "Smooth fair-faced concrete in geometric purity; introverted courtyards; light enters as a designed event, never as a default glass wall."
+    },
+    {
+      "id": "hadid",
+      "name": "Zaha Hadid",
+      "pritzker": 2004,
+      "nationality": "Iraq / UK",
+      "aliases": ["hadid", "zaha", "zaha hadid", "زها", "زها حدید", "حدید"],
+      "materials": ["gfrc", "steel", "glass"],
+      "facade": { "style": "glazed", "openRatio": 0.68, "color": "#cdd6dd", "fa": "غشای پیوسته منحنی", "en": "Continuous fluid envelope" },
+      "massingBias": ["terraced", "bar"],
+      "envelopeRatio": 1.45,
+      "wallType": "curtain-wall",
+      "light": "continuous strip glazing following flow lines; no corner columns",
+      "keywordsFa": ["فرم سیال", "منحنی", "پویا", "آینده‌نگر"],
+      "keyWorks": [
+        { "name": "Heydar Aliyev Center", "year": 2012, "areaSqm": 57500 },
+        { "name": "MAXXI", "year": 2009, "areaSqm": 27000 }
+      ],
+      "notes": "Fluid, vectorial massing; the plan's lines continue into the facade; dissolved corners; dynamic oblique geometry."
+    },
+    {
+      "id": "koolhaas",
+      "name": "Rem Koolhaas / OMA",
+      "pritzker": 2000,
+      "nationality": "Netherlands",
+      "aliases": ["koolhaas", "oma", "rem koolhaas", "کولهاس", "رم کولهاس", "اوام‌ای", "oma"],
+      "materials": ["steel", "glass", "concrete"],
+      "facade": { "style": "glazed", "openRatio": 0.72, "color": "#9ec9e2", "fa": "پرده شیشه‌ای برنامه‌محور", "en": "Program-driven curtain wall" },
+      "massingBias": ["tower", "bar"],
+      "envelopeRatio": 1.2,
+      "wallType": "curtain-wall",
+      "light": "maximum envelope openness; the section, not the plan, carries the concept",
+      "keywordsFa": ["برنامه متفاوت", "برش عرضی", "هرج‌ومرج", "برج"],
+      "keyWorks": [
+        { "name": "CCTV Headquarters", "year": 2012, "areaSqm": 473000 },
+        { "name": "Casa da Música", "year": 2005, "areaSqm": 22000 }
+      ],
+      "notes": "Program stacked as a diagram; envelope is a straight projection of stacked program; circulation engineered as continuous loop."
+    },
+    {
+      "id": "sanaa",
+      "name": "SANAA (Sejima + Nishizawa)",
+      "pritzker": 2010,
+      "nationality": "Japan",
+      "aliases": ["sanaa", "sejima", "nishizawa", "سانا", "سجیما", "نیشی‌زاوا"],
+      "materials": ["white-steel", "glass", "acrylic"],
+      "facade": { "style": "glazed", "openRatio": 0.7, "color": "#e8ecef", "fa": "سپید و شفاف یکنواخت", "en": "Uniform white translucency" },
+      "massingBias": ["bar", "courtyard"],
+      "envelopeRatio": 1.65,
+      "wallType": "curtain-wall",
+      "light": "diffuse, shadowless; even light is the material of the plan",
+      "keywordsFa": ["سفید", "شفافیت", "سبکی", "معمولی متفاوت"],
+      "keyWorks": [
+        { "name": "21st Century Museum, Kanazawa", "year": 2004, "areaSqm": 14847 },
+        { "name": "Rolex Learning Center", "year": 2010, "areaSqm": 20000 }
+      ],
+      "notes": "Thin, wide, democratic plans; equal-height spaces; white steel; circles of program inside an even envelope."
+    },
+    {
+      "id": "siza",
+      "name": "Álvaro Siza",
+      "pritzker": 1992,
+      "nationality": "Portugal",
+      "aliases": ["siza", "alvaro siza", "سیزا", "آلوآرو سیزا", "آلوارو سیزا"],
+      "materials": ["white-render", "concrete", "timber"],
+      "facade": { "style": "solid", "openRatio": 0.28, "color": "#e6e2da", "fa": "سفیدکاری سفید ساحلی", "en": "Whitewash, precise punched voids" },
+      "massingBias": ["L", "courtyard"],
+      "envelopeRatio": 1.1,
+      "wallType": "masonry",
+      "light": "deep reveals and skylights carved from thick white walls",
+      "keywordsFa": ["سفید", "مکان‌محور", "نور بریده", "لبه"],
+      "keyWorks": [
+        { "name": "Boa Nova Tea House", "year": 1963, "areaSqm": 300 },
+        { "name": "Serralves Museum", "year": 1997, "areaSqm": 10500 }
+      ],
+      "notes": "Silent white volumes shaped by topography; windows as precise cuts; plan follows the land, never a grid."
+    },
+    {
+      "id": "piano",
+      "name": "Renzo Piano",
+      "pritzker": 1998,
+      "nationality": "Italy",
+      "aliases": ["piano", "renzo piano", "پیانو", "رتزو پیانو", "رنتزو پیانو"],
+      "materials": ["steel", "glass", "timber"],
+      "facade": { "style": "brise", "openRatio": 0.5, "color": "#b7a98e", "fa": "سایه‌بان فناورانه", "en": "Layered tech brise-soleil" },
+      "massingBias": ["bar", "terraced"],
+      "envelopeRatio": 1.3,
+      "wallType": "curtain-wall",
+      "light": "sawtooth roofs and louvers tuning daylight like an instrument",
+      "keywordsFa": ["فناوری سبک", "نورگیر", "سقف اره‌ای", "ساخت نمایش‌داده"],
+      "keyWorks": [
+        { "name": "Centre Pompidou", "year": 1977, "areaSqm": 103305 },
+        { "name": "Fondation Beyeler", "year": 1997, "areaSqm": 4000 }
+      ],
+      "notes": "Lightness as ethic: displayed structure, tuned daylight, roofs that harvest light; craft at every joint."
+    },
+    {
+      "id": "foster",
+      "name": "Norman Foster",
+      "pritzker": 1999,
+      "nationality": "UK",
+      "aliases": ["foster", "norman foster", "فاستر", "نورمن فاستر"],
+      "materials": ["steel", "glass", "aluminium"],
+      "facade": { "style": "glazed", "openRatio": 0.7, "color": "#a9c3d4", "fa": "های‌تک شیشه‌ای", "en": "High-tech glazed envelope" },
+      "massingBias": ["tower", "atrium-bar"],
+      "envelopeRatio": 1.25,
+      "wallType": "curtain-wall",
+      "light": "atria and light-wells pull daylight deep into deep plans",
+      "keywordsFa": ["های‌تک", "آتریوم", "بهینه", "پرده شیشه"],
+      "keyWorks": [
+        { "name": "30 St Mary Axe (Gherkin)", "year": 2004, "areaSqm": 47000 },
+        { "name": "Hongkong and Shanghai Bank", "year": 1985, "areaSqm": 99000 }
+      ],
+      "notes": "High-tech determinism: serviced atria, diagrid efficiency, daylight carried to the core by section design."
+    },
+    {
+      "id": "nouvel",
+      "name": "Jean Nouvel",
+      "pritzker": 2008,
+      "nationality": "France",
+      "aliases": ["nouvel", "jean nouvel", "نوول", "ژان نوول"],
+      "materials": ["steel", "glass", "mesh"],
+      "facade": { "style": "pixelated", "openRatio": 0.38, "color": "#8f9aa6", "fa": "پوسته شبکه‌ای زمینه‌محور", "en": "Contextual filter mesh" },
+      "massingBias": ["courtyard", "bar"],
+      "envelopeRatio": 1.15,
+      "wallType": "curtain-wall",
+      "light": "facade as a filter or mashrabiya; light arrives already composed",
+      "keywordsFa": ["زمینه", "فیلتر نور", "مش", "غیبت و حضور"],
+      "keyWorks": [
+        { "name": "Institut du Monde Arabe", "year": 1987, "areaSqm": 17000 },
+        { "name": "Louvre Abu Dhabi", "year": 2017, "areaSqm": 97000 }
+      ],
+      "notes": "Every project specific to its place; envelopes filter climate and culture; light always staged through a device."
+    },
+    {
+      "id": "ito",
+      "name": "Toyo Ito",
+      "pritzker": 2013,
+      "nationality": "Japan",
+      "aliases": ["ito", "toyo ito", "ایتو", "تویو ایتو"],
+      "materials": ["white-steel", "glass", "aluminium"],
+      "facade": { "style": "glazed", "openRatio": 0.62, "color": "#e3e9ec", "fa": "پوسته سفید ارگانیک", "en": "Organic white lattice" },
+      "massingBias": ["bar", "courtyard"],
+      "envelopeRatio": 1.35,
+      "wallType": "curtain-wall",
+      "light": "lattice structure itself filters the sky; wind and light move through",
+      "keywordsFa": ["ارگانیک", "باد", "شبکه سفید", "سیال"],
+      "keyWorks": [
+        { "name": "Sendai Mediatheque", "year": 2001, "areaSqm": 21582 },
+        { "name": "Tama Art University Library", "year": 2007, "areaSqm": 5486 }
+      ],
+      "notes": "Structural lattices as atmosphere; flow of wind and light; lightness with organic order."
+    },
+    {
+      "id": "chipperfield",
+      "name": "David Chipperfield",
+      "pritzker": 2021,
+      "nationality": "UK",
+      "aliases": ["chipperfield", "david chipperfield", "چیپرفیلد", "دیوید چیپرفیلد"],
+      "materials": ["stone", "concrete", "timber"],
+      "facade": { "style": "solid", "openRatio": 0.3, "color": "#cfc9bd", "fa": "سنگی خام و متقارن", "en": "Restrained stone colonnade" },
+      "massingBias": ["courtyard", "bar"],
+      "envelopeRatio": 1.0,
+      "wallType": "masonry",
+      "light": "top-lit galleries; calm even daylight from courtyards",
+      "keywordsFa": ["سنگ", "خویشتن‌داری", "کلاسیک مدرن", "حیاط"],
+      "keyWorks": [
+        { "name": "Neues Museum", "year": 2009, "areaSqm": 20500 },
+        { "name": "Amorepacific Headquarters", "year": 2017, "areaSqm": 157000 }
+      ],
+      "notes": "Restrained monumental calm; gridded stone orders; the room, not the gesture, is the subject."
+    },
+    {
+      "id": "rcr",
+      "name": "RCR Arquitectes",
+      "pritzker": 2017,
+      "nationality": "Spain",
+      "aliases": ["rcr", "rcr arquitectes", "آر سی آر", "rCR"],
+      "materials": ["steel", "glass", "stone"],
+      "facade": { "style": "pixelated", "openRatio": 0.42, "color": "#a89f92", "fa": "فولاد زنگ‌زده مشبک", "en": "Perforated weathering-steel lattice" },
+      "massingBias": ["bar", "courtyard"],
+      "envelopeRatio": 1.2,
+      "wallType": "steel-lattice",
+      "light": "dappled through perforated steel; landscape seeps between volumes",
+      "keywordsFa": ["فولاد کورتن", "مشبک", "منظره", "مرز مبهم"],
+      "keyWorks": [
+        { "name": "Rowing Pavilion Banyoles", "year": 2005, "areaSqm": 1500 },
+        { "name": "Soulages Museum", "year": 2014, "areaSqm": 2700 }
+      ],
+      "notes": "Corten lattices dissolve the boundary between landscape and room; gravity-defying slender steel; shadow as texture."
+    },
+    {
+      "id": "grafton",
+      "name": "Grafton Architects",
+      "pritzker": 2020,
+      "nationality": "Ireland",
+      "aliases": ["grafton", "grafton architects", "گرافتون"],
+      "materials": ["brick", "concrete", "limestone"],
+      "facade": { "style": "terracotta", "openRatio": 0.35, "color": "#c96f4a", "fa": "آجری زمخت و سخت‌کار", "en": "Robust brick earth mass" },
+      "massingBias": ["courtyard", "bar"],
+      "envelopeRatio": 1.1,
+      "wallType": "masonry",
+      "light": "deep section becomes a vertical campus; sky rooms and light shafts",
+      "keywordsFa": ["آجر", "سختی زمین", "دانشگاه", "برش عمقی"],
+      "keyWorks": [
+        { "name": "Universidad Católica Innovation Center", "year": 2014, "areaSqm": 14500 },
+        { "name": "UTEC Lima", "year": 2015, "areaSqm": 37000 }
+      ],
+      "notes": "Geology of the city made architectural: heavy masonry shells, deep sections, public ground pulled upward."
+    }
+  ]
+}

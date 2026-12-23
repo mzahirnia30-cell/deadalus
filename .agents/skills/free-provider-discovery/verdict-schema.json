@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "free-provider-discovery verdict report",
+  "description": "Written by scripts/verdict.py to verdicts/verdict-<ts>.json, verdicts/latest.json and (identical shape) wordpress-plugins/deadalus-studio-ai/includes/data/providers.catalog.json",
+  "type": "object",
+  "required": ["schema", "generated_at", "vantage", "accepted", "providers"],
+  "properties": {
+    "schema": { "const": 1 },
+    "generated_at": { "type": "string" },
+    "vantage": { "enum": ["desktop", "server"], "description": "Where the evidence was collected; acceptance is vantage-relative" },
+    "raw": { "type": "string", "description": "File name of the raw probe dump this report was built from" },
+    "accepted": { "type": "array", "items": { "type": "string" } },
+    "counts": {
+      "type": "object",
+      "properties": {
+        "accept": { "type": "integer" },
+        "key_required": { "type": "integer" },
+        "reject": { "type": "integer" }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "base_url", "models", "verdict", "reason", "reviews", "evidence"],
+        "properties": {
+          "id": { "type": "string" },
+          "label": { "type": "string" },
+          "type": { "enum": ["openai", "anthropic"] },
+          "base_url": { "type": "string" },
+          "chat_path": { "type": "string", "description": "'' when base_url is already the chat endpoint (Pollinations)" },
+          "catalog_url": { "type": "string" },
+          "models": { "type": "array", "items": { "type": "string" }, "description": "Priority ladder of ids that answered; the plugin retries the next one on a dead-model error" },
+          "dead_models": { "type": "array", "items": { "type": "string" } },
+          "free_kind": { "enum": ["keyless", "free_tier", "trial"] },
+          "quotas": { "type": "string" },
+          "signup_url": { "type": "string" },
+          "verdict": { "enum": ["accept", "key_required", "reject"] },
+          "access": { "enum": ["keyless", "keyed", "none"] },
+          "code": {
+            "type": "string",
+            "description": "accept: keyless_ok | keyed_ok — reject: expiring_credit | unreachable | geo_blocked | models_dead | reasoning_only | quota_spent | needs_config | no_free_path",
+            "enum": ["keyless_ok", "keyed_ok", "key_required", "expiring_credit", "unreachable", "geo_blocked", "models_dead", "reasoning_only", "quota_spent", "needs_config", "no_free_path"]
+          },
+          "reason": { "type": "string", "description": "Persian, shown in the plugin UI next to the verdict badge" },
+          "notes": { "type": "array", "items": { "type": "string" } },
+          "reviews": {
+            "type": "object",
+            "description": "Per-reviewer outcome of the panel; a single 'reject' vetoes the row",
+            "properties": {
+              "reachability": { "enum": ["accept", "reject", "pending"] },
+              "free_tier": { "enum": ["accept", "reject", "pending"] },
+              "protocol": { "enum": ["accept", "reject", "pending"] },
+              "model_liveness": { "enum": ["accept", "reject", "pending"] },
+              "tos": { "enum": ["advisory"] }
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "required": ["probed_at", "vantage"],
+            "properties": {
+              "probed_at": { "type": "string" },
+              "vantage": { "enum": ["desktop", "server"] },
+              "catalog_http": { "type": "integer" },
+              "catalog_count": { "type": "integer" },
+              "keyless_http": { "type": "integer" },
+              "keyless_ms": { "type": "integer" },
+              "keyed_http": { "type": ["integer", "null"] },
+              "catalog_sample": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

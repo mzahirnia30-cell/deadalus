@@ -26,6 +26,10 @@ jobs:
         working-directory: apps/daedalus-studio
         run: npm run typecheck
 
+      - name: Build Revit MCP server
+        working-directory: mcp-servers-for-revit/server
+        run: npm ci --no-audit --no-fund; if (-not $?) { npm install --no-audit --no-fund }; npm run build
+
       - name: Build + package (NSIS + portable)
         working-directory: apps/daedalus-studio
         run: npm run dist

@@ -1,0 +1,10 @@
+{
+  "name": "revit-design-mcp",
+  "version": "1.0.0",
+  "description": "Prompt-driven professional Revit design MCP: bilingual (FA/EN) natural-language briefs -> creative scored design -> precise Revit geometry",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "bin": { "revit-design-mcp": "src/index.js" },
+  "scripts": { "start": "node src/index.js", "test": "node --test test/ && node test/schema-rig.js" },
+  "engines": { "node": ">=18" }
+}

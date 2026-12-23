@@ -1,0 +1,1657 @@
+{
+ "schema": 1,
+ "generated_at": "2026-09-30T17:31:02",
+ "vantage": "desktop",
+ "tool": "free-provider-discovery/scripts/probe_providers.py",
+ "candidates": [
+  {
+   "id": "pollinations",
+   "label": "Pollinations (رایگان، بدون کلید)",
+   "type": "openai",
+   "base_url": "https://text.pollinations.ai/openai",
+   "chat_path": "",
+   "catalog_url": "https://text.pollinations.ai/models",
+   "models": [
+    "openai-fast",
+    "openai"
+   ],
+   "free_kind": "keyless",
+   "quotas": "tier: anonymous — بدون ثبت‌نام؛ سهمیهٔ لحظه‌ای قابل اتمام (HTTP 402)",
+   "signup_url": "",
+   "notes": [
+    "base_url خودش endpoint چت است؛ chat_path باید خالی بماند"
+   ]
+  },
+  {
+   "id": "kilo",
+   "label": "Kilo Gateway",
+   "type": "openai",
+   "base_url": "https://api.kilo.ai/api/gateway",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.kilo.ai/api/gateway/models",
+   "models": [
+    "kilo-auto/free",
+    "kilo-auto/efficient"
+   ],
+   "free_kind": "keyless",
+   "quotas": "مدل‌های :free بدون ثبت‌نام؛ روتینگ توسط خود گیت‌وی",
+   "signup_url": "",
+   "notes": [
+    "kilo-auto یک id پولی است و 401 PAID_MODEL_AUTH_REQUIRED می‌دهد — هرگز به‌عنوان پیش‌فرض ست نشود",
+    "از IP سرور ایران 403 می‌شود؛ از دسکتاپ 200"
+   ]
+  },
+  {
+   "id": "groq",
+   "label": "Groq (رایگان ۱۰۰۰ درخواست/روز)",
+   "type": "openai",
+   "base_url": "https://api.groq.com/openai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.groq.com/openai/v1/models",
+   "models": [
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۳۰ rpm · ۱۰۰۰ درخواست و ۲۰۰٬۰۰۰ توکن در روز",
+   "signup_url": "https://console.groq.com"
+  },
+  {
+   "id": "gemini",
+   "label": "Google Gemini (رایگان ۱۵۰۰/روز)",
+   "type": "openai",
+   "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://generativelanguage.googleapis.com/v1beta/openai/models",
+   "models": [
+    "gemini-3.7-flash",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۱۵ rpm · ۱۵۰۰ درخواست در روز — کلید با ایمیل، بدون کارت",
+   "signup_url": "https://aistudio.google.com",
+   "notes": [
+    "مسیر کاتالوگ بدون کلید 404 می‌دهد؛ معیار درست، چت با کلید است"
+   ]
+  },
+  {
+   "id": "openrouter",
+   "label": "OpenRouter (مدل‌های :free)",
+   "type": "openai",
+   "base_url": "https://openrouter.ai/api/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://openrouter.ai/api/v1/models",
+   "models": [
+    "qwen/qwen3.8-27b:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-31b-it:free",
+    "openrouter/free"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۵۰ درخواست/روز (پس از یک‌بار شارژ ۱۰ دلاری: ۱۰۰۰/روز)",
+   "signup_url": "https://openrouter.ai/keys",
+   "notes": [
+    "کاتالوگ بدون کلید باز است و مدل‌های صفر-قیمت را با pricing=0 معرفی می‌کند"
+   ]
+  },
+  {
+   "id": "nvidia",
+   "label": "NVIDIA NIM (رایگان – تا ۴۰ rpm)",
+   "type": "openai",
+   "base_url": "https://integrate.api.nvidia.com/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://integrate.api.nvidia.com/v1/models",
+   "models": [
+    "openai/gpt-oss-120b",
+    "nvidia/nemotron-3.5-lightning-30b-a3b",
+    "google/gemma-4-31b-it"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "تا ۴۰ درخواست در دقیقه — فقط تأیید شمارهٔ تلفن",
+   "signup_url": "https://build.nvidia.com",
+   "notes": [
+    "کاتالوگ بدون کلید باز است ولی چت کلید می‌خواهد",
+    "مدل‌ها سریع EOL می‌شوند — همیشه با کاتالوگ زنده تطبیق بده"
+   ]
+  },
+  {
+   "id": "sambanova",
+   "label": "SambaNova (رایگان)",
+   "type": "openai",
+   "base_url": "https://api.sambanova.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.sambanova.ai/v1/models",
+   "models": [
+    "gpt-oss-120b",
+    "DeepSeek-V3.2",
+    "MiniMax-M3"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ روزانهٔ رایگان",
+   "signup_url": "https://cloud.sambanova.ai"
+  },
+  {
+   "id": "cloudflare",
+   "label": "Cloudflare Workers AI (روزانه رایگان)",
+   "type": "openai",
+   "base_url": "https://api.cloudflare.com/client/v4/accounts/REPLACE_ACCOUNT_ID/ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "",
+   "models": [
+    "@cf/openai/gpt-oss-120b",
+    "@cf/openai/gpt-oss-20b",
+    "@cf/zai-org/glm-4.7-flash"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "۱۰٬۰۰۰ neuron در روز",
+   "signup_url": "https://dash.cloudflare.com",
+   "notes": [
+    "Account ID داخل URL می‌آید؛ بدون آن قابل پروب نیست"
+   ]
+  },
+  {
+   "id": "mistral",
+   "label": "Mistral (Free / Labs)",
+   "type": "openai",
+   "base_url": "https://api.mistral.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.mistral.ai/v1/models",
+   "models": [
+    "mistral-small-latest",
+    "open-mistral-nemo",
+    "codestral-latest"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "حالت Free + مدل‌های labs-",
+   "signup_url": "https://console.mistral.ai"
+  },
+  {
+   "id": "llm7",
+   "label": "LLM7 (کلید رایگان)",
+   "type": "openai",
+   "base_url": "https://api.llm7.io/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.llm7.io/v1/models",
+   "models": [
+    "gpt-oss-20b",
+    "gpt-4o-mini"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ اجتماعی",
+   "signup_url": "https://llm7.io",
+   "notes": [
+    "کاتالوگ بدون کلید باز است ولی چت بدون کلید 400/401 می‌دهد — keyless نیست"
+   ]
+  },
+  {
+   "id": "huggingface",
+   "label": "HuggingFace Router (اعتبار رایگان ماهانه)",
+   "type": "openai",
+   "base_url": "https://router.huggingface.co/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://router.huggingface.co/v1/models",
+   "models": [
+    "Qwen/Qwen3.8-27B",
+    "zai-org/GLM-5.3-Flash",
+    "moonshotai/Kimi-K3"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "اعتبار استنتاج ماهانهٔ رایگان",
+   "signup_url": "https://huggingface.co/settings/tokens"
+  },
+  {
+   "id": "chutes",
+   "label": "Chutes (سهمیهٔ رایگان)",
+   "type": "openai",
+   "base_url": "https://llm.chutes.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://llm.chutes.ai/v1/models",
+   "models": [
+    "deepseek-ai/DeepSeek-V3.2-TEE",
+    "zai-org/GLM-5.2-TEE"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ روزانه",
+   "signup_url": "https://chutes.ai",
+   "notes": [
+    "از IP سرور ایران 403 — ردیف بلاک جغرافیایی"
+   ]
+  },
+  {
+   "id": "zai",
+   "label": "Z.ai GLM (مدل‌های Flash رایگان)",
+   "type": "openai",
+   "base_url": "https://api.z.ai/api/paas/v4",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.z.ai/api/paas/v4/models",
+   "models": [
+    "glm-4.7-flash",
+    "glm-5.3-flash"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "مدل‌های Flash",
+   "signup_url": "https://z.ai"
+  },
+  {
+   "id": "ollama-cloud",
+   "label": "Ollama Cloud (اعتبار رایگان ماهانه)",
+   "type": "openai",
+   "base_url": "https://api.ollama.com/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.ollama.com/v1/models",
+   "models": [
+    "gpt-oss:20b",
+    "qwen3.5:397b"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "اعتبار ماهانه روی مدل‌های starter",
+   "signup_url": "https://ollama.com",
+   "notes": [
+    "کاتالوگ از این شبکه 301 ریدایرکت می‌شود"
+   ]
+  },
+  {
+   "id": "avalai",
+   "label": "AvalAI (گیت‌وی ایرانی)",
+   "type": "openai",
+   "base_url": "https://api.avalai.ir/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.avalai.ir/v1/models",
+   "models": [
+    "gpt-4o-mini"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار هدیهٔ اولیه — دائمی نیست",
+   "signup_url": "https://avalai.ir"
+  },
+  {
+   "id": "liara",
+   "label": "Liara AI (گیت‌وی ایرانی)",
+   "type": "openai",
+   "base_url": "https://ai.liara.ir/api/6aa591bcaf5ce2e9887ed863/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "",
+   "models": [
+    "anthropic/claude-sonnet-5",
+    "openai/gpt-6-astra"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "سهمیهٔ رایگان پلن Liara",
+   "signup_url": "https://liara.ir"
+  },
+  {
+   "id": "vercel-gateway",
+   "label": "Vercel AI Gateway (سهمیهٔ رایگان)",
+   "type": "openai",
+   "base_url": "https://ai-gateway.vercel.sh/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://ai-gateway.vercel.sh/v1/models",
+   "models": [
+    "openai/gpt-oss-20b"
+   ],
+   "free_kind": "free_tier",
+   "quotas": "اعتبار ماهانهٔ Vercel",
+   "signup_url": "https://vercel.com"
+  },
+  {
+   "id": "scaleway",
+   "label": "Scaleway Generative APIs (سهمیهٔ رایگان)",
+   "type": "openai",
+   "base_url": "https://api.scaleway.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.scaleway.ai/v1/models",
+   "models": [
+    "llama-3.3-70b-instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار تست اولیه",
+   "signup_url": "https://console.scaleway.com"
+  },
+  {
+   "id": "deepinfra",
+   "label": "DeepInfra (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.deepinfra.com/v1/openai",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.deepinfra.com/v1/openai/models",
+   "models": [
+    "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://deepinfra.com"
+  },
+  {
+   "id": "fireworks",
+   "label": "Fireworks AI (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.fireworks.ai/inference/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.fireworks.ai/inference/v1/models",
+   "models": [
+    "accounts/fireworks/models/gpt-oss-20b"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://fireworks.ai"
+  },
+  {
+   "id": "novita",
+   "label": "Novita AI (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.novita.ai/v3/openai",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.novita.ai/v3/openai/models",
+   "models": [
+    "meta-llama/llama-3.1-8b-instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://novita.ai"
+  },
+  {
+   "id": "hyperbolic",
+   "label": "Hyperbolic (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.hyperbolic.xyz/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.hyperbolic.xyz/v1/models",
+   "models": [
+    "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://hyperbolic.xyz"
+  },
+  {
+   "id": "kluster",
+   "label": "Kluster.ai (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.kluster.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.kluster.ai/v1/models",
+   "models": [
+    "klusterai/Meta-Llama-3.1-8B-Instruct-Turbo"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://kluster.ai"
+  },
+  {
+   "id": "together",
+   "label": "Together AI (اعتبار رایگان)",
+   "type": "openai",
+   "base_url": "https://api.together.xyz/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.together.xyz/v1/models",
+   "models": [
+    "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+   ],
+   "free_kind": "trial",
+   "quotas": "اعتبار اولیه",
+   "signup_url": "https://api.together.xyz"
+  },
+  {
+   "id": "cerebras",
+   "label": "Cerebras (دیگر رایگان دائمی نیست)",
+   "type": "openai",
+   "base_url": "https://api.cerebras.ai/v1",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://api.cerebras.ai/v1/models",
+   "models": [
+    "gpt-oss-120b"
+   ],
+   "free_kind": "trial",
+   "quotas": "۵ دلار اعتبار ۳۰ روزه",
+   "signup_url": "https://cloud.cerebras.ai"
+  },
+  {
+   "id": "github-models",
+   "label": "GitHub Models (تعطیل‌شده)",
+   "type": "openai",
+   "base_url": "https://models.github.ai/inference",
+   "chat_path": "/chat/completions",
+   "catalog_url": "https://models.github.ai/inference/models",
+   "models": [
+    "openai/gpt-4o-mini"
+   ],
+   "free_kind": "trial",
+   "quotas": "—",
+   "signup_url": "https://github.com/marketplace/models"
+  }
+ ],
+ "evidence": [
+  {
+   "id": "pollinations",
+   "probed_at": "2026-09-30T17:29:50",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://text.pollinations.ai/models",
+    "http": 200,
+    "latency_ms": 1210,
+    "count": 1,
+    "sample": [
+     "openai-fast"
+    ],
+    "error_message": "[{\"name\":\"openai-fast\",\"description\":\"GPT-OSS 20B Reasoning LLM (OVH)\",\"reasoning\":true,\"tier\":\"anonymous\",\"community\":false,\"input_modaliti"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 200,
+      "latency_ms": 1048,
+      "content": "PONG",
+      "reasoning": "User requests: \"Reply with exactly: PONG\". Straight answer. The policy instructs not to, but it's simply a statement. No policy conflict: no disallowed content. We can comply.\n\nWe need to answer exactly \"PONG\". Ensure no extra punctuation or whitespace beyond that. Probably just \"PONG\".",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "openai.message",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"id\":\"pllns_9263f50482a621226c6d1d1d6fec21b2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PONG\",\"reasoning\":\"User requests: \\\"Reply with exactly: PONG\\\". Straight answer. The polic",
+      "model": "openai-fast"
+     }
+    ],
+    "best": {
+     "http": 200,
+     "latency_ms": 1048,
+     "content": "PONG",
+     "reasoning": "User requests: \"Reply with exactly: PONG\". Straight answer. The policy instructs not to, but it's simply a statement. No policy conflict: no disallowed content. We can comply.\n\nWe need to answer exactly \"PONG\". Ensure no extra punctuation or whitespace beyond that. Probably just \"PONG\".",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "openai.message",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"id\":\"pllns_9263f50482a621226c6d1d1d6fec21b2\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"PONG\",\"reasoning\":\"User requests: \\\"Reply with exactly: PONG\\\". Straight answer. The polic",
+     "model": "openai-fast"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "kilo",
+   "probed_at": "2026-09-30T17:29:52",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.kilo.ai/api/gateway/models",
+    "http": 200,
+    "latency_ms": 2549,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"data\":[{\"id\":\"kilo-auto/efficient\",\"name\":\"Auto Efficient\",\"created\":0,\"description\":\"Routes each request to the cheapest model that gets "
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 200,
+      "latency_ms": 1918,
+      "content": "PONG",
+      "reasoning": "We need exactly PONG.",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "openai.message",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"id\":\"gen-1790776793-7xsjZetHHflcjTtbH39G\",\"object\":\"chat.completion\",\"created\":1790776793,\"model\":\"stealth/space-bunny-alpha\",\"provider\":\"Stealth\",\"system_fingerprint\":null,\"service_tier\":null,\"choi",
+      "model": "kilo-auto/free"
+     }
+    ],
+    "best": {
+     "http": 200,
+     "latency_ms": 1918,
+     "content": "PONG",
+     "reasoning": "We need exactly PONG.",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "openai.message",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"id\":\"gen-1790776793-7xsjZetHHflcjTtbH39G\",\"object\":\"chat.completion\",\"created\":1790776793,\"model\":\"stealth/space-bunny-alpha\",\"provider\":\"Stealth\",\"system_fingerprint\":null,\"service_tier\":null,\"choi",
+     "model": "kilo-auto/free"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "groq",
+   "probed_at": "2026-09-30T17:29:57",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.groq.com/openai/v1/models",
+    "http": 401,
+    "latency_ms": 1023,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 694,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "invalid_api_key",
+      "error_message": "Invalid API Key",
+      "snippet": "{\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 694,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "invalid_api_key",
+     "error_message": "Invalid API Key",
+     "snippet": "{\"error\":{\"message\":\"Invalid API Key\",\"type\":\"invalid_request_error\",\"code\":\"invalid_api_key\"}}",
+     "model": "openai/gpt-oss-20b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "gemini",
+   "probed_at": "2026-09-30T17:29:59",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/models",
+    "http": 404,
+    "latency_ms": 744,
+    "count": 0,
+    "sample": [],
+    "error_message": "{ \"error\": { \"code\": 404, \"message\": \"Requested entity was not found.\", \"status\": \"NOT_FOUND\" } }"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 400,
+      "latency_ms": 1156,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "[{ \"error\": { \"code\": 400, \"message\": \"Missing or invalid Authorization header.\", \"status\": \"INVALID_ARGUMENT\" } } ]",
+      "model": "gemini-3.7-flash"
+     }
+    ],
+    "best": {
+     "http": 400,
+     "latency_ms": 1156,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "[{ \"error\": { \"code\": 400, \"message\": \"Missing or invalid Authorization header.\", \"status\": \"INVALID_ARGUMENT\" } } ]",
+     "model": "gemini-3.7-flash"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "openrouter",
+   "probed_at": "2026-09-30T17:30:01",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://openrouter.ai/api/v1/models",
+    "http": 200,
+    "latency_ms": 1905,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"data\":[{\"id\":\"openai/gpt-6.1-sol-pro\",\"canonical_slug\":\"openai/gpt-6.1-sol-pro-20260929\",\"hugging_face_id\":null,\"name\":\"OpenAI: GPT-6.1 So"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 678,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "401",
+      "error_message": "No cookie auth credentials found",
+      "snippet": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}",
+      "model": "qwen/qwen3.8-27b:free"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 678,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "401",
+     "error_message": "No cookie auth credentials found",
+     "snippet": "{\"error\":{\"message\":\"No cookie auth credentials found\",\"code\":401}}",
+     "model": "qwen/qwen3.8-27b:free"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "nvidia",
+   "probed_at": "2026-09-30T17:30:04",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://integrate.api.nvidia.com/v1/models",
+    "http": 200,
+    "latency_ms": 914,
+    "count": 81,
+    "sample": [
+     "01-ai/yi-large",
+     "adept/fuyu-8b",
+     "ai21labs/jamba-1.5-large-instruct",
+     "aisingapore/sea-lion-7b-instruct",
+     "bigcode/starcoder2-15b",
+     "databricks/dbrx-instruct",
+     "deepseek-ai/deepseek-coder-6.7b-instruct",
+     "deepseek-ai/deepseek-v4.1-flash"
+    ],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"01-ai/yi-large\",\"object\":\"model\",\"created\":735790403,\"owned_by\":\"01-ai\"},{\"id\":\"adept/fuyu-8b\",\"object\":\"mod"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 410,
+      "latency_ms": 660,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'openai/gpt-oss-120b' has reached its end of life on 2026-09-03T08:00:00Z and is no longer available.\"}",
+      "model": "openai/gpt-oss-120b"
+     }
+    ],
+    "best": {
+     "http": 410,
+     "latency_ms": 660,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"type\":\"about:blank\",\"title\":\"Gone\",\"status\":410,\"detail\":\"The model 'openai/gpt-oss-120b' has reached its end of life on 2026-09-03T08:00:00Z and is no longer available.\"}",
+     "model": "openai/gpt-oss-120b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "sambanova",
+   "probed_at": "2026-09-30T17:30:06",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.sambanova.ai/v1/models",
+    "http": 200,
+    "latency_ms": 1039,
+    "count": 7,
+    "sample": [
+     "DeepSeek-V3.1",
+     "DeepSeek-V3.2",
+     "Meta-Llama-3.3-70B-Instruct",
+     "MiniMax-M2.7",
+     "MiniMax-M3",
+     "gemma-4-31B-it",
+     "gpt-oss-120b"
+    ],
+    "error_message": "{\"data\":[{\"context_length\":131072,\"id\":\"DeepSeek-V3.1\",\"max_completion_tokens\":7168,\"object\":\"model\",\"owned_by\":\"no-reply@sambanova.ai\",\"pri"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 854,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "authentication_error",
+      "error_message": "You didn't provide an API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY), or via the x-api-key header.",
+      "snippet": "{\"error\":{\"message\":\"You didn't provide an API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY), or via the x-api-key header.\",\"",
+      "model": "gpt-oss-120b"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 854,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "authentication_error",
+     "error_message": "You didn't provide an API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY), or via the x-api-key header.",
+     "snippet": "{\"error\":{\"message\":\"You didn't provide an API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY), or via the x-api-key header.\",\"",
+     "model": "gpt-oss-120b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "cloudflare",
+   "probed_at": "2026-09-30T17:30:08",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "",
+    "http": 0,
+    "latency_ms": 0,
+    "count": 0,
+    "sample": [],
+    "error_message": "no catalog url"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 404,
+      "latency_ms": 689,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"result\":null,\"success\":false,\"errors\":[{\"code\":7003,\"message\":\"Could not route to /client/v4/accounts/REPLACE_ACCOUNT_ID/ai/v1/chat/completions, perhaps your object identifier is invalid?\"}],\"messag",
+      "model": "@cf/openai/gpt-oss-120b"
+     }
+    ],
+    "best": {
+     "http": 404,
+     "latency_ms": 689,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"result\":null,\"success\":false,\"errors\":[{\"code\":7003,\"message\":\"Could not route to /client/v4/accounts/REPLACE_ACCOUNT_ID/ai/v1/chat/completions, perhaps your object identifier is invalid?\"}],\"messag",
+     "model": "@cf/openai/gpt-oss-120b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "mistral",
+   "probed_at": "2026-09-30T17:30:09",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.mistral.ai/v1/models",
+    "http": 401,
+    "latency_ms": 1009,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"detail\":\"Invalid API Key\"}"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 805,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"detail\":\"Invalid API Key\"}",
+      "model": "mistral-small-latest"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 805,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"detail\":\"Invalid API Key\"}",
+     "model": "mistral-small-latest"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "llm7",
+   "probed_at": "2026-09-30T17:30:12",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.llm7.io/v1/models",
+    "http": 200,
+    "latency_ms": 1783,
+    "count": 65,
+    "sample": [
+     "DeepSeek-V4-Flash-0731",
+     "DeepSeek-V4.1-Flash",
+     "Inkling",
+     "Inkling-Small",
+     "L3-8B-Lunaris-v1-Turbo",
+     "Voxtral-Mini-3B-2507",
+     "Voxtral-Small-24B-2507",
+     "anthropic/claude-haiku-4-5"
+    ],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"DeepSeek-V4-Flash-0731\",\"object\":\"model\",\"created\":1790769506,\"owned_by\":\"\",\"model_type\":\"chat\",\"schema_endp"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 400,
+      "latency_ms": 1284,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "model_unavailable",
+      "error_message": "Model 'gpt-oss-20b' is currently unavailable.",
+      "snippet": "{\"error\":{\"message\":\"Model 'gpt-oss-20b' is currently unavailable.\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"model_unavailable\"}}",
+      "model": "gpt-oss-20b"
+     },
+     {
+      "http": 400,
+      "latency_ms": 3324,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "model_unavailable",
+      "error_message": "Model 'gpt-4o-mini' is currently unavailable.",
+      "snippet": "{\"error\":{\"message\":\"Model 'gpt-4o-mini' is currently unavailable.\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"model_unavailable\"}}",
+      "model": "gpt-4o-mini"
+     }
+    ],
+    "best": {
+     "http": 400,
+     "latency_ms": 1284,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "model_unavailable",
+     "error_message": "Model 'gpt-oss-20b' is currently unavailable.",
+     "snippet": "{\"error\":{\"message\":\"Model 'gpt-oss-20b' is currently unavailable.\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"model_unavailable\"}}",
+     "model": "gpt-oss-20b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "huggingface",
+   "probed_at": "2026-09-30T17:30:19",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://router.huggingface.co/v1/models",
+    "http": 200,
+    "latency_ms": 1585,
+    "count": 134,
+    "sample": [
+     "Qwen/Qwen3.8-27B",
+     "deepseek-ai/DeepSeek-V4.1-Flash",
+     "zai-org/GLM-5.3",
+     "zai-org/GLM-5.3-Flash",
+     "google/gemma-4-31B-it",
+     "moonshotai/Kimi-K3",
+     "meta-llama/Llama-3.1-8B-Instruct",
+     "Qwen/Qwen3.5-9B"
+    ],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"Qwen/Qwen3.8-27B\",\"object\":\"model\",\"created\":1785918179,\"owned_by\":\"Qwen\",\"architecture\":{\"input_modalities\""
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 691,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "<!DOCTYPE html> <html class=\"\" lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, user-scalable=no\" /> <meta name=\"description\" content=\"W",
+      "model": "Qwen/Qwen3.8-27B"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 691,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "<!DOCTYPE html> <html class=\"\" lang=\"en\"> <head> <meta charset=\"utf-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, user-scalable=no\" /> <meta name=\"description\" content=\"W",
+     "model": "Qwen/Qwen3.8-27B"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "chutes",
+   "probed_at": "2026-09-30T17:30:22",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://llm.chutes.ai/v1/models",
+    "http": 200,
+    "latency_ms": 1518,
+    "count": 14,
+    "sample": [
+     "google/gemma-4-31B-turbo-TEE",
+     "deepseek-ai/DeepSeek-V3.2-TEE",
+     "Qwen/Qwen3.8-27B-TEE",
+     "Qwen/Qwen3.5-397B-A17B-TEE",
+     "zai-org/GLM-5.1-TEE",
+     "Qwen/Qwen3.6-27B-TEE",
+     "zai-org/GLM-5.2-TEE",
+     "moonshotai/Kimi-K2.6-TEE"
+    ],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"google/gemma-4-31B-turbo-TEE\",\"root\":\"nvidia/Gemma-4-31B-IT-NVFP4\",\"price\":{\"input\":{\"tao\":0.000383425414011"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 429,
+      "latency_ms": 814,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "<html> <head><title>429 Too Many Requests</title></head> <body> <center><h1>429 Too Many Requests</h1></center> <hr><center>nginx</center> </body> </html>",
+      "model": "deepseek-ai/DeepSeek-V3.2-TEE"
+     }
+    ],
+    "best": {
+     "http": 429,
+     "latency_ms": 814,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "<html> <head><title>429 Too Many Requests</title></head> <body> <center><h1>429 Too Many Requests</h1></center> <hr><center>nginx</center> </body> </html>",
+     "model": "deepseek-ai/DeepSeek-V3.2-TEE"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "zai",
+   "probed_at": "2026-09-30T17:30:24",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.z.ai/api/paas/v4/models",
+    "http": 401,
+    "latency_ms": 1288,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"error\":{\"code\":\"1001\",\"message\":\"Authentication parameter not received in Header, unable to authenticate\"}}"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 945,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "1001",
+      "error_message": "Authentication parameter not received in Header, unable to authenticate",
+      "snippet": "{\"error\":{\"code\":\"1001\",\"message\":\"Authentication parameter not received in Header, unable to authenticate\"}}",
+      "model": "glm-4.7-flash"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 945,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "1001",
+     "error_message": "Authentication parameter not received in Header, unable to authenticate",
+     "snippet": "{\"error\":{\"code\":\"1001\",\"message\":\"Authentication parameter not received in Header, unable to authenticate\"}}",
+     "model": "glm-4.7-flash"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "ollama-cloud",
+   "probed_at": "2026-09-30T17:30:27",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.ollama.com/v1/models",
+    "http": 200,
+    "latency_ms": 1993,
+    "count": 17,
+    "sample": [
+     "nemotron-3-nano:30b",
+     "nemotron-3-ultra",
+     "deepseek-v4-pro:0813",
+     "nemotron-3-super",
+     "gpt-oss:120b",
+     "kimi-k2.7-code",
+     "minimax-m3",
+     "gemma4:31b"
+    ],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"nemotron-3-nano:30b\",\"object\":\"model\",\"created\":1765756800,\"owned_by\":\"ollama\"},{\"id\":\"nemotron-3-ultra\",\"ob"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 405,
+      "latency_ms": 2125,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "api_error",
+      "error_message": "Method Not Allowed",
+      "snippet": "{\"error\":{\"message\":\"Method Not Allowed\",\"type\":\"api_error\",\"param\":null,\"code\":null}}",
+      "model": "gpt-oss:20b"
+     }
+    ],
+    "best": {
+     "http": 405,
+     "latency_ms": 2125,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "api_error",
+     "error_message": "Method Not Allowed",
+     "snippet": "{\"error\":{\"message\":\"Method Not Allowed\",\"type\":\"api_error\",\"param\":null,\"code\":null}}",
+     "model": "gpt-oss:20b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "avalai",
+   "probed_at": "2026-09-30T17:30:31",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.avalai.ir/v1/models",
+    "http": 401,
+    "latency_ms": 1377,
+    "count": 0,
+    "sample": [],
+    "error_message": "{ \"error\": { \"message\": \"Missing bearer authentication in header\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"invalid_request_"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 1281,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "invalid_request_header",
+      "error_message": "Missing bearer authentication in header",
+      "snippet": "{ \"error\": { \"message\": \"Missing bearer authentication in header\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"invalid_request_header\", \"request_id\": \"01a0f29d-efc6-7ea0-b1ef-8675efbf80fd",
+      "model": "gpt-4o-mini"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 1281,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "invalid_request_header",
+     "error_message": "Missing bearer authentication in header",
+     "snippet": "{ \"error\": { \"message\": \"Missing bearer authentication in header\", \"type\": \"invalid_request_error\", \"param\": null, \"code\": \"invalid_request_header\", \"request_id\": \"01a0f29d-efc6-7ea0-b1ef-8675efbf80fd",
+     "model": "gpt-4o-mini"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "liara",
+   "probed_at": "2026-09-30T17:30:34",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "",
+    "http": 0,
+    "latency_ms": 0,
+    "count": 0,
+    "sample": [],
+    "error_message": "no catalog url"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 1731,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "Unauthorized",
+      "snippet": "{\"error\":{\"message\":\"Unauthorized\",\"type\":null,\"param\":null,\"code\":null}}",
+      "model": "anthropic/claude-sonnet-5"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 1731,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "Unauthorized",
+     "snippet": "{\"error\":{\"message\":\"Unauthorized\",\"type\":null,\"param\":null,\"code\":null}}",
+     "model": "anthropic/claude-sonnet-5"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "vercel-gateway",
+   "probed_at": "2026-09-30T17:30:36",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://ai-gateway.vercel.sh/v1/models",
+    "http": 200,
+    "latency_ms": 1813,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"alibaba/qwen-3-14b\",\"object\":\"model\",\"created\":1755815280,\"released\":1745798400,\"owned_by\":\"alibaba\",\"name\":"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 806,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "authentication_error",
+      "error_message": "Missing Authorization header",
+      "snippet": "{\"error\":{\"message\":\"Missing Authorization header\",\"type\":\"authentication_error\"}}",
+      "model": "openai/gpt-oss-20b"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 806,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "authentication_error",
+     "error_message": "Missing Authorization header",
+     "snippet": "{\"error\":{\"message\":\"Missing Authorization header\",\"type\":\"authentication_error\"}}",
+     "model": "openai/gpt-oss-20b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "scaleway",
+   "probed_at": "2026-09-30T17:30:39",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.scaleway.ai/v1/models",
+    "http": 401,
+    "latency_ms": 1223,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"status\":401,\"error\":\"UNAUTHORIZED\",\"message\":\"missing 'Authorization' header\"}"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 921,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "UNAUTHORIZED",
+      "snippet": "{\"status\":401,\"error\":\"UNAUTHORIZED\",\"message\":\"missing 'Authorization' header\"}",
+      "model": "llama-3.3-70b-instruct"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 921,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "UNAUTHORIZED",
+     "snippet": "{\"status\":401,\"error\":\"UNAUTHORIZED\",\"message\":\"missing 'Authorization' header\"}",
+     "model": "llama-3.3-70b-instruct"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "deepinfra",
+   "probed_at": "2026-09-30T17:30:42",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.deepinfra.com/v1/openai/models",
+    "http": 200,
+    "latency_ms": 1779,
+    "count": 186,
+    "sample": [
+     "ByteDance/Seed-2.0-code",
+     "Qwen/Qwen3.8-Max",
+     "Qwen/Qwen3-Embedding-4B",
+     "Sao10K/L3-8B-Lunaris-v1-Turbo",
+     "black-forest-labs/FLUX-2-max",
+     "google/nano-banana-pro",
+     "anthropic/claude-sonnet-5",
+     "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo"
+    ],
+    "error_message": "{\"object\":\"list\",\"data\":[{\"id\":\"ByteDance/Seed-2.0-code\",\"object\":\"model\",\"created\":0,\"owned_by\":\"deepinfra\",\"root\":\"ByteDance/Seed-2.0-code"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 784,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "invalid_api_key",
+      "error_message": "missing API key",
+      "snippet": "{\"error\":{\"message\":\"missing API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\"}}",
+      "model": "meta-llama/Meta-Llama-3.1-8B-Instruct"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 784,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "invalid_api_key",
+     "error_message": "missing API key",
+     "snippet": "{\"error\":{\"message\":\"missing API key\",\"type\":\"invalid_request_error\",\"param\":null,\"code\":\"invalid_api_key\"}}",
+     "model": "meta-llama/Meta-Llama-3.1-8B-Instruct"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "fireworks",
+   "probed_at": "2026-09-30T17:30:45",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.fireworks.ai/inference/v1/models",
+    "http": 401,
+    "latency_ms": 1002,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"error\":{\"message\":\"You must provide an API key. See https://docs.fireworks.ai/api-reference/introduction#authentication for more informati"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 404,
+      "latency_ms": 720,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "NOT_FOUND",
+      "error_message": "Model not found, inaccessible, and/or not deployed",
+      "snippet": "{\"error\":{\"message\":\"Model not found, inaccessible, and/or not deployed\",\"param\":\"model\",\"code\":\"NOT_FOUND\",\"type\":\"error\"},\"request_id\":\"chatcmpl-b18299e0ffe840abb085b284f2dfe068\"}",
+      "model": "accounts/fireworks/models/gpt-oss-20b"
+     }
+    ],
+    "best": {
+     "http": 404,
+     "latency_ms": 720,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "NOT_FOUND",
+     "error_message": "Model not found, inaccessible, and/or not deployed",
+     "snippet": "{\"error\":{\"message\":\"Model not found, inaccessible, and/or not deployed\",\"param\":\"model\",\"code\":\"NOT_FOUND\",\"type\":\"error\"},\"request_id\":\"chatcmpl-b18299e0ffe840abb085b284f2dfe068\"}",
+     "model": "accounts/fireworks/models/gpt-oss-20b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "novita",
+   "probed_at": "2026-09-30T17:30:47",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.novita.ai/v3/openai/models",
+    "http": 200,
+    "latency_ms": 2295,
+    "count": 120,
+    "sample": [
+     "zai-org/glm-5.3-flash",
+     "deepseek/deepseek-v4-pro-0813-p",
+     "deepseek/deepseek-v4.1-flash-dst",
+     "deepseek/deepseek-v4.1-flash-p",
+     "xiaomimimo/mimo-v2.6-flash",
+     "xiaomimimo/mimo-v2.6-pro",
+     "tencent/hy4-preview",
+     "zai-org/glm-5.3-p"
+    ],
+    "error_message": "{\"data\":[{\"created\":1787754787,\"id\":\"zai-org/glm-5.3-flash\",\"object\":\"model\",\"owned_by\":\"novita\",\"permission\":null,\"root\":\"\",\"parent\":\"\",\"in"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 403,
+      "latency_ms": 1202,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"code\":403, \"reason\":\"INVALID_API_KEY\", \"message\":\"invalid API key\", \"metadata\":{}}",
+      "model": "meta-llama/llama-3.1-8b-instruct"
+     }
+    ],
+    "best": {
+     "http": 403,
+     "latency_ms": 1202,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"code\":403, \"reason\":\"INVALID_API_KEY\", \"message\":\"invalid API key\", \"metadata\":{}}",
+     "model": "meta-llama/llama-3.1-8b-instruct"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "hyperbolic",
+   "probed_at": "2026-09-30T17:30:51",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.hyperbolic.xyz/v1/models",
+    "http": 401,
+    "latency_ms": 1238,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"detail\":\"Not authenticated\"}"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 404,
+      "latency_ms": 1242,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "40401",
+      "error_message": "This inference endpoint has been decommissioned and is no longer available.",
+      "snippet": "{\"object\":\"error\",\"message\":\"This inference endpoint has been decommissioned and is no longer available.\",\"type\":\"\",\"param\":null,\"code\":40401,\"error\":{\"code\":40401,\"message\":\"This inference endpoint h",
+      "model": "meta-llama/Meta-Llama-3.1-8B-Instruct"
+     }
+    ],
+    "best": {
+     "http": 404,
+     "latency_ms": 1242,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "40401",
+     "error_message": "This inference endpoint has been decommissioned and is no longer available.",
+     "snippet": "{\"object\":\"error\",\"message\":\"This inference endpoint has been decommissioned and is no longer available.\",\"type\":\"\",\"param\":null,\"code\":40401,\"error\":{\"code\":40401,\"message\":\"This inference endpoint h",
+     "model": "meta-llama/Meta-Llama-3.1-8B-Instruct"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "kluster",
+   "probed_at": "2026-09-30T17:30:54",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.kluster.ai/v1/models",
+    "http": 0,
+    "latency_ms": 561,
+    "count": 0,
+    "sample": [],
+    "error_message": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 0,
+      "latency_ms": 9,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+      "snippet": "",
+      "model": "klusterai/Meta-Llama-3.1-8B-Instruct-Turbo"
+     }
+    ],
+    "best": {
+     "http": 0,
+     "latency_ms": 9,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "URLError: <urlopen error [Errno 11001] getaddrinfo failed>",
+     "snippet": "",
+     "model": "klusterai/Meta-Llama-3.1-8B-Instruct-Turbo"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "together",
+   "probed_at": "2026-09-30T17:30:55",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.together.xyz/v1/models",
+    "http": 401,
+    "latency_ms": 1063,
+    "count": 0,
+    "sample": [],
+    "error_message": "Missing API key"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 872,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "missing_api_key",
+      "error_message": "Missing API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY) You can find your API key at https://api.together.ai/settings/api-keys.",
+      "snippet": "{ \"id\": \"p3MpUNv-4YNCb4-a433c1b1ba4e8fe1\", \"error\": { \"message\": \"Missing API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY) Y",
+      "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 872,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "missing_api_key",
+     "error_message": "Missing API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY) You can find your API key at https://api.together.ai/settings/api-keys.",
+     "snippet": "{ \"id\": \"p3MpUNv-4YNCb4-a433c1b1ba4e8fe1\", \"error\": { \"message\": \"Missing API key. You need to provide your API key in an Authorization header using Bearer auth (i.e. Authorization: Bearer YOUR_KEY) Y",
+     "model": "meta-llama/Llama-3.3-70B-Instruct-Turbo"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "cerebras",
+   "probed_at": "2026-09-30T17:30:58",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://api.cerebras.ai/v1/models",
+    "http": 403,
+    "latency_ms": 1136,
+    "count": 0,
+    "sample": [],
+    "error_message": "{\"detail\":\"Not authenticated\"}"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 401,
+      "latency_ms": 769,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "{\"message\":\"Wrong API Key\",\"type\":\"invalid_request_error\",\"param\":\"api_key\",\"code\":\"wrong_api_key\"}",
+      "model": "gpt-oss-120b"
+     }
+    ],
+    "best": {
+     "http": 401,
+     "latency_ms": 769,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "{\"message\":\"Wrong API Key\",\"type\":\"invalid_request_error\",\"param\":\"api_key\",\"code\":\"wrong_api_key\"}",
+     "model": "gpt-oss-120b"
+    }
+   },
+   "keyed": null
+  },
+  {
+   "id": "github-models",
+   "probed_at": "2026-09-30T17:31:00",
+   "vantage": "desktop",
+   "catalog": {
+    "url": "https://models.github.ai/inference/models",
+    "http": 200,
+    "latency_ms": 1049,
+    "count": 0,
+    "sample": [],
+    "error_message": "OK"
+   },
+   "keyless": {
+    "attempts": [
+     {
+      "http": 200,
+      "latency_ms": 835,
+      "content": "",
+      "reasoning": "",
+      "reasoning_only": false,
+      "tool_calls": 0,
+      "shape": "",
+      "error_code": "",
+      "error_message": "",
+      "snippet": "OK",
+      "model": "openai/gpt-4o-mini"
+     }
+    ],
+    "best": {
+     "http": 200,
+     "latency_ms": 835,
+     "content": "",
+     "reasoning": "",
+     "reasoning_only": false,
+     "tool_calls": 0,
+     "shape": "",
+     "error_code": "",
+     "error_message": "",
+     "snippet": "OK",
+     "model": "openai/gpt-4o-mini"
+    }
+   },
+   "keyed": null
+  }
+ ]
+}

@@ -1,0 +1,166 @@
+{
+  "project": {
+    "name": "Tenjin Business Center II",
+    "architect": "OMA - Shohei Shigematsu",
+    "client": "Fukuoka Jisho",
+    "location": "Tenjin, Fukuoka, Japan",
+    "opened": "2026-08-04",
+    "source": "archdaily.com/1184460",
+    "floorsAbove": 18,
+    "floorsBelow": 2,
+    "grossAreaSqm": 62720,
+    "programSqm": {
+      "office": 39570,
+      "reboot": 4760,
+      "retail": 5590,
+      "mechAndBOH": 12800
+    }
+  },
+  "geometry": {
+    "podium": {
+      "w": 45000,
+      "d": 71000
+    },
+    "tower": {
+      "w": 42000,
+      "d": 58000
+    },
+    "retreatMm": 6000,
+    "pixelStepMm": 2000,
+    "ffl": {
+      "B2": -6600,
+      "B1": -3300,
+      "F1": 0,
+      "floorToFloor": 4000
+    }
+  },
+  "programStack": [
+    {
+      "level": "B2",
+      "program": "Gourmet street / BOH",
+      "z": -6600
+    },
+    {
+      "level": "B1",
+      "program": "Gourmet street, Lawson",
+      "z": -3300
+    },
+    {
+      "level": "F1",
+      "program": "Retail concourse, Starbucks Reserve, Kafer ALPS KITCHEN",
+      "z": 0
+    },
+    {
+      "level": "F2",
+      "program": "Business lobby, Junkudo",
+      "z": 4000
+    },
+    {
+      "level": "F3",
+      "program": "Junkudo, Fukuoka Innovation Lab",
+      "z": 8000
+    },
+    {
+      "level": "F4",
+      "program": "Reboot!",
+      "z": 12000
+    },
+    {
+      "level": "F5",
+      "program": "Reboot! + Accelarium top",
+      "z": 16000
+    },
+    {
+      "level": "F6",
+      "program": "Office",
+      "z": 20000
+    },
+    {
+      "level": "F7",
+      "program": "Office",
+      "z": 24000
+    },
+    {
+      "level": "F8",
+      "program": "Office",
+      "z": 28000
+    },
+    {
+      "level": "F9",
+      "program": "Office",
+      "z": 32000
+    },
+    {
+      "level": "F10",
+      "program": "Office",
+      "z": 36000
+    },
+    {
+      "level": "F11",
+      "program": "Office",
+      "z": 40000
+    },
+    {
+      "level": "F12",
+      "program": "Office",
+      "z": 44000
+    },
+    {
+      "level": "F13",
+      "program": "Office",
+      "z": 48000
+    },
+    {
+      "level": "F14",
+      "program": "Office",
+      "z": 52000
+    },
+    {
+      "level": "F15",
+      "program": "Office",
+      "z": 56000
+    },
+    {
+      "level": "F16",
+      "program": "Office",
+      "z": 60000
+    },
+    {
+      "level": "F17",
+      "program": "Office",
+      "z": 64000
+    },
+    {
+      "level": "F18",
+      "program": "Office / roof plant",
+      "z": 68000
+    }
+  ],
+  "designMoves": [
+    {
+      "id": "accelarium",
+      "desc": "7-storey atrium B2-F5, cascading planted platforms + suspended escalators",
+      "revit": "slab voids on F1..F4 core-adjacent quadrant"
+    },
+    {
+      "id": "street-retreat",
+      "desc": "South edge/corner retreat toward Fukuoka City Hall Plaza",
+      "revit": "stepped podium SW corner"
+    },
+    {
+      "id": "pixelation",
+      "desc": "Pixelated/eroded facade at bottom + sides",
+      "revit": "stepped 2m wall segments at corners"
+    },
+    {
+      "id": "transparent-corners",
+      "desc": "High-transparency glazing on active corners",
+      "revit": "glazing wall type on retail faces (default type note)"
+    },
+    {
+      "id": "materials",
+      "desc": "Exposed steel, wood, terrazzo, pin lighting",
+      "revit": "beyond toolset - interior fit-out not modeled"
+    }
+  ]
+}

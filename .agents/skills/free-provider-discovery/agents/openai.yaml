@@ -1,0 +1,3 @@
+interface:
+  display_name: "Free Provider Discovery"
+  short_description: "Probe and judge free LLM gateways; write the verified catalog"
