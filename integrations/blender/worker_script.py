@@ -352,9 +352,7 @@ def _apply(bpy: object, operation: dict[str, object]) -> None:
         z0 = float(params.get("z0", 0.0))
         z1 = float(params.get("z1", 3.0))
         thickness = float(params.get("thickness", 0.2))
-        wc.build_rect_wall_shell(
-            name, wc.Rect2(x0, x1, y0, y1), z0=z0, z1=z1, thickness=thickness
-        )
+        wc.build_rect_wall_shell(name, wc.Rect2(x0, x1, y0, y1), z0=z0, z1=z1, thickness=thickness)
     elif op == "create_wall_partition":
         import importlib.util
         import sys as _sys

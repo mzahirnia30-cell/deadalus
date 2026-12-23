@@ -432,18 +432,10 @@ def low_rise_duplex_steps(
         steps.append(
             _carve("L0_CorridorSouth", "OpeningUnitB_L0", [3.0, -0.2, 1.05], [0.45, 0.25, 1.05])
         )
-        steps.append(
-            _carve("L0_WallShell", "OpeningWinA_L0", [-5.0, -2.0, 1.6], [0.25, 0.6, 0.55])
-        )
-        steps.append(
-            _carve("L0_WallShell", "OpeningWinB_L0", [5.0, -2.0, 1.6], [0.25, 0.6, 0.55])
-        )
-        steps.append(
-            _carve("L1_WallShell", "OpeningWinA_L1", [-5.0, -2.0, 4.6], [0.25, 0.6, 0.55])
-        )
-        steps.append(
-            _carve("L1_WallShell", "OpeningWinB_L1", [5.0, -2.0, 4.6], [0.25, 0.6, 0.55])
-        )
+        steps.append(_carve("L0_WallShell", "OpeningWinA_L0", [-5.0, -2.0, 1.6], [0.25, 0.6, 0.55]))
+        steps.append(_carve("L0_WallShell", "OpeningWinB_L0", [5.0, -2.0, 1.6], [0.25, 0.6, 0.55]))
+        steps.append(_carve("L1_WallShell", "OpeningWinA_L1", [-5.0, -2.0, 4.6], [0.25, 0.6, 0.55]))
+        steps.append(_carve("L1_WallShell", "OpeningWinB_L1", [5.0, -2.0, 4.6], [0.25, 0.6, 0.55]))
         wall_mat_targets = (
             "L0_WallShell",
             "L0_PartyWall",

@@ -9,8 +9,9 @@ Pure geometry helpers work without bpy. Mesh builders require Blender.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -26,7 +27,7 @@ class Rect2:
     def depth(self) -> float:
         return self.y1 - self.y0
 
-    def inset(self, t: float) -> "Rect2":
+    def inset(self, t: float) -> Rect2:
         return Rect2(self.x0 + t, self.x1 - t, self.y0 + t, self.y1 - t)
 
 
@@ -343,16 +344,18 @@ def circulation_blocked(
     for wall in wall_objects:
         a = object_aabb(wall)
         for x, y, z in path_points:
+            # Ignore if sample is clearly outside wall thickness band (open room).
+            # Only count if sample is inside wall XY footprint (true blockage).
             if (
                 a.xmin - radius <= x <= a.xmax + radius
                 and a.ymin - radius <= y <= a.ymax + radius
                 and a.zmin <= z <= a.zmax
+                and a.xmin <= x <= a.xmax
+                and a.ymin <= y <= a.ymax
+                and a.zmin <= z <= a.zmax
             ):
-                # Ignore if sample is clearly outside wall thickness band (open room)
-                # Only count if sample is inside wall XY footprint (true blockage)
-                if a.xmin <= x <= a.xmax and a.ymin <= y <= a.ymax and a.zmin <= z <= a.zmax:
-                    hits.append(wall.name)
-                    break
+                hits.append(wall.name)
+                break
     return hits
 
 

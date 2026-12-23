@@ -7,7 +7,8 @@ Human PNG self-check is required for ``architect_pass``.
 
 from __future__ import annotations
 
-from typing import Any, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
 
 # Claim statuses — inventory-only MUST NOT equal architect_pass.
 FAILED = "failed"
@@ -17,7 +18,9 @@ LEGACY_INVENTORY_ONLY = "legacy_inventory_only"
 ARCHITECT_PASS = "architect_pass"
 
 ALLOWED_HIDE_CLASSES = frozenset({"roof", "fenestration", "handrail", "plan_hygiene"})
-PROOF_VIEW_KINDS = frozenset({"approach", "destination", "circulation", "stair_approach", "stair_destination"})
+PROOF_VIEW_KINDS = frozenset(
+    {"approach", "destination", "circulation", "stair_approach", "stair_destination"}
+)
 
 
 def is_space_defining_hide(name: str) -> bool:
@@ -56,9 +59,10 @@ def camera_cheat_flags(
         if isinstance(hidden, str):
             hidden = [hidden]
         for obj_name in hidden:
-            if is_space_defining_hide(str(obj_name)):
-                if is_proof or "wall" in str(obj_name).lower():
-                    cheats.append(f"hide_defining:{view_name}:{obj_name}")
+            if is_space_defining_hide(str(obj_name)) and (
+                is_proof or "wall" in str(obj_name).lower()
+            ):
+                cheats.append(f"hide_defining:{view_name}:{obj_name}")
     # Deduplicate preserving order
     seen: set[str] = set()
     out: list[str] = []

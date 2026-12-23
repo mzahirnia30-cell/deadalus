@@ -7,7 +7,8 @@ are honored.
 
 from __future__ import annotations
 
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from integrations.blender.wall_continuity import Aabb3, Rect2, footprint_delta
 
