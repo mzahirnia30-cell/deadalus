@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/mzahirnia30-cell/Deadalus/releases/latest"><img src="https://img.shields.io/badge/Download-latest%20release-0A8A8A?style=for-the-badge" alt="Download latest release"></a>
-  <a href="https://github.com/mzahirnia30-cell/Deadalus/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2f81a7?style=for-the-badge" alt="License: MIT"></a>
+  <a href="https://github.com/mzahirnia30-cell/Deadalus/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-2f81a7?style=for-the-badge" alt="License: MIT"></a>
   <a href="https://github.com/mzahirnia30-cell/Deadalus/stargazers"><img src="https://img.shields.io/badge/Stars-⭐-e3b341?style=for-the-badge" alt="Stars"></a>
 </p>
 
@@ -20,10 +20,32 @@ Type a project brief in English or Persian — *"ویلا ۲۰۰ متری، دو
 | **Dashboard** — decision trace, token budget, lessons | **Chat** — talk to your architectural agent (FA/EN) |
 | ![Design](docs/screenshots/v117-design.png) | ![Agent Teams](docs/screenshots/v117-agent-teams.png) |
 | **Design** — Brief Assistant, Prompt→Revit, Floor Plan, Tenjin | **Agent Teams** — 14 MCP-backed specialist agents |
-| ![Claude setup](docs/screenshots/v117-settings-claude.png) | |
-| **Claude without an API key** — ACP login checklist, all green | |
+| ![Claude setup](docs/screenshots/v117-settings-claude.png) | ![Settings](docs/screenshots/v117-settings.png) |
+| **Claude without an API key** — ACP login checklist, all green | **Settings** — providers, local models, appearance |
 
 </div>
+
+## 🤖 Agent Teams — 14 specialists, one brief
+
+The **Agent Teams** tab runs a crew of 14 specialist agents (bilingual FA/EN)
+behind your brief — each agent owns one job and calls the MCP servers directly:
+
+- **Brief & program** — parses your text into rooms, areas, storeys, and site limits
+- **Concept & massing** — 6 seeded variants, scored on compactness, daylight, circulation, program fit
+- **Floor plan & facade** — shelf-packed layouts and facade styles, ranked per variant
+- **Revit execution** — turns the winning concept into a mm-exact, chunked command plan for live Revit 2026
+- **Memory & lessons** — keeps what worked, skips what failed, auto-iterates N seeds and keeps the best design
+
+<div align="center">
+
+![Agent Teams — 14 MCP-backed specialist agents](docs/screenshots/v117-agent-teams.png)
+
+**Agent Teams** — the full crew, live in the app (v1.17.0)
+
+</div>
+
+You can also talk to the crew one-to-one in **Chat**, or let the whole pipeline
+run hands-free: brief → concept → scored plan → Revit model.
 
 ## ⭐ Like it? Give it a star — it really helps.
 
