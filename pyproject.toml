@@ -86,7 +86,6 @@ packages = [
   "cognition",
   "runtime",
   "integrations",
-  "orchestrator",
 ]
 exclude = '(^|/)(build|dist|\.venv)/'
 
