@@ -19,7 +19,7 @@ def test_jsonschema_upper_bound_in_requirements_base() -> None:
 
 def test_dev_dependency_upper_bounds_present() -> None:
     text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
-    for fragment in ("pytest>=8,<9", "mypy>=1.10,<2", "ruff>=0.4,<1"):
+    for fragment in ("pytest>=8,<9", "mypy>=1.10,<2", "ruff==0.17.8"):
         assert fragment in text
 
 
