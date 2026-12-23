@@ -26,14 +26,28 @@ from planner.specification import ActionSpec, PlanSpecification, TaskSpec
 
 registry = CapabilityRegistry([Capability("blender.scene", frozenset({"create_cube"}))])
 spec = PlanSpecification(
-    goal_id="goal-001", run_id="run-001", correlation_id="corr-001",
+    goal_id="goal-001",
+    run_id="run-001",
+    correlation_id="corr-001",
     created_at="2026-07-11T12:00:00Z",
-    tasks=(TaskSpec("task-001", "tool_action", actions=(
-        ActionSpec("blender.scene", "create_cube",
-                   "https://daedalus.local/blender/create-cube/0.1.0",
-                   {"name": "DAEDALUS_Cube"}, 60000, id="action-001"),)),),
+    tasks=(
+        TaskSpec(
+            "task-001",
+            "tool_action",
+            actions=(
+                ActionSpec(
+                    "blender.scene",
+                    "create_cube",
+                    "https://daedalus.local/blender/create-cube/0.1.0",
+                    {"name": "DAEDALUS_Cube"},
+                    60000,
+                    id="action-001",
+                ),
+            ),
+        ),
+    ),
 )
-result = PlannerCore(registry).compile(spec)   # -> PlanResult(ok, plan, execution_order, validation)
+result = PlannerCore(registry).compile(spec)  # -> PlanResult(ok, plan, execution_order, validation)
 ```
 
 ## Inputs / Outputs
